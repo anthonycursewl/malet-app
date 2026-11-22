@@ -184,7 +184,14 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
         const userId = useSessionStore.getState().currentUserId;
         if (!userId) return;
 
-        const { refresh = false, types, startDate, endDate } = options;
+        const {
+            refresh = false,
+            types,
+            startDate,
+            endDate,
+            tags,
+            deleted,
+        } = options;
         const state = get();
 
         if (state.loading) return;
@@ -200,8 +207,12 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
                 let url = `${MALET_API_URL}/transactions/history?take=${take}&account_id=${account_id}&user_id=${userId}`;
                 if (cursor) url += `&cursor=${cursor}`;
                 if (types) url += `&types=${types}`;
+                if (tags) url += `&tags=${tags}`;
                 if (startDate) url += `&startDate=${startDate}`;
                 if (endDate) url += `&endDate=${endDate}`;
+                if (typeof deleted === 'boolean') {
+                    url += `&deleted=${deleted}`;
+                }
 
                 const { error, response } = await secureFetch<{ data: TransactionItem[]; nextCursor: string | null }>({
                     url,

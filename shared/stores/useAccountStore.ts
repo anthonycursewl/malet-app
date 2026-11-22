@@ -201,10 +201,12 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
             await get().loadBalanceHidden();
 
             const preferredAccountId = await AsyncStorage.getItem('selectedAccountId');
-            if (preferredAccountId) {
-                const preferred = get().accounts.find((acc) => acc.id === preferredAccountId);
-                if (preferred) set({ selectedAccount: preferred });
-            }
+            const preferred = preferredAccountId
+                ? get().accounts.find((acc) => acc.id === preferredAccountId)
+                : undefined;
+            set({
+                selectedAccount: preferred ?? get().accounts[0] ?? null,
+            });
         } catch (e: any) {
             set({ error: e?.message ?? 'Error al cargar las cuentas', loading: false });
         }
