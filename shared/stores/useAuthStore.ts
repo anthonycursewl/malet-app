@@ -71,7 +71,19 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
     },
     setUser: (user: UserPrimitives) =>
-        set({ user: normalizeUserVerification(user) }),
+        set((state) => {
+            const normalized = normalizeUserVerification(user);
+            if (state.user.id !== normalized.id) {
+                // Datos estrictamente ligados al usuario anterior.
+                useGymStore.getState().reset();
+                useAnalyticsStore.getState().reset();
+                useShoppingListStore.setState({
+                    items: [],
+                    loaded: false,
+                });
+            }
+            return { user: normalized };
+        }),
     isBiometricAuthenticated: false,
     setBiometricAuthenticated: (value: boolean) => set({ isBiometricAuthenticated: value }),
 
@@ -226,7 +238,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         get().setLoading(false);
 
         if (!isValid) {
-            get().setError('Sesión expirada');
+            get().setBiometricAuthenticated(false);
+            get().setError('La sesión biométrica expiró. Inicia sesión nuevamente.');
             await BiometricService.clearStoredToken();
             return false;
         }
@@ -301,8 +314,11 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
             if (sessionRejected) {
                 await clearAuthToken();
+                // Un token biométrico vencido no debe volver a ofrecerse.
+                await BiometricService.clearStoredToken();
                 set({
                     token: null,
+                    isBiometricAuthenticated: false,
                     error: error ?? 'Sesión expirada'
                 });
                 return false;
