@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { create } from "zustand";
 import { MALET_API_URL } from "../config/malet.config";
@@ -14,8 +13,14 @@ import { useTagStore } from "./useTagStore";
 import { useToastStore } from "./useToastStore";
 import { useWalletStore } from "./useWalletStore";
 import { useGymStore } from "./useGymStore";
+import { useAnalyticsStore } from "./useAnalyticsStore";
 import { normalizeUserVerification } from "../utils/userVerification";
 import { sessionEpoch } from "../session/epoch";
+import {
+    clearAuthToken,
+    getStoredAuthToken,
+    saveAuthToken,
+} from "../services/auth/tokenStorage";
 
 interface LoginResponse {
     access_token: string;
@@ -101,7 +106,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         }
 
         const normalizedUser = normalizeUserVerification(response.user);
-        await AsyncStorage.setItem('token', response.access_token);
+        await saveAuthToken(response.access_token);
         get().setToken(response.access_token);
         get().setUser(normalizedUser);
         get().setError(null);
@@ -136,7 +141,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         }
 
         const normalizedUser = normalizeUserVerification(response.user);
-        await AsyncStorage.setItem('token', response.access_token);
+        await saveAuthToken(response.access_token);
         get().setToken(response.access_token);
         get().setUser(normalizedUser);
         get().setError(null);
@@ -169,12 +174,12 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             useSharedAccountStore.getState().logoutSharedAccount();
             useShoppingListStore.setState({ items: [], loaded: false });
             useGymStore.getState().reset();
+            useAnalyticsStore.getState().reset();
         } catch (e) {
             console.error('[auth.logout] cleanup failed:', e);
         }
 
-        await AsyncStorage.removeItem('token');
-        setAuthTokenCache(null);
+        await clearAuthToken();
         await dataCache.clearAll();
         await BiometricService.clearStoredToken();
         set({
@@ -213,7 +218,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         if (!success) return false;
 
         get().setLoading(true);
-        await AsyncStorage.setItem('token', savedToken);
+        await saveAuthToken(savedToken);
         get().setToken(savedToken);
         get().setBiometricAuthenticated(true);
 
@@ -230,7 +235,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     },
 
     verifySession: async () => {
-        let token = await AsyncStorage.getItem('token');
+        let token = await getStoredAuthToken();
         if (!token) {
             return false;
         }
@@ -251,7 +256,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
                 const bioToken = await BiometricService.getStoredToken();
                 if (bioToken) {
                     token = bioToken;
-                    await AsyncStorage.setItem('token', token);
+                    await saveAuthToken(token);
                 }
             }
         }
@@ -295,8 +300,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             const sessionRejected = status === 401 || status === 403;
 
             if (sessionRejected) {
-                await AsyncStorage.removeItem('token');
-                setAuthTokenCache(null);
+                await clearAuthToken();
                 set({
                     token: null,
                     error: error ?? 'Sesión expirada'

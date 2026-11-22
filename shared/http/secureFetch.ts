@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     ensureArray,
     fetchWithConfig,
@@ -9,33 +8,12 @@ import {
     parseError,
     parseResponse
 } from './HttpError';
+import {
+    getStoredAuthToken,
+    setCachedAuthToken
+} from '../services/auth/tokenStorage';
 
-/**
- * El token se lee de AsyncStorage una sola vez por sesión. Login/logout deben
- * llamar a `setAuthTokenCache` para mantenerlo sincronizado.
- */
-let tokenCache: string | null | undefined;
-let tokenRead: Promise<string | null> | null = null;
-
-const readAuthToken = async (): Promise<string | null> => {
-    if (tokenCache !== undefined) return tokenCache;
-    if (!tokenRead) {
-        tokenRead = AsyncStorage.getItem('token')
-            .then((token) => {
-                tokenCache = token ?? null;
-                return tokenCache;
-            })
-            .finally(() => {
-                tokenRead = null;
-            });
-    }
-    return tokenRead;
-};
-
-export const setAuthTokenCache = (token: string | null): void => {
-    tokenCache = token;
-    tokenRead = null;
-};
+export const setAuthTokenCache = setCachedAuthToken;
 
 export interface SecureFetchOptions<T = unknown> {
     url: string;
@@ -75,7 +53,7 @@ export const secureFetch = async <T = unknown>(
             setLoading(true);
         }
 
-        const token = await readAuthToken();
+        const token = await getStoredAuthToken();
 
         const defaultHeaders: Record<string, string> = {
             'Authorization': `Bearer ${token || ''}`,
@@ -142,7 +120,7 @@ export const secureFetchOrThrow = async <T = unknown>(
 ): Promise<T> => {
     const { url, method, headers, body, config, expectArray = false } = options;
 
-    const token = await readAuthToken();
+    const token = await getStoredAuthToken();
 
     const defaultHeaders: Record<string, string> = {
         'Authorization': `Bearer ${token || ''}`,

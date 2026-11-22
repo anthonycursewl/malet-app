@@ -30,12 +30,17 @@ interface ShoppingListState {
 const STORAGE_KEY = '@malet_shopping_list';
 const FAB_STORAGE_KEY = '@malet_shopping_fab';
 
+const storageKeyForUser = (): string => {
+    const userId = useSessionStore.getState().currentUserId ?? 'anon';
+    return `${STORAGE_KEY}:${userId}`;
+};
+
 function generateId(): string {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
 }
 
 const saveToStorage = async (items: ShoppingItem[], fabX = 0, fabY = 0) => {
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ items, fabX, fabY, updatedAt: new Date().toISOString() }));
+    await AsyncStorage.setItem(storageKeyForUser(), JSON.stringify({ items, fabX, fabY, updatedAt: new Date().toISOString() }));
 };
 
 const loadFabPosition = async (): Promise<{ x: number; y: number }> => {
@@ -61,7 +66,7 @@ export const useShoppingListStore = create<ShoppingListState>((set, get) => ({
 
     load: async () => {
         try {
-            const raw = await AsyncStorage.getItem(STORAGE_KEY);
+            const raw = await AsyncStorage.getItem(storageKeyForUser());
             const fab = await loadFabPosition();
             if (raw) {
                 const parsed = JSON.parse(raw);

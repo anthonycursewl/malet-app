@@ -123,6 +123,9 @@ interface SalesModuleStore {
     notificationsLoading: boolean;
     notificationsSaving: boolean;
 
+    /** Limpia todo el contexto al cerrar sesión o cambiar de usuario. */
+    resetForUserChange: () => void;
+
     // Tiendas
     loadStores: (opts?: { refresh?: boolean }) => Promise<void>;
     createStore: (name: string, currency: StoreCurrency) => Promise<string | null>;
@@ -298,6 +301,46 @@ export const useSalesModuleStore = create<SalesModuleStore>((set, get) => ({
     notifications: null,
     notificationsLoading: false,
     notificationsSaving: false,
+
+    resetForUserChange: () =>
+        set({
+            loading: false,
+            error: null,
+            stores: [],
+            storesLoading: false,
+            storesPagination: freshPagination(10),
+            currentStore: null,
+            members: [],
+            membersLoading: false,
+            membersPagination: freshPagination(20),
+            products: [],
+            productsLoading: false,
+            productsPagination: freshPagination(50),
+            paymentMethods: [],
+            paymentMethodsLoading: false,
+            sales: [],
+            salesLoading: false,
+            salesPagination: freshPagination(10),
+            salesFilters: { ...DEFAULT_SALES_FILTERS },
+            summary: null,
+            series: null,
+            seriesPeriod: 'day',
+            receipts: [],
+            receiptsLoading: false,
+            receiptsPagination: freshPagination(20),
+            invoices: [],
+            invoicesLoading: false,
+            invoicesPagination: freshPagination(20),
+            invoiceStatus: null,
+            invoiceTotals: null,
+            customers: [],
+            customersLoading: false,
+            customersPagination: freshPagination(20),
+            customersSearch: '',
+            notifications: null,
+            notificationsLoading: false,
+            notificationsSaving: false,
+        }),
 
     loadStoreNotifications: async () => {
         const storeId = get().currentStore?.id;
@@ -1582,3 +1625,9 @@ export const useSalesModuleStore = create<SalesModuleStore>((set, get) => ({
         }
     },
 }));
+
+useAuthStore.subscribe((state, previous) => {
+    if (state.user?.id !== previous.user?.id) {
+        useSalesModuleStore.getState().resetForUserChange();
+    }
+});

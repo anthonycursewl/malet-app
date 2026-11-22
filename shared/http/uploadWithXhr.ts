@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SecureFetchResponse } from './secureFetch';
+import { getStoredAuthToken } from '../services/auth/tokenStorage';
 
 export interface UploadOptions {
     /** Método HTTP de la subida (los endpoints de fotos usan PUT). */
@@ -23,7 +23,7 @@ export async function uploadWithXhr<T = unknown>(
 ): Promise<SecureFetchResponse<T>> {
     const { method = 'POST', onProgress, timeoutMs = 30000 } = options;
 
-    const token = await AsyncStorage.getItem('token').catch(() => null);
+    const token = await getStoredAuthToken().catch(() => null);
 
     return new Promise((resolve) => {
         const xhr = new XMLHttpRequest();
