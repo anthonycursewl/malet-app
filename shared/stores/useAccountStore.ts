@@ -315,8 +315,8 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
             } else {
                 await offlineQueue.enqueue({
                     entityType: 'accounts',
-                    action: 'update',
-                    payload: { id: account_id, restored: true },
+                    action: 'restore',
+                    payload: { id: account_id },
                 });
             }
 
@@ -337,31 +337,36 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
     },
 
     updateBalanceInMemory: async (account_id, amount, type) => {
+        const state = get();
+        const account = state.accounts.find((a) => a.id === account_id);
+        const nextBalance =
+            (account?.balance ?? 0) + (type === 'expense' ? -amount : amount);
+
         if (await isOnline()) {
             await secureFetch({
                 url: MALET_API_URL + `/accounts/${account_id}/balance`,
                 method: 'PATCH',
-                body: { amount, type },
+                body: { balance: nextBalance },
             });
         } else {
             await offlineQueue.enqueue({
                 entityType: 'accounts',
-                action: 'update',
-                payload: { id: account_id, balance_delta: amount, type },
+                action: 'balance',
+                payload: { id: account_id, balance: nextBalance },
             });
         }
 
         set((s) => ({
             accounts: s.accounts.map((a) =>
                 a.id === account_id
-                    ? { ...a, balance: type === 'expense' ? a.balance - amount : a.balance + amount }
+                    ? { ...a, balance: nextBalance }
                     : a
             ),
             selectedAccount:
                 s.selectedAccount?.id === account_id
                     ? {
                           ...s.selectedAccount,
-                          balance: type === 'expense' ? s.selectedAccount.balance - amount : s.selectedAccount.balance + amount,
+                          balance: nextBalance,
                       }
                     : s.selectedAccount,
         }));

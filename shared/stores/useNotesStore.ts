@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Note, NoteDetail, NoteInput, NoteSummary } from '../entities/Note';
 import { notesService } from '../services/notes/notes.service';
+import { sessionEpoch } from '../session/epoch';
 import { useAuthStore } from './useAuthStore';
 
 interface NotesPagination {
@@ -113,6 +114,8 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   loadNotes: async (opts) => {
     const refresh = opts?.refresh ?? false;
     const state = get();
+    const requestEpoch = sessionEpoch.current();
+    const requestUserId = useAuthStore.getState().user?.id ?? '';
     const isPagination = !refresh && state.notes.length > 0;
 
     // Evita solapar la carga inicial/refresh con otra paginación. Un refresh
@@ -159,6 +162,12 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
       });
       if (error) throw new Error(error);
       if (requestId !== notesRequestSeq) return;
+      if (
+        requestEpoch !== sessionEpoch.current() ||
+        requestUserId !== (useAuthStore.getState().user?.id ?? '')
+      ) {
+        return;
+      }
 
       const data = response?.data ?? [];
       const nextCursor = response?.nextCursor ?? null;
@@ -180,11 +189,17 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
       }));
     } catch (e: any) {
       if (requestId !== notesRequestSeq) return;
+      if (
+        requestEpoch !== sessionEpoch.current() ||
+        requestUserId !== (useAuthStore.getState().user?.id ?? '')
+      ) {
+        return;
+      }
       set((s) => ({
         notesLoading: false,
         notesLoaded: true,
         notesLoadingMore: false,
-        notesPagination: { ...s.notesPagination, isEnd: true },
+        notesPagination: { ...s.notesPagination },
         notesError: e?.message ?? 'Error al cargar las notas',
       }));
     }
@@ -337,3 +352,20 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     }
   },
 }));
+
+/** Al cambiar de usuario no debe quedar ninguna nota de la sesión anterior. */
+useAuthStore.subscribe((state, previous) => {
+  if (state.user?.id === previous.user?.id) return;
+
+  notesRequestSeq += 1;
+  searchCache.clear();
+  useNotesStore.setState({
+    notes: [],
+    notesLoading: false,
+    notesLoaded: false,
+    notesLoadingMore: false,
+    notesPagination: freshPagination(),
+    search: '',
+    notesError: null,
+  });
+});

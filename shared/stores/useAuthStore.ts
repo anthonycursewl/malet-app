@@ -13,7 +13,9 @@ import { useShoppingListStore } from "./useShoppingListStore";
 import { useTagStore } from "./useTagStore";
 import { useToastStore } from "./useToastStore";
 import { useWalletStore } from "./useWalletStore";
+import { useGymStore } from "./useGymStore";
 import { normalizeUserVerification } from "../utils/userVerification";
+import { sessionEpoch } from "../session/epoch";
 
 interface LoginResponse {
     access_token: string;
@@ -156,6 +158,9 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     },
 
     logout: async () => {
+        // Invalida respuestas async que sigan en vuelo de la sesión anterior.
+        sessionEpoch.bump();
+
         try {
             await useSessionStore.getState().logout();
             await useAccountStore.getState().logoutAccount();
@@ -163,12 +168,14 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             useTagStore.setState({ tags: [] });
             useSharedAccountStore.getState().logoutSharedAccount();
             useShoppingListStore.setState({ items: [], loaded: false });
+            useGymStore.getState().reset();
         } catch (e) {
             console.error('[auth.logout] cleanup failed:', e);
         }
 
         await AsyncStorage.removeItem('token');
         setAuthTokenCache(null);
+        await dataCache.clearAll();
         await BiometricService.clearStoredToken();
         set({
             user: {
@@ -277,19 +284,42 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             return false;
         }
 
-        const { error, response } = await secureFetch<UserPrimitives>({
+        const { error, response, httpError } = await secureFetch<UserPrimitives>({
             url: MALET_API_URL + '/auth/verify',
             method: 'GET',
             setLoading: get().setLoading,
         })
 
         if (error || !response) {
-            await AsyncStorage.removeItem('token');
-            setAuthTokenCache(null);
-            set({
-                token: null,
-                error: error ?? 'Error al verificar sesión'
-            });
+            const status = httpError?.status;
+            const sessionRejected = status === 401 || status === 403;
+
+            if (sessionRejected) {
+                await AsyncStorage.removeItem('token');
+                setAuthTokenCache(null);
+                set({
+                    token: null,
+                    error: error ?? 'Sesión expirada'
+                });
+                return false;
+            }
+
+            // Error transitorio (red/timeout/500): conserva la sesión y usa
+            // el último usuario cacheado para no forzar un login innecesario.
+            const cachedUser =
+                await dataCache.get<UserPrimitives>(CACHE_KEYS.USER);
+            if (cachedUser) {
+                setAuthTokenCache(token);
+                set({
+                    token,
+                    error: null,
+                    user: normalizeUserVerification(cachedUser),
+                    isBiometricAuthenticated: true,
+                });
+                return true;
+            }
+
+            set({ error: error ?? 'Error al verificar sesión' });
             return false;
         }
 
