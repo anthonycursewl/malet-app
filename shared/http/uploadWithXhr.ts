@@ -1,5 +1,7 @@
+import { HttpError } from './HttpError';
 import { SecureFetchResponse } from './secureFetch';
 import { getStoredAuthToken } from '../services/auth/tokenStorage';
+import { notifySessionExpired } from '../session/authEvents';
 
 export interface UploadOptions {
     /** Método HTTP de la subida (los endpoints de fotos usan PUT). */
@@ -39,26 +41,31 @@ export async function uploadWithXhr<T = unknown>(
         }
 
         xhr.onload = () => {
+            let data: any = null;
             try {
-                const data = JSON.parse(xhr.responseText);
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    resolve({ error: null, response: data as T, httpError: null });
-                } else {
-                    // Nest devuelve `message` como arreglo en errores de validación.
-                    const message = data?.message || data?.error || `Error ${xhr.status}`;
-                    resolve({
-                        error: Array.isArray(message) ? message[0] : message,
-                        response: null,
-                        httpError: null,
-                    });
-                }
+                data = JSON.parse(xhr.responseText);
             } catch {
-                resolve({
-                    error: 'Error al procesar la respuesta del servidor',
-                    response: null,
-                    httpError: null,
-                });
+                // La respuesta de error puede no ser JSON.
             }
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+                resolve({ error: null, response: data as T, httpError: null });
+                return;
+            }
+
+            // Nest devuelve `message` como arreglo en errores de validación.
+            const message = data?.message || data?.error || `Error ${xhr.status}`;
+            const httpError = HttpError.fromStatus(xhr.status, message);
+
+            if (xhr.status === 401 && token) {
+                notifySessionExpired();
+            }
+
+            resolve({
+                error: Array.isArray(message) ? message[0] : message,
+                response: null,
+                httpError,
+            });
         };
 
         xhr.onerror = () => {

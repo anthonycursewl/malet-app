@@ -23,7 +23,7 @@ import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurTargetView, BlurView } from "expo-blur";
 import { router } from "expo-router";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Animated, Easing, Image, ScrollView, StyleProp, StyleSheet, TextStyle, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect, Stop, LinearGradient as SvgLinearGradient, Text } from 'react-native-svg';
@@ -307,6 +307,61 @@ PremiumPriceText.displayName = 'PremiumPriceText';
 
 const TICKET_W = 162;
 const TICKET_H = 78;
+
+/** Tarjeta blanca del carrusel de accesos del dashboard. */
+const DashboardTicket = memo(({
+    onPress,
+    icon,
+    title,
+    subtitle,
+    children,
+}: {
+    onPress: () => void;
+    icon: ReactNode;
+    title: string;
+    subtitle: string;
+    children?: ReactNode;
+}) => (
+    <TouchableOpacity
+        onPress={onPress}
+        style={{
+            width: 170,
+            height: TICKET_H + 8,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.06,
+            shadowRadius: 4,
+            elevation: 2,
+        }}
+    >
+        <View
+            style={{
+                width: '100%',
+                height: TICKET_H,
+                borderRadius: 10,
+                backgroundColor: '#fff',
+                borderWidth: 0.5,
+                borderColor: '#d8d8e0',
+                padding: 14,
+                justifyContent: 'center',
+                overflow: 'hidden',
+            }}
+        >
+            {children}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 1 }}>
+                {icon}
+                <View>
+                    <TextMalet style={{ fontSize: 14, fontWeight: '700', color: '#1a1a2e', letterSpacing: -0.2 }}>
+                        {title}
+                    </TextMalet>
+                    <TextMalet style={{ fontSize: 9, color: '#8888a0', fontWeight: '400', marginTop: 1 }}>
+                        {subtitle}
+                    </TextMalet>
+                </View>
+            </View>
+        </View>
+    </TouchableOpacity>
+));
 
 const GoldenTicket = memo(({ onPress }: { onPress: () => void }) => {
     const scallopSpacing = 12;
@@ -882,81 +937,45 @@ export default function Dashboard() {
                             </LinearGradient>
                             </View>
 
-                            <TouchableOpacity onPress={() => router.push('/calculator' as any)} style={{ width: 170, height: TICKET_H + 8, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 }}>
-                                <View style={{ width: '100%', height: TICKET_H, borderRadius: 10, backgroundColor: '#fff', borderWidth: 0.5, borderColor: '#d8d8e0', padding: 14, justifyContent: 'center', overflow: 'hidden' }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 1 }}>
-                                        <IconAt width={18} height={18} fill="#64748b" />
-                                        <View>
-                                            <TextMalet style={{ fontSize: 14, fontWeight: '700', color: '#1a1a2e', letterSpacing: -0.2 }}>
-                                                Calculadora
-                                            </TextMalet>
-                                            <TextMalet style={{ fontSize: 9, color: '#8888a0', fontWeight: '400', marginTop: 1 }}>
-                                                Conversor
-                                            </TextMalet>
-                                        </View>
-                                    </View>
-                                </View>
-                            </TouchableOpacity>
+                            <DashboardTicket
+                                onPress={() => router.push('/calculator' as any)}
+                                icon={<IconAt width={18} height={18} fill="#64748b" />}
+                                title="Calculadora"
+                                subtitle="Conversor"
+                            />
 
-                            <TouchableOpacity onPress={() => router.push('/s-accounts/main')} style={{ width: 170, height: TICKET_H + 8, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 }}>
-                                <View style={{ width: '100%', height: TICKET_H, borderRadius: 10, backgroundColor: '#fff', borderWidth: 0.5, borderColor: '#d8d8e0', padding: 14, justifyContent: 'center', overflow: 'hidden' }}>
-                                    {/* Hex pattern texture */}
-                                    <View style={[StyleSheet.absoluteFill, { opacity: 0.12 }]}>
-                                        <Svg width="100%" height="100%">
-                                            <Defs>
-                                                <Pattern id="sHexPattern" width="14" height="24" patternUnits="userSpaceOnUse">
-                                                    <Path d="M7 0L14 4.2V12.6L7 16.8L0 12.6V4.2Z" fill="none" stroke="#1a1a2e" strokeWidth="0.8" />
-                                                </Pattern>
-                                            </Defs>
-                                            <Rect width="100%" height="100%" fill="url(#sHexPattern)" />
-                                        </Svg>
-                                    </View>
-
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 1 }}>
-                                        <Wallet size={18} color={'#1a1a2e'} fill={'#f5f4fa'} />
-                                        <View>
-                                            <TextMalet style={{ fontSize: 14, fontWeight: '700', color: '#1a1a2e', letterSpacing: -0.2 }}>
-                                                S-Accounts
-                                            </TextMalet>
-                                            <TextMalet style={{ fontSize: 9, color: '#8888a0', fontWeight: '400', marginTop: 1 }}>
-                                                Shared
-                                            </TextMalet>
-                                        </View>
-                                    </View>
+                            <DashboardTicket
+                                onPress={() => router.push('/s-accounts/main')}
+                                icon={<Wallet size={18} color="#1a1a2e" fill="#f5f4fa" />}
+                                title="S-Accounts"
+                                subtitle="Shared"
+                            >
+                                {/* Hex pattern texture */}
+                                <View style={[StyleSheet.absoluteFill, { opacity: 0.12 }]}>
+                                    <Svg width="100%" height="100%">
+                                        <Defs>
+                                            <Pattern id="sHexPattern" width="14" height="24" patternUnits="userSpaceOnUse">
+                                                <Path d="M7 0L14 4.2V12.6L7 16.8L0 12.6V4.2Z" fill="none" stroke="#1a1a2e" strokeWidth="0.8" />
+                                            </Pattern>
+                                        </Defs>
+                                        <Rect width="100%" height="100%" fill="url(#sHexPattern)" />
+                                    </Svg>
                                 </View>
-                            </TouchableOpacity>
+                            </DashboardTicket>
 
-                            <TouchableOpacity onPress={() => router.push('/analytics')} style={{ width: 170, height: TICKET_H + 8, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 }}>
-                                <View style={{ width: '100%', height: TICKET_H, borderRadius: 10, backgroundColor: '#fff', borderWidth: 0.5, borderColor: '#d8d8e0', padding: 14, justifyContent: 'center', overflow: 'hidden' }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 1 }}>
-                                        <TrendingUp size={18} color="#1e88e5" />
-                                        <View>
-                                            <TextMalet style={{ fontSize: 14, fontWeight: '700', color: '#1a1a2e', letterSpacing: -0.2 }}>
-                                                Analíticas
-                                            </TextMalet>
-                                            <TextMalet style={{ fontSize: 9, color: '#8888a0', fontWeight: '400', marginTop: 1 }}>
-                                                Stats
-                                            </TextMalet>
-                                        </View>
-                                    </View>
-                                </View>
-                            </TouchableOpacity>
+                            <DashboardTicket
+                                onPress={() => router.push('/analytics')}
+                                icon={<TrendingUp size={18} color="#1e88e5" />}
+                                title="Analíticas"
+                                subtitle="Stats"
+                            />
 
-                            <TouchableOpacity onPress={() => router.push('/cuaderno' as any)} style={{ width: 170, height: TICKET_H + 8, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 2 }}>
-                                <View style={{ width: '100%', height: TICKET_H, borderRadius: 10, backgroundColor: '#fff', borderWidth: 0.5, borderColor: '#d8d8e0', padding: 14, justifyContent: 'center', overflow: 'hidden' }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 1 }}>
-                                        <PackagePlus size={18} color="#6b7280" />
-                                        <View>
-                                            <TextMalet style={{ fontSize: 14, fontWeight: '700', color: '#1a1a2e', letterSpacing: -0.2 }}>
-                                                Malet Sales
-                                            </TextMalet>
-                                            <TextMalet style={{ fontSize: 9, color: '#8888a0', fontWeight: '400', marginTop: 1 }}>
-                                                Ventas
-                                            </TextMalet>
-                                        </View>
-                                    </View>
-                                </View>
-                            </TouchableOpacity>
+                            <DashboardTicket
+                                onPress={() => router.push('/cuaderno' as any)}
+                                icon={<PackagePlus size={18} color="#6b7280" />}
+                                title="Malet Sales"
+                                subtitle="Ventas"
+                            />
 
                             <GoldenTicket onPress={() => router.push('/communities' as any)} />
 

@@ -6,6 +6,12 @@ import { offlineQueue } from '../offline/offlineQueue';
 import { dataCache, CACHE_KEYS } from '../offline/dataCache';
 import { isOnline } from '../offline/networkUtils';
 import { useSessionStore } from './useSessionStore';
+import { sessionEpoch } from '../session/epoch';
+
+/** Descarta páginas de tags que llegan después de logout/cambio de usuario. */
+let tagsRequestSeq = 0;
+
+const tagsCacheKey = (userId: string) => `${CACHE_KEYS.TAGS}_${userId}`;
 
 interface CreateTagPayload {
     name: string;
@@ -31,6 +37,7 @@ type TagStoreState = {
 
     loadTags: () => Promise<void>;
     loadTagsPage: (options?: { refresh?: boolean }) => Promise<void>;
+    clearTags: () => void;
     addTag: (tag: CreateTagPayload) => Promise<TransactionTag>;
     updateTag: (id: string, updates: UpdateTagPayload) => Promise<void>;
     deleteTag: (id: string) => Promise<void>;
@@ -54,19 +61,31 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
         await get().loadTagsPage({ refresh: true });
     },
 
+    clearTags: () => {
+        tagsRequestSeq += 1;
+        set({
+            tags: [],
+            loading: false,
+            error: null,
+            paginationTags: { cursor: null, take: 20, isEnd: false },
+        });
+    },
+
     loadTagsPage: async (options = {}) => {
         const { refresh = false } = options;
         const state = get();
 
-        if (state.loading) return;
+        if (state.loading && !refresh) return;
         if (state.paginationTags.isEnd && !refresh) return;
 
         const userId = useSessionStore.getState().currentUserId;
         if (!userId) {
-            set({ tags: [] });
+            get().clearTags();
             return;
         }
 
+        const requestId = ++tagsRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -85,6 +104,13 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
                     url: `${MALET_API_URL}/tags?${params.toString()}`,
                     method: 'GET',
                 });
+                if (requestId !== tagsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 if (error) throw new Error(error);
 
                 const data = response?.data ?? [];
@@ -98,25 +124,43 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
                         error: null,
                         loading: false,
                     });
-                    await dataCache.set(CACHE_KEYS.TAGS, data);
+                    await dataCache.set(tagsCacheKey(userId), data);
                 } else {
-                    set({
-                        tags: [...state.tags, ...data],
-                        paginationTags: { cursor: nextCursor, take, isEnd },
-                        error: null,
-                        loading: false,
+                    set((s) => {
+                        const seen = new Set(s.tags.map((tag) => tag.id));
+                        return {
+                            tags: [...s.tags, ...data.filter((tag) => !seen.has(tag.id))],
+                            paginationTags: { cursor: nextCursor, take, isEnd },
+                            error: null,
+                            loading: false,
+                        };
                     });
                 }
             } else {
-                const cached = await dataCache.get<TransactionTag[]>(CACHE_KEYS.TAGS);
+                const cached = await dataCache.get<TransactionTag[]>(tagsCacheKey(userId));
+                if (requestId !== tagsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 set({ tags: cached ?? [], error: null, loading: false });
             }
         } catch (e: any) {
+            if (requestId !== tagsRequestSeq) return;
+            if (
+                requestEpoch !== sessionEpoch.current() ||
+                useSessionStore.getState().currentUserId !== userId
+            ) {
+                return;
+            }
             set({ error: e?.message ?? 'Error cargando etiquetas', loading: false });
         }
     },
 
     addTag: async (tag) => {
+        const userId = useSessionStore.getState().currentUserId ?? '';
         set({ loading: true });
         const body: CreateTagPayload = { name: tag.name };
         if (tag.color) body.color = normalizeHexColor(tag.color);
@@ -133,10 +177,11 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
                 });
                 if (error || !response) throw new Error(error || 'Error creando etiqueta');
                 set({ tags: [response, ...get().tags], error: null, loading: false });
-                await dataCache.set(CACHE_KEYS.TAGS, get().tags);
+                if (userId) {
+                    await dataCache.set(tagsCacheKey(userId), get().tags);
+                }
                 return response;
             } else {
-                const userId = useSessionStore.getState().currentUserId ?? '';
                 const offlineId = 'offline_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
                 const offlineTag: TransactionTag = {
                     id: offlineId,
@@ -163,6 +208,7 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
     },
 
     updateTag: async (id, updates) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true });
         const body: UpdateTagPayload = {};
         if (updates.name) body.name = updates.name;
@@ -188,13 +234,16 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
                 const updated = get().tags.map(t => (t.id === id ? { ...t, ...body } : t));
                 set({ tags: updated, error: null, loading: false });
             }
-            await dataCache.set(CACHE_KEYS.TAGS, get().tags);
+            if (userId) {
+                await dataCache.set(tagsCacheKey(userId), get().tags);
+            }
         } catch (e: any) {
             set({ error: e?.message ?? 'Error actualizando etiqueta', loading: false });
         }
     },
 
     deleteTag: async (id) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true });
         try {
             if (await isOnline()) {
@@ -212,7 +261,9 @@ export const useTagStore = create<TagStoreState>((set, get) => ({
             }
             const filtered = get().tags.filter(t => t.id !== id);
             set({ tags: filtered, error: null, loading: false });
-            await dataCache.set(CACHE_KEYS.TAGS, filtered);
+            if (userId) {
+                await dataCache.set(tagsCacheKey(userId), filtered);
+            }
         } catch (e: any) {
             set({ error: e?.message ?? 'Error eliminando etiqueta', loading: false });
         }

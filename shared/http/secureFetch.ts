@@ -12,6 +12,7 @@ import {
     getStoredAuthToken,
     setCachedAuthToken
 } from '../services/auth/tokenStorage';
+import { notifySessionExpired } from '../session/authEvents';
 
 export const setAuthTokenCache = setCachedAuthToken;
 
@@ -48,12 +49,15 @@ export const secureFetch = async <T = unknown>(
         expectArray = false,
     } = options;
 
+    let authToken: string | null = null;
+
     try {
         if (setLoading) {
             setLoading(true);
         }
 
         const token = await getStoredAuthToken();
+        authToken = token;
 
         const defaultHeaders: Record<string, string> = {
             'Authorization': `Bearer ${token || ''}`,
@@ -99,6 +103,10 @@ export const secureFetch = async <T = unknown>(
         const httpError = parseError(error);
         const userMessage = getUserFriendlyMessage(httpError);
 
+        if (httpError.status === 401 && authToken) {
+            notifySessionExpired();
+        }
+
         return {
             error: userMessage,
             response: null,
@@ -137,26 +145,34 @@ export const secureFetchOrThrow = async <T = unknown>(
         requestBody = JSON.stringify(body);
     }
 
-    const response = await fetchWithConfig(
-        url,
-        {
-            method,
-            headers: {
-                ...defaultHeaders,
-                ...headers,
+    try {
+        const response = await fetchWithConfig(
+            url,
+            {
+                method,
+                headers: {
+                    ...defaultHeaders,
+                    ...headers,
+                },
+                body: requestBody,
             },
-            body: requestBody,
-        },
-        config
-    );
+            config
+        );
 
-    const data = await parseResponse<T>(response);
+        const data = await parseResponse<T>(response);
 
-    if (expectArray) {
-        return ensureArray(data) as T;
+        if (expectArray) {
+            return ensureArray(data) as T;
+        }
+
+        return data;
+    } catch (error) {
+        const httpError = parseError(error);
+        if (httpError.status === 401 && token) {
+            notifySessionExpired();
+        }
+        throw error;
     }
-
-    return data;
 };
 
 /**

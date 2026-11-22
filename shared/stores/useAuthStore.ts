@@ -81,6 +81,10 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
                     items: [],
                     loaded: false,
                 });
+                useWalletStore.getState().logoutWallet();
+                useSharedAccountStore.getState().logoutSharedAccount();
+                useTagStore.getState().clearTags();
+                void useAccountStore.getState().logoutAccount();
             }
             return { user: normalized };
         }),
@@ -178,22 +182,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         // Invalida respuestas async que sigan en vuelo de la sesión anterior.
         sessionEpoch.bump();
 
-        try {
-            await useSessionStore.getState().logout();
-            await useAccountStore.getState().logoutAccount();
-            useWalletStore.getState().logoutWallet();
-            useTagStore.setState({ tags: [] });
-            useSharedAccountStore.getState().logoutSharedAccount();
-            useShoppingListStore.setState({ items: [], loaded: false });
-            useGymStore.getState().reset();
-            useAnalyticsStore.getState().reset();
-        } catch (e) {
-            console.error('[auth.logout] cleanup failed:', e);
-        }
-
-        await clearAuthToken();
-        await dataCache.clearAll();
-        await BiometricService.clearStoredToken();
+        // La UI se cierra de inmediato; la limpieza de disco sigue en segundo plano.
         set({
             user: {
                 id: '',
@@ -210,6 +199,23 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             error: null,
             isBiometricAuthenticated: false
         });
+
+        try {
+            await useSessionStore.getState().logout();
+            await useAccountStore.getState().logoutAccount();
+            useWalletStore.getState().logoutWallet();
+            useTagStore.getState().clearTags();
+            useSharedAccountStore.getState().logoutSharedAccount();
+            useShoppingListStore.setState({ items: [], loaded: false });
+            useGymStore.getState().reset();
+            useAnalyticsStore.getState().reset();
+        } catch (e) {
+            console.error('[auth.logout] cleanup failed:', e);
+        }
+
+        await clearAuthToken();
+        await dataCache.clearAll();
+        await BiometricService.clearStoredToken();
         return true;
     },
 

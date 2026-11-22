@@ -6,6 +6,13 @@ import { offlineQueue } from "../offline/offlineQueue";
 import { dataCache, CACHE_KEYS } from "../offline/dataCache";
 import { isOnline } from "../offline/networkUtils";
 import { useSessionStore } from "./useSessionStore";
+import { sessionEpoch } from "../session/epoch";
+
+/** Descarta páginas de cuentas compartidas que llegan fuera de sesión. */
+let sharedAccountsRequestSeq = 0;
+
+const sharedAccountsCacheKey = (userId: string) =>
+    `${CACHE_KEYS.SHARED_ACCOUNTS}_${userId}`;
 
 interface SharedAccountStore {
     loading: boolean;
@@ -61,9 +68,11 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
         const { refresh = false } = options;
         const state = get();
 
-        if (state.loading) return;
+        if (state.loading && !refresh) return;
         if (state.pagination.isEnd && !refresh) return;
 
+        const requestId = ++sharedAccountsRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ loading: true, error: null });
 
         try {
@@ -80,27 +89,55 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
                     method: 'GET',
                 });
 
+                if (requestId !== sharedAccountsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 if (error || !response) throw new Error(error ?? 'Error fetching shared accounts');
 
                 const isEnd = response.nextCursor === null || response.data.length === 0;
-                const newAccounts = refresh ? response.data : [...state.sharedAccounts, ...response.data];
+                set((s) => {
+                    const base = refresh ? [] : s.sharedAccounts;
+                    const seen = new Set(base.map((sa) => sa.id));
+                    const newAccounts = refresh
+                        ? response.data
+                        : [...base, ...response.data.filter((sa) => !seen.has(sa.id))];
 
-                set({
-                    sharedAccounts: newAccounts,
-                    pagination: { cursor: response.nextCursor, take, isEnd },
-                    loading: false, error: null,
+                    return {
+                        sharedAccounts: newAccounts,
+                        pagination: { cursor: response.nextCursor, take, isEnd },
+                        loading: false, error: null,
+                    };
                 });
-                await dataCache.set(CACHE_KEYS.SHARED_ACCOUNTS, newAccounts);
+                await dataCache.set(sharedAccountsCacheKey(userId), get().sharedAccounts);
             } else {
-                const cached = await dataCache.get<SharedAccount[]>(CACHE_KEYS.SHARED_ACCOUNTS);
+                const cached = await dataCache.get<SharedAccount[]>(sharedAccountsCacheKey(userId));
+                if (requestId !== sharedAccountsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 set({ sharedAccounts: cached ?? [], loading: false, error: null });
             }
         } catch (e: any) {
+            if (requestId !== sharedAccountsRequestSeq) return;
+            if (
+                requestEpoch !== sessionEpoch.current() ||
+                useSessionStore.getState().currentUserId !== userId
+            ) {
+                return;
+            }
             set({ error: e?.message ?? 'Error fetching shared accounts', loading: false });
         }
     },
 
     createSharedAccount: async (data) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -116,7 +153,9 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
                     error: null,
                     loading: false,
                 });
-                await dataCache.set(CACHE_KEYS.SHARED_ACCOUNTS, get().sharedAccounts);
+                if (userId) {
+                    await dataCache.set(sharedAccountsCacheKey(userId), get().sharedAccounts);
+                }
                 return response;
             } else {
                 const offlineId = 'offline_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -149,6 +188,7 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
     },
 
     updateSharedAccount: async (id, data) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -173,7 +213,9 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
                     sa.id === id ? { ...sa, ...data } : sa
                 ),
             });
-            await dataCache.set(CACHE_KEYS.SHARED_ACCOUNTS, get().sharedAccounts);
+            if (userId) {
+                await dataCache.set(sharedAccountsCacheKey(userId), get().sharedAccounts);
+            }
             return get().sharedAccounts.find((sa) => sa.id === id) ?? null;
         } catch (e: any) {
             set({ error: e?.message ?? 'Error updating shared account', loading: false });
@@ -182,6 +224,7 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
     },
 
     deleteSharedAccount: async (id) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -203,7 +246,9 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
                 error: null,
                 loading: false,
             });
-            await dataCache.set(CACHE_KEYS.SHARED_ACCOUNTS, get().sharedAccounts);
+            if (userId) {
+                await dataCache.set(sharedAccountsCacheKey(userId), get().sharedAccounts);
+            }
             return true;
         } catch (e: any) {
             set({ error: e?.message ?? 'Error deleting shared account', loading: false });
@@ -212,6 +257,7 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
     },
 
     restoreSharedAccount: async (id) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -229,7 +275,9 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
             }
 
             set({ loading: false, error: null });
-            await dataCache.set(CACHE_KEYS.SHARED_ACCOUNTS, get().sharedAccounts);
+            if (userId) {
+                await dataCache.set(sharedAccountsCacheKey(userId), get().sharedAccounts);
+            }
             return true;
         } catch (e: any) {
             set({ error: e?.message ?? 'Error restoring shared account', loading: false });
@@ -267,7 +315,9 @@ export const useSharedAccountStore = create<SharedAccountStore>((set, get) => ({
     },
 
     logoutSharedAccount: () => {
+        sharedAccountsRequestSeq += 1;
         set({
+            loading: false,
             error: null,
             sharedAccounts: [],
             pagination: { cursor: null, take: 10, isEnd: false },

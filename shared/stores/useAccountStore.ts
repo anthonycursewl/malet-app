@@ -7,6 +7,16 @@ import { offlineQueue } from "../offline/offlineQueue";
 import { dataCache, CACHE_KEYS } from "../offline/dataCache";
 import { isOnline } from "../offline/networkUtils";
 import { useSessionStore } from "./useSessionStore";
+import { sessionEpoch } from "../session/epoch";
+
+/** Descarta respuestas de cuentas que llegan después de logout/cambio de usuario. */
+let accountsRequestSeq = 0;
+let deletedAccountsRequestSeq = 0;
+
+const accountsCacheKey = (userId: string) =>
+    `${CACHE_KEYS.ACCOUNTS}_${userId}`;
+const deletedAccountsCacheKey = (userId: string) =>
+    `${CACHE_KEYS.DELETED_ACCOUNTS}_${userId}`;
 
 interface AccountStore {
     loading: boolean;
@@ -98,7 +108,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                     loading: false,
                     error: null,
                 }));
-                await dataCache.set(CACHE_KEYS.ACCOUNTS, get().accounts);
+                await dataCache.set(accountsCacheKey(userId), get().accounts);
                 return asAccount;
             } else {
                 const offlineId = 'offline_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -131,6 +141,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
     },
 
     updateAccount: async (account_id, account) => {
+        const userId = useSessionStore.getState().currentUserId;
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -156,7 +167,9 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
             if (get().selectedAccount?.id === account_id) {
                 set({ selectedAccount: { ...get().selectedAccount!, ...account } });
             }
-            await dataCache.set(CACHE_KEYS.ACCOUNTS, get().accounts);
+            if (userId) {
+                await dataCache.set(accountsCacheKey(userId), get().accounts);
+            }
             return get().accounts.find((a) => a.id === account_id)!;
         } catch (e: any) {
             set({ error: e?.message ?? 'Error al actualizar la cuenta', loading: false });
@@ -174,6 +187,8 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
         const { refresh = false } = options;
         if (get().loading && !refresh) return;
 
+        const requestId = ++accountsRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -181,6 +196,13 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                     url: MALET_API_URL + '/accounts/get/all',
                     method: 'GET',
                 });
+                if (requestId !== accountsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 if (error) throw new Error(error);
 
                 const raw = response ?? [];
@@ -192,15 +214,29 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                     updated_at: new Date(a.updated_at),
                 }));
                 set({ accounts, loading: false, error: null });
-                await dataCache.set(CACHE_KEYS.ACCOUNTS, accounts);
+                await dataCache.set(accountsCacheKey(userId), accounts);
             } else {
-                const cached = await dataCache.get<Account[]>(CACHE_KEYS.ACCOUNTS);
+                const cached = await dataCache.get<Account[]>(accountsCacheKey(userId));
+                if (requestId !== accountsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 set({ accounts: cached ?? [], loading: false, error: null });
             }
 
             await get().loadBalanceHidden();
 
             const preferredAccountId = await AsyncStorage.getItem('selectedAccountId');
+            if (requestId !== accountsRequestSeq) return;
+            if (
+                requestEpoch !== sessionEpoch.current() ||
+                useSessionStore.getState().currentUserId !== userId
+            ) {
+                return;
+            }
             const preferred = preferredAccountId
                 ? get().accounts.find((acc) => acc.id === preferredAccountId)
                 : undefined;
@@ -208,6 +244,13 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                 selectedAccount: preferred ?? get().accounts[0] ?? null,
             });
         } catch (e: any) {
+            if (requestId !== accountsRequestSeq) return;
+            if (
+                requestEpoch !== sessionEpoch.current() ||
+                useSessionStore.getState().currentUserId !== userId
+            ) {
+                return;
+            }
             set({ error: e?.message ?? 'Error al cargar las cuentas', loading: false });
         }
     },
@@ -217,9 +260,11 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
         if (!userId) return;
 
         const { refresh = false } = options;
-        if (get().loading) return;
+        if (get().loading && !refresh) return;
         if (get().paginationDeletedAccounts.isEnd && !refresh) return;
 
+        const requestId = ++deletedAccountsRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ loading: true, error: null });
         try {
             if (await isOnline()) {
@@ -233,6 +278,13 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                     url,
                     method: 'GET',
                 });
+                if (requestId !== deletedAccountsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 if (error) throw new Error(error);
 
                 const raw = response?.data ?? [];
@@ -242,7 +294,7 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                     created_at: new Date(a.created_at),
                     updated_at: new Date(a.updated_at),
                 }));
-                const nextCursor = (response as any)?.nextCursor ?? null;
+                const nextCursor = response?.nextCursor ?? null;
                 const isEnd = nextCursor === null || accounts.length === 0;
 
                 if (refresh) {
@@ -252,18 +304,38 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
                         loading: false, error: null,
                     });
                 } else {
-                    set({
-                        deletedAccounts: [...get().deletedAccounts, ...accounts],
-                        paginationDeletedAccounts: { cursor: nextCursor, take, isEnd },
-                        loading: false, error: null,
+                    set((s) => {
+                        const seen = new Set(s.deletedAccounts.map((a) => a.id));
+                        return {
+                            deletedAccounts: [
+                                ...s.deletedAccounts,
+                                ...accounts.filter((a) => !seen.has(a.id)),
+                            ],
+                            paginationDeletedAccounts: { cursor: nextCursor, take, isEnd },
+                            loading: false, error: null,
+                        };
                     });
                 }
-                await dataCache.set(CACHE_KEYS.DELETED_ACCOUNTS, get().deletedAccounts);
+                await dataCache.set(deletedAccountsCacheKey(userId), get().deletedAccounts);
             } else {
-                const cached = await dataCache.get<Account[]>(CACHE_KEYS.DELETED_ACCOUNTS);
+                const cached = await dataCache.get<Account[]>(deletedAccountsCacheKey(userId));
+                if (requestId !== deletedAccountsRequestSeq) return;
+                if (
+                    requestEpoch !== sessionEpoch.current() ||
+                    useSessionStore.getState().currentUserId !== userId
+                ) {
+                    return;
+                }
                 set({ deletedAccounts: cached ?? [], loading: false, error: null });
             }
         } catch (e: any) {
+            if (requestId !== deletedAccountsRequestSeq) return;
+            if (
+                requestEpoch !== sessionEpoch.current() ||
+                useSessionStore.getState().currentUserId !== userId
+            ) {
+                return;
+            }
             set({ error: e?.message ?? 'Error al cargar la papelera', loading: false });
         }
     },
@@ -375,8 +447,11 @@ export const useAccountStore = create<AccountStore>((set, get) => ({
     },
 
     logoutAccount: async () => {
+        accountsRequestSeq += 1;
+        deletedAccountsRequestSeq += 1;
         await AsyncStorage.removeItem('selectedAccountId');
         set({
+            loading: false,
             error: null,
             accounts: [],
             deletedAccounts: [],

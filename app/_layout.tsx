@@ -1,10 +1,11 @@
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import { router, SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { AppProvider } from '../components/AppProvider';
+import { useAuthStore } from '../shared/stores/useAuthStore';
 import { useGarzonStore } from '../shared/stores/useGarzonStore';
 import { useSessionStore } from '../shared/stores/useSessionStore';
 import { offlineQueue } from '../shared/offline/offlineQueue';
@@ -12,6 +13,7 @@ import { useAccountStore } from '../shared/stores/useAccountStore';
 import { useTagStore } from '../shared/stores/useTagStore';
 import { useWalletStore } from '../shared/stores/useWalletStore';
 import { useSharedAccountStore } from '../shared/stores/useSharedAccountStore';
+import { subscribeSessionExpired } from '../shared/session/authEvents';
 SplashScreen.preventAutoHideAsync();
 
 async function flushOfflineQueue() {
@@ -49,6 +51,13 @@ export default function RootLayout() {
     const restoreGarzonSession = useGarzonStore((state) => state.restoreSession);
     const hydrateSession = useSessionStore((state) => state.hydrate);
     const appState = useRef(AppState.currentState);
+
+    useEffect(() => {
+        return subscribeSessionExpired(() => {
+            void useAuthStore.getState().logout();
+            router.replace('/');
+        });
+    }, []);
 
     useEffect(() => {
         if (error) {

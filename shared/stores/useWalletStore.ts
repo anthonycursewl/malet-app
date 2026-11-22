@@ -66,7 +66,36 @@ interface WalletStore {
     getTasas: () => Promise<void>;
 }
 
-const CACHE_KEY_TRANSACTIONS = (accountId: string) => `@cache_transactions_${accountId}`;
+const CACHE_KEY_TRANSACTIONS = (userId: string, accountId: string) =>
+    `@cache_transactions_${userId}_${accountId}`;
+const CACHE_KEY_PREVIEW = (userId: string, accountId: string) =>
+    `${CACHE_KEYS.TRANSACTIONS_PREVIEW(accountId)}_${userId}`;
+
+/** Descarta páginas/respuestas viejas al cambiar filtros, cuenta o usuario. */
+let historyRequestSeq = 0;
+let historyQueryKey: string | null = null;
+let previewRequestSeq = 0;
+
+const buildHistoryQueryKey = (
+    userId: string,
+    accountId: string,
+    options: {
+        types?: string;
+        deleted?: boolean;
+        startDate?: string;
+        endDate?: string;
+        tags?: string;
+    }
+): string =>
+    [
+        userId,
+        accountId,
+        options.types ?? '',
+        options.deleted === undefined ? '' : String(options.deleted),
+        options.startDate ?? '',
+        options.endDate ?? '',
+        options.tags ?? '',
+    ].join('|');
 
 export const useWalletStore = create<WalletStore>((set, get) => ({
     loading: false,
@@ -182,7 +211,7 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
 
     getHistoryTransactions: async (account_id, _user_id = '', options = {}) => {
         const userId = useSessionStore.getState().currentUserId;
-        if (!userId) return;
+        if (!userId || !account_id) return;
 
         const {
             refresh = false,
@@ -193,62 +222,98 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
             deleted,
         } = options;
         const state = get();
+        const queryKey = buildHistoryQueryKey(userId, account_id, {
+            types,
+            startDate,
+            endDate,
+            tags,
+            deleted,
+        });
+        // Un cambio de filtros/cuenta fuerza primera página aunque el caller
+        // no haya pedido refresh explícito.
+        const isRefresh = refresh || queryKey !== historyQueryKey;
 
-        if (state.loading) return;
-        if (state.paginationTransactions.isEnd && !refresh) return;
+        if (!isRefresh && state.loading) return;
+        if (!isRefresh && state.paginationTransactions.isEnd) return;
+
+        historyQueryKey = queryKey;
+        const requestId = ++historyRequestSeq;
+        const take = state.paginationTransactions.take;
+        const cursor = isRefresh ? null : state.paginationTransactions.cursor;
 
         set({ loading: true, error: null });
 
         try {
             if (await isOnline()) {
-                const take = state.paginationTransactions.take;
-                const cursor = refresh ? null : state.paginationTransactions.cursor;
-
-                let url = `${MALET_API_URL}/transactions/history?take=${take}&account_id=${account_id}&user_id=${userId}`;
-                if (cursor) url += `&cursor=${cursor}`;
-                if (types) url += `&types=${types}`;
-                if (tags) url += `&tags=${tags}`;
-                if (startDate) url += `&startDate=${startDate}`;
-                if (endDate) url += `&endDate=${endDate}`;
+                const params = new URLSearchParams({
+                    take: String(take),
+                    account_id,
+                    user_id: userId,
+                });
+                if (cursor) params.set('cursor', cursor);
+                if (types) params.set('types', types);
+                if (tags) params.set('tags', tags);
+                if (startDate) params.set('startDate', startDate);
+                if (endDate) params.set('endDate', endDate);
                 if (typeof deleted === 'boolean') {
-                    url += `&deleted=${deleted}`;
+                    params.set('deleted', String(deleted));
                 }
 
                 const { error, response } = await secureFetch<{ data: TransactionItem[]; nextCursor: string | null }>({
-                    url,
+                    url: `${MALET_API_URL}/transactions/history?${params.toString()}`,
                     method: 'GET',
                 });
 
+                if (requestId !== historyRequestSeq) return;
+                if (useSessionStore.getState().currentUserId !== userId) return;
                 if (error || !response) throw new Error(error ?? 'Failed to fetch transactions');
 
-                const isEnd = response.nextCursor === null || response.data.length === 0;
+                const data = response.data ?? [];
+                const isEnd = response.nextCursor === null || data.length === 0;
 
-                if (refresh) {
-                    set({
-                        transactions: response.data,
+                set((s) => {
+                    const base = isRefresh ? [] : s.transactions;
+                    const seen = new Set(base.map((t) => t.id));
+                    const merged = isRefresh
+                        ? data
+                        : [...base, ...data.filter((t) => !seen.has(t.id))];
+
+                    return {
+                        transactions: merged,
                         paginationTransactions: { cursor: response.nextCursor, take, isEnd },
-                        loading: false, error: null,
-                    });
-                } else {
-                    set({
-                        transactions: [...state.transactions, ...response.data],
-                        paginationTransactions: { cursor: response.nextCursor, take, isEnd },
-                        loading: false, error: null,
-                    });
-                }
-                await dataCache.set(CACHE_KEY_TRANSACTIONS(account_id), get().transactions);
+                        loading: false,
+                        error: null,
+                    };
+                });
+                await dataCache.set(
+                    CACHE_KEY_TRANSACTIONS(userId, account_id),
+                    get().transactions
+                );
             } else {
-                const cached = await dataCache.get<TransactionItem[]>(CACHE_KEY_TRANSACTIONS(account_id));
-                set({ transactions: cached ?? [], loading: false, error: null });
+                const cached = await dataCache.get<TransactionItem[]>(
+                    CACHE_KEY_TRANSACTIONS(userId, account_id)
+                );
+                if (requestId !== historyRequestSeq) return;
+                if (useSessionStore.getState().currentUserId !== userId) return;
+
+                if (isRefresh) {
+                    set({ transactions: cached ?? [], loading: false, error: null });
+                } else {
+                    set({ loading: false, error: null });
+                }
             }
         } catch (e: any) {
+            if (requestId !== historyRequestSeq) return;
+            if (useSessionStore.getState().currentUserId !== userId) return;
             set({ error: e?.message ?? 'Failed to fetch transactions', loading: false });
         }
     },
 
     getPreviewTransactions: async (account_id: string) => {
         const userId = useSessionStore.getState().currentUserId;
-        if (!userId) return;
+        if (!userId || !account_id) return;
+
+        const requestId = ++previewRequestSeq;
 
         try {
             if (await isOnline()) {
@@ -256,14 +321,25 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
                     url: `${MALET_API_URL}/transactions/history?take=3&account_id=${account_id}&user_id=${userId}`,
                     method: 'GET',
                 });
+                if (requestId !== previewRequestSeq) return;
+                if (useSessionStore.getState().currentUserId !== userId) return;
                 if (error || !response) throw new Error(error ?? 'Failed to fetch preview');
                 set({ previewTransactions: response.data ?? [] });
-                await dataCache.set(CACHE_KEYS.TRANSACTIONS_PREVIEW(account_id), response.data ?? []);
+                await dataCache.set(
+                    CACHE_KEY_PREVIEW(userId, account_id),
+                    response.data ?? []
+                );
             } else {
-                const cached = await dataCache.get<TransactionItem[]>(CACHE_KEYS.TRANSACTIONS_PREVIEW(account_id));
+                const cached = await dataCache.get<TransactionItem[]>(
+                    CACHE_KEY_PREVIEW(userId, account_id)
+                );
+                if (requestId !== previewRequestSeq) return;
+                if (useSessionStore.getState().currentUserId !== userId) return;
                 if (cached) set({ previewTransactions: cached });
             }
         } catch (e: any) {
+            if (requestId !== previewRequestSeq) return;
+            if (useSessionStore.getState().currentUserId !== userId) return;
             set({ error: e?.message ?? 'Failed to fetch preview transactions' });
         }
     },
@@ -359,7 +435,11 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
     },
 
     logoutWallet: () => {
+        historyRequestSeq += 1;
+        previewRequestSeq += 1;
+        historyQueryKey = null;
         set({
+            loading: false,
             error: null,
             transactions: [],
             previewTransactions: [],
@@ -368,6 +448,9 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
     },
 
     clearStore: () => {
+        historyRequestSeq += 1;
+        previewRequestSeq += 1;
+        historyQueryKey = null;
         set({
             loading: false,
             error: null,

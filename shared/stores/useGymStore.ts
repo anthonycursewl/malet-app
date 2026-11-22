@@ -29,6 +29,13 @@ import {
     gymService,
     SessionListQuery,
 } from '../services/gym/gym.service';
+import { sessionEpoch } from '../session/epoch';
+
+/** Descarta listas de gym que terminan después de cerrar sesión. */
+let exercisesRequestSeq = 0;
+let routinesRequestSeq = 0;
+let sessionsRequestSeq = 0;
+let metricsRequestSeq = 0;
 
 interface Pagination {
     cursor: string | null;
@@ -228,7 +235,13 @@ const initialState = {
 export const useGymStore = create<GymStore>((set, get) => ({
     ...initialState,
 
-    reset: () => set({ ...initialState, reportFilters: { ...DEFAULT_REPORT_FILTERS } }),
+    reset: () => {
+        exercisesRequestSeq += 1;
+        routinesRequestSeq += 1;
+        sessionsRequestSeq += 1;
+        metricsRequestSeq += 1;
+        set({ ...initialState, reportFilters: { ...DEFAULT_REPORT_FILTERS } });
+    },
 
     // ---------------- Módulo opcional ----------------
     loadModules: async () => {
@@ -270,6 +283,8 @@ export const useGymStore = create<GymStore>((set, get) => ({
         if (state.exercisesLoading && !refresh) return;
         if (!refresh && state.exercisesPagination.isEnd) return;
 
+        const requestId = ++exercisesRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ exercisesLoading: true });
         try {
             const query: ExerciseListQuery = {
@@ -281,6 +296,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
             };
 
             const { error, response } = await gymService.listExercises(query);
+            if (requestId !== exercisesRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             if (error) throw new Error(error);
 
             const data = response?.data ?? [];
@@ -303,6 +319,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
                 exercisesLoading: false,
             }));
         } catch (e: any) {
+            if (requestId !== exercisesRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             set({
                 exercisesLoading: false,
                 error: e?.message ?? 'Error al cargar los ejercicios',
@@ -381,12 +398,15 @@ export const useGymStore = create<GymStore>((set, get) => ({
         if (state.routinesLoading && !refresh) return;
         if (!refresh && state.routinesPagination.isEnd) return;
 
+        const requestId = ++routinesRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ routinesLoading: true });
         try {
             const { error, response } = await gymService.listRoutines({
                 take: state.routinesPagination.take,
                 cursor: refresh ? null : state.routinesPagination.cursor,
             });
+            if (requestId !== routinesRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             if (error) throw new Error(error);
 
             const data = response?.data ?? [];
@@ -409,6 +429,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
                 routinesLoading: false,
             }));
         } catch (e: any) {
+            if (requestId !== routinesRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             set({
                 routinesLoading: false,
                 error: e?.message ?? 'Error al cargar las rutinas',
@@ -417,11 +438,14 @@ export const useGymStore = create<GymStore>((set, get) => ({
     },
 
     loadActiveRoutine: async () => {
+        const requestEpoch = sessionEpoch.current();
         try {
             const { error, response } = await gymService.getActiveRoutine();
+            if (requestEpoch !== sessionEpoch.current()) return;
             if (error) throw new Error(error);
             set({ activeRoutine: response ?? null });
         } catch (e: any) {
+            if (requestEpoch !== sessionEpoch.current()) return;
             set({ error: e?.message ?? 'Error al cargar la rutina activa' });
         }
     },
@@ -571,6 +595,8 @@ export const useGymStore = create<GymStore>((set, get) => ({
         if (state.sessionsLoading && !refresh) return;
         if (!refresh && state.sessionsPagination.isEnd) return;
 
+        const requestId = ++sessionsRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ sessionsLoading: true });
         try {
             const filters = state.sessionFilters;
@@ -585,6 +611,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
             };
 
             const { error, response } = await gymService.listSessions(query);
+            if (requestId !== sessionsRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             if (error) throw new Error(error);
 
             const data = response?.data ?? [];
@@ -607,6 +634,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
                 sessionsLoading: false,
             }));
         } catch (e: any) {
+            if (requestId !== sessionsRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             set({
                 sessionsLoading: false,
                 error: e?.message ?? 'Error al cargar los entrenamientos',
@@ -694,6 +722,8 @@ export const useGymStore = create<GymStore>((set, get) => ({
         if (state.metricsLoading && !refresh) return;
         if (!refresh && state.metricsPagination.isEnd) return;
 
+        const requestId = ++metricsRequestSeq;
+        const requestEpoch = sessionEpoch.current();
         set({ metricsLoading: true });
         try {
             const query: BodyMetricListQuery = {
@@ -702,6 +732,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
             };
 
             const { error, response } = await gymService.listBodyMetrics(query);
+            if (requestId !== metricsRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             if (error) throw new Error(error);
 
             const data = response?.data ?? [];
@@ -724,6 +755,7 @@ export const useGymStore = create<GymStore>((set, get) => ({
                 metricsLoading: false,
             }));
         } catch (e: any) {
+            if (requestId !== metricsRequestSeq || requestEpoch !== sessionEpoch.current()) return;
             set({
                 metricsLoading: false,
                 error: e?.message ?? 'Error al cargar las medidas',
