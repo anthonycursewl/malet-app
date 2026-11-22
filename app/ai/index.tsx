@@ -45,6 +45,7 @@ export default function AIAgentScreen() {
     const addToast = useToastStore(s => s.add);
 
     const flatListRef = useRef<FlatList>(null);
+    const lastAutoScrollAt = useRef(0);
     const contentFadeAnim = useRef(new Animated.Value(0)).current;
 
     const completedTypingIds = useRef<Set<string>>(new Set()).current;
@@ -145,6 +146,11 @@ Sé conciso pero útil en tus respuestas.`,
     }, []);
 
     const scrollToBottom = useCallback(() => {
+        // El streaming llama a esto por token. 120 ms conserva la sensación
+        // de seguimiento sin saturar el hilo de UI con decenas de scrolls.
+        const now = Date.now();
+        if (now - lastAutoScrollAt.current < 120) return;
+        lastAutoScrollAt.current = now;
         flatListRef.current?.scrollToEnd({ animated: true });
     }, []);
 
@@ -201,9 +207,10 @@ Sé conciso pero útil en tus respuestas.`,
 
     useEffect(() => {
         if (messages.length > 0) {
-            setTimeout(() => {
+            const timeout = setTimeout(() => {
                 flatListRef.current?.scrollToEnd({ animated: true });
             }, 100);
+            return () => clearTimeout(timeout);
         }
     }, [messages.length, isTyping]);
 
