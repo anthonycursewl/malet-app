@@ -192,10 +192,8 @@ export default function ProfileView() {
                 id: "settings",
                 icon: "settings" as const,
                 title: "Configuracion",
-                subtitle: "Preferencias de app",
-                onPress: () => handleSoon("Configuracion"),
-                tone: "muted" as OptionTone,
-                tag: "Pronto",
+                subtitle: "Cuenta y preferencias",
+                onPress: () => router.push("/settings" as any),
             },
             {
                 id: "security",
