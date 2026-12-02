@@ -24,6 +24,15 @@ import {
 
 type OptionTone = "default" | "danger" | "muted";
 
+/** Reemplazo tipado de `StyleSheet.absoluteFillObject` para RN 0.86. */
+const ABSOLUTE_FILL_OBJECT = {
+    position: "absolute" as const,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+};
+
 interface OptionBlockProps {
     icon: React.ComponentProps<typeof Feather>["name"];
     title: string;
@@ -258,7 +267,7 @@ export default function ProfileView() {
                                 colors={["#7ea5da", "#5baafa"]}
                                 start={{ x: 0, y: 0 }}
                                 end={{ x: 1, y: 1 }}
-                                style={StyleSheet.absoluteFillObject}
+                                style={ABSOLUTE_FILL_OBJECT}
                             />
                         )}
                         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -358,7 +367,7 @@ const styles = StyleSheet.create({
         backgroundColor: "#f8fafc",
     },
     bannerImage: {
-        ...StyleSheet.absoluteFillObject,
+        ...ABSOLUTE_FILL_OBJECT,
         width: "100%",
         height: "100%",
     },
