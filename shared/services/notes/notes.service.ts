@@ -1,15 +1,22 @@
-import { MALET_API_URL } from '../../config/malet.config';
+import { MALET_API_URL, MALET_WEB_URL } from '../../config/malet.config';
 import {
+  CreatedNoteShare,
   Note,
   NoteDetail,
   NoteGraph,
   NoteInput,
   NoteLinkTarget,
+  NoteShare,
+  NoteShareInput,
+  NoteShareTarget,
   NotesListResponse,
+  PrivateNoteDetail,
+  SharedNoteSummary,
 } from '../../entities/Note';
 import { secureFetch } from '../../http/secureFetch';
 
 const NOTES = `${MALET_API_URL}/notes`;
+const PRIVATE_NOTES = `${MALET_API_URL}/private/notes`;
 
 interface NotesQuery {
   search?: string;
@@ -78,4 +85,57 @@ export const notesService = {
       url: `${NOTES}/${id}/hard`,
       method: 'DELETE',
     }),
+
+  /** Usuarios a los que se puede compartir (búsqueda por nombre/@usuario). */
+  getShareTargets: (q: string) =>
+    secureFetch<{ data: NoteShareTarget[] }>({
+      url: `${NOTES}/share-targets?q=${encodeURIComponent(q.trim())}`,
+      method: 'GET',
+    }),
+
+  /** Notas que otros usuarios compartieron conmigo. */
+  getSharedWithMe: () =>
+    secureFetch<{ data: SharedNoteSummary[] }>({
+      url: `${NOTES}/shared-with-me`,
+      method: 'GET',
+    }),
+
+  /** Crea un enlace (token solo una vez) o comparte con un usuario. */
+  createShare: (noteId: string, body: NoteShareInput) =>
+    secureFetch<CreatedNoteShare>({
+      url: `${NOTES}/${encodeURIComponent(noteId)}/shares`,
+      method: 'POST',
+      body,
+    }),
+
+  /** Comparticiones de la nota (solo su dueño). */
+  getShares: (noteId: string) =>
+    secureFetch<{ data: NoteShare[] }>({
+      url: `${NOTES}/${encodeURIComponent(noteId)}/shares`,
+      method: 'GET',
+    }),
+
+  revokeShare: (noteId: string, shareId: string) =>
+    secureFetch<{ success: boolean }>({
+      url: `${NOTES}/${encodeURIComponent(noteId)}/shares/${encodeURIComponent(shareId)}`,
+      method: 'DELETE',
+    }),
+
+  /** Artículo privado visible para el dueño o un usuario invitado. */
+  getPrivateNoteById: (id: string) =>
+    secureFetch<PrivateNoteDetail>({
+      url: `${PRIVATE_NOTES}/by-id/${encodeURIComponent(id)}`,
+      method: 'GET',
+    }),
+
+  /** Artículo privado por enlace opaco (público, sin JWT). */
+  getPrivateNoteByToken: (token: string) =>
+    secureFetch<PrivateNoteDetail>({
+      url: `${PRIVATE_NOTES}/${encodeURIComponent(token)}`,
+      method: 'GET',
+    }),
 };
+
+/** URL web que abre un enlace privado; el token viaja en el path. */
+export const privateNoteUrl = (token: string): string =>
+  `${MALET_WEB_URL}/p/${encodeURIComponent(token)}`;

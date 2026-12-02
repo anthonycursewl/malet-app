@@ -10,3 +10,8 @@ export const MALET_API_URL = (rawApiUrl && rawApiUrl.length > 0
     ? rawApiUrl
     : fallbackApiUrl
 ).replace(/\/+$/, "");
+
+/** Web de Malet: destino de los enlaces privados de notas (`/p/:token`). */
+export const MALET_WEB_URL = (
+    process.env.EXPO_PUBLIC_MALET_WEB_URL?.trim() || "https://app.malet.app"
+).replace(/\/+$/, "");

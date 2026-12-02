@@ -18,6 +18,8 @@ export interface Note {
   content: string;
   pinned: boolean;
   is_public: boolean;
+  /** Solo aplica a notas públicas: muestra el perfil del autor. */
+  show_author?: boolean;
   created_at: string;
   updated_at: string;
   deleted_at?: string | null;
@@ -29,12 +31,101 @@ export interface NoteInput {
   content?: string;
   pinned?: boolean;
   is_public?: boolean;
+  show_author?: boolean;
 }
 
 /** Respuesta del listado cursor-based. */
 export interface NotesListResponse {
   data: NoteSummary[];
   nextCursor: string | null;
+}
+
+/** Tipo de compartición privada: enlace opaco o usuario concreto. */
+export type NoteShareKind = 'link' | 'user';
+
+/** Datos públicos mínimos de una cuenta (sin email). */
+export interface NoteShareTarget {
+  id: string;
+  username: string;
+  name: string;
+  avatar_url?: string | null;
+  verified?: boolean;
+}
+
+/** Compartición activa o revocada de una nota (nunca incluye el token). */
+export interface NoteShare {
+  id: string;
+  kind: NoteShareKind;
+  label: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  revokedAt: string | null;
+  sharedWith: NoteShareTarget | null;
+}
+
+/** Respuesta de creación: el token en claro solo llega una vez. */
+export interface CreatedNoteShare extends NoteShare {
+  token: string | null;
+}
+
+/** Body de POST /notes/:id/shares. */
+export interface NoteShareInput {
+  kind: NoteShareKind;
+  expiresInMinutes?: number | null;
+  label?: string | null;
+  userId?: string | null;
+}
+
+/** Resumen de una nota que otro usuario compartió conmigo. */
+export interface SharedNoteSummary {
+  id: string;
+  title: string;
+  excerpt: string;
+  word_count: number;
+  created_at: string;
+  updated_at: string;
+  expires_at: string | null;
+  owner: NoteShareTarget;
+}
+
+/** Autor del artículo privado (incluye su verificación real). */
+export interface PrivateNoteAuthor extends NoteShareTarget {
+  verification_type?: {
+    id: string;
+    type: string;
+    icon_url: string;
+  } | null;
+}
+
+/** Enlace saliente del artículo privado (solo notas públicas). */
+export interface PrivateNoteLink {
+  raw_title: string;
+  alias: string | null;
+  target_note_id: string;
+  normalized_title: string;
+}
+
+/** Backlink del artículo privado (sin extracto). */
+export interface PrivateNoteBacklink {
+  id: string;
+  title: string;
+  updated_at: string | null;
+}
+
+/** Vista de lectura de una nota privada compartida (dueño o invitado). */
+export interface PrivateNoteDetail {
+  id: string;
+  title: string;
+  content: string;
+  excerpt: string;
+  created_at: string;
+  updated_at: string;
+  word_count: number;
+  author: PrivateNoteAuthor | null;
+  links: PrivateNoteLink[];
+  linkMap: Record<string, string>;
+  backlinks: PrivateNoteBacklink[];
+  share: { kind: NoteShareKind; expiresAt: string | null } | null;
 }
 
 /** Enlace saliente guardado por el backend. */
