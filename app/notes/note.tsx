@@ -1,11 +1,16 @@
+import * as Clipboard from 'expo-clipboard';
+import { File } from 'expo-file-system';
+import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import {
     BookOpen,
     Check,
+    Copy,
     Globe,
     Lock,
     Pencil,
     Pin,
+    Plus,
     Share2,
     Trash2,
     UserCheck,
@@ -17,6 +22,7 @@ import {
     Alert,
     Keyboard,
     KeyboardAvoidingView,
+    LayoutChangeEvent,
     Platform,
     ScrollView,
     StyleSheet,
@@ -30,22 +36,26 @@ import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { SkeletonBlock, SkeletonShimmer } from '@/components/cuaderno/Skeletons';
 import { notify, notifyUndo } from '@/components/cuaderno/format';
+import CodeLanguagePicker from '@/components/notes/CodeLanguagePicker';
 import MarkdownToolbar, { MarkdownAction } from '@/components/notes/MarkdownToolbar';
 import MarkdownView from '@/components/notes/MarkdownView';
 import NotesHeader from '@/components/notes/NotesHeader';
 import LocalGraph, { LocalGraphNode } from '@/components/notes/LocalGraph';
 import NoteLinkPickerModal from '@/components/notes/NoteLinkPickerModal';
 import ShareNoteModal from '@/components/notes/ShareNoteModal';
+import NoteAnalyticsButton from '@/components/notes/analytics/NoteAnalyticsButton';
 import {
     TUTORIAL_NOTE_CONTENT,
     TUTORIAL_NOTE_TITLE,
 } from '@/components/notes/tutorialNote';
+import { MALET_WEB_URL } from '@/shared/config/malet.config';
 import {
     formatNoteDate,
     NoteDetail,
     noteTitle,
     noteWordCount,
 } from '@/shared/entities/Note';
+import { notesService } from '@/shared/services/notes/notes.service';
 import { useNotesStore } from '@/shared/stores/useNotesStore';
 
 const MONO = Platform.select({
@@ -54,9 +64,67 @@ const MONO = Platform.select({
     default: 'monospace',
 });
 
-const isFence = (line: string) => /^\s*```/.test(line);
+/** Cercado de código, con backticks o tildes, como acepta Markdown. */
+const isFence = (line: string) => /^\s*(```|~~~)/.test(line);
 const isTable = (line: string) => /^\s*\|/.test(line);
 const isMultilineBlock = (block: string) => isFence(block) || isTable(block);
+
+const ORDERED_ITEM = /^(\s*)\d+\.\s+/;
+
+type FenceInfo = {
+    indent: string;
+    marker: string;
+    language: string;
+};
+
+/** Primer token/información del fence de apertura de un bloque. */
+function fenceInfo(block: string): FenceInfo | null {
+    const firstLine = block.split('\n')[0] ?? '';
+    const match = firstLine.match(/^(\s*)(`{3,}|~{3,})(.*)$/);
+    if (!match) return null;
+    return {
+        indent: match[1],
+        marker: match[2],
+        language: match[3].trim(),
+    };
+}
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_MIME_BY_EXT: Record<string, string> = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+};
+const ALLOWED_IMAGE_MIME = new Set(Object.values(IMAGE_MIME_BY_EXT));
+
+const imageExtension = (uri: string, fallback = 'jpg'): string => {
+    const clean = uri.split('?')[0]?.split('#')[0] ?? '';
+    const ext = clean.split('.').pop()?.toLowerCase() ?? '';
+    return IMAGE_MIME_BY_EXT[ext] ? ext : fallback;
+};
+
+/** Alt seguro para `![alt](url)`: sin corchetes ni saltos de línea. */
+const sanitizeImageAlt = (value?: string | null): string =>
+    (value ?? '')
+        .replace(/[[\]\r\n]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 120) || 'Imagen';
+
+const imageMarkdown = (alt: string, url: string): string =>
+    `![${sanitizeImageAlt(alt)}](${url
+        .trim()
+        .replace(/\s/g, '%20')
+        .replace(/\(/g, '%28')
+        .replace(/\)/g, '%29')})`;
+
+const publicNoteUrl = (id: string): string => `${MALET_WEB_URL}/n/${id}`;
+
+/** Nombre de archivo cuando el picker no lo proporciona. */
+const fallbackImageName = (extension: string): string =>
+    `nota-${Date.now()}.${extension}`;
 
 /**
  * Divide el Markdown en bloques editables. Los cercados de código y las tablas
@@ -113,6 +181,7 @@ export default function NoteScreen() {
     const updateNote = useNotesStore((s) => s.updateNote);
     const deleteNote = useNotesStore((s) => s.deleteNote);
     const restoreNote = useNotesStore((s) => s.restoreNote);
+    const hardDeleteNote = useNotesStore((s) => s.hardDeleteNote);
     const setNoteVisibility = useNotesStore((s) => s.setNoteVisibility);
 
     const [note, setNote] = useState<NoteDetail | null>(null);
@@ -142,8 +211,15 @@ export default function NoteScreen() {
     const [savedAt, setSavedAt] = useState<Date | null>(null);
     const [linkPickerOpen, setLinkPickerOpen] = useState(false);
     const [linkQuery, setLinkQuery] = useState('');
+    const [imageUploading, setImageUploading] = useState(false);
 
     const inputsRef = useRef<Record<number, TextInput | null>>({});
+    const scrollRef = useRef<ScrollView | null>(null);
+    const blockLayoutsRef = useRef<
+        Record<number, { y: number; height: number }>
+    >({});
+    const pendingRevealRef = useRef<number | null>(null);
+    const imageBusyRef = useRef(false);
     const savingRef = useRef(false);
     const pendingRef = useRef(false);
     const versionRef = useRef(0);
@@ -160,6 +236,75 @@ export default function NoteScreen() {
     );
 
     const content = blocks.join('\n');
+    const activeFence = useMemo(
+        () => fenceInfo(blocks[activeBlock] ?? ''),
+        [blocks, activeBlock]
+    );
+
+    /**
+     * Número visual de cada item de lista ordenada. El Markdown guardado sigue
+     * diciendo `1. `; solo cambia lo que se pinta en los bloques no activos.
+     */
+    const orderedListNumbers = useMemo(
+        () =>
+            blocks.reduce<{ numbers: number[]; current: number }>(
+                (acc, block) => {
+                    const current = ORDERED_ITEM.test(block)
+                        ? acc.current + 1
+                        : 0;
+                    return {
+                        numbers: [...acc.numbers, current],
+                        current,
+                    };
+                },
+                { numbers: [], current: 0 }
+            ).numbers,
+        [blocks]
+    );
+
+    const revealBlock = useCallback((index: number) => {
+        const layout = blockLayoutsRef.current[index];
+        if (!layout) {
+            pendingRevealRef.current = index;
+            return;
+        }
+        pendingRevealRef.current = null;
+        scrollRef.current?.scrollTo({
+            y: Math.max(0, layout.y - 120),
+            animated: true,
+        });
+    }, []);
+
+    /** Enfoca un bloque recién creado y lo deja visible en notas largas. */
+    const focusBlock = useCallback(
+        (index: number, position = 0) => {
+            setActiveBlock(index);
+            setBlockSelection({ start: position, end: position });
+            pendingRevealRef.current = index;
+            setTimeout(() => {
+                inputsRef.current[index]?.focus();
+                revealBlock(index);
+            }, 30);
+        },
+        [revealBlock]
+    );
+
+    const registerBlockLayout = useCallback(
+        (index: number, event: LayoutChangeEvent) => {
+            const { y, height } = event.nativeEvent.layout;
+            blockLayoutsRef.current[index] = { y, height };
+            if (pendingRevealRef.current === index) {
+                pendingRevealRef.current = null;
+                requestAnimationFrame(() => {
+                    scrollRef.current?.scrollTo({
+                        y: Math.max(0, y - 120),
+                        animated: true,
+                    });
+                });
+            }
+        },
+        []
+    );
 
     /** El tutorial solo se puede cargar en una nota nueva y vacía. */
     const canFillTutorial = !id && !title.trim() && !content.trim();
@@ -553,25 +698,60 @@ export default function NoteScreen() {
 
     const confirmDelete = () => {
         if (!note) return;
-        Alert.alert('Eliminar nota', 'Podrás deshacerlo desde el aviso.', [
-            { text: 'Cancelar', style: 'cancel' },
-            {
-                text: 'Eliminar',
-                style: 'destructive',
-                onPress: async () => {
-                    const error = await deleteNote(note.id);
-                    if (error) {
-                        notify('error', error);
-                        return;
-                    }
-                    allowExit.current = true;
-                    notifyUndo('Nota eliminada.', () => {
-                        void restoreNote(note.id);
-                    });
-                    router.back();
+
+        const archive = () => {
+            void (async () => {
+                const error = await deleteNote(note.id);
+                if (error) {
+                    notify('error', error);
+                    return;
+                }
+                allowExit.current = true;
+                notifyUndo('Nota eliminada.', () => {
+                    void restoreNote(note.id);
+                });
+                router.back();
+            })();
+        };
+
+        const hardDelete = () => {
+            void (async () => {
+                const error = await hardDeleteNote(note.id);
+                if (error) {
+                    notify('error', error);
+                    return;
+                }
+                allowExit.current = true;
+                notify('success', 'Nota eliminada definitivamente.');
+                router.back();
+            })();
+        };
+
+        Alert.alert(
+            'Eliminar nota',
+            'Puedes archivarla (con opción de deshacer) o eliminarla definitivamente.',
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                { text: 'Archivar', onPress: archive },
+                {
+                    text: 'Eliminar definitivamente',
+                    style: 'destructive',
+                    onPress: () =>
+                        Alert.alert(
+                            'Eliminar definitivamente',
+                            'Esta acción borra la nota para siempre y no se puede deshacer.',
+                            [
+                                { text: 'Cancelar', style: 'cancel' },
+                                {
+                                    text: 'Eliminar',
+                                    style: 'destructive',
+                                    onPress: hardDelete,
+                                },
+                            ]
+                        ),
                 },
-            },
-        ]);
+            ]
+        );
     };
 
     const startEditing = (index: number) => {
@@ -708,6 +888,206 @@ export default function NoteScreen() {
         markDirty();
     };
 
+    /** Cambia solo la primera línea del fence y conserva el código intacto. */
+    const applyCodeLanguage = (language: string) => {
+        const block = blocks[activeBlock] ?? '';
+        const info = fenceInfo(block);
+        if (!info) return;
+
+        const lines = block.split('\n');
+        const firstLine = lines[0] ?? '';
+        lines[0] = firstLine.replace(
+            /^(\s*(?:`{3,}|~{3,}))[^\n]*/,
+            `$1${language}`
+        );
+
+        const next = lines.join('\n');
+        setBlocks((prev) =>
+            prev.map((value, index) => (index === activeBlock ? next : value))
+        );
+        markDirty();
+        requestAnimationFrame(() => inputsRef.current[activeBlock]?.focus());
+    };
+
+    /**
+     * Añade un párrafo editable justo debajo. Si ya hay uno vacío se reutiliza
+     * para no acumular bloques al pulsar el botón varias veces.
+     */
+    const addBlockAfter = (index: number) => {
+        const nextIndex = index + 1;
+        if ((blocks[nextIndex] ?? '') !== '') {
+            setBlocks((prev) => {
+                const next = [...prev];
+                next.splice(index + 1, 0, '');
+                return next;
+            });
+            markDirty();
+        }
+        focusBlock(nextIndex, 0);
+    };
+
+    const insertImageBlock = (targetBlock: number, url: string, alt: string) => {
+        const block = imageMarkdown(alt, url);
+
+        setBlocks((prev) => {
+            const at = Math.min(
+                Math.max(targetBlock, 0),
+                Math.max(prev.length - 1, 0)
+            );
+            const next = [...prev];
+            if (!(next[at] ?? '').trim()) next[at] = block;
+            else next.splice(at + 1, 0, block);
+            return next;
+        });
+        markDirty();
+        pendingRevealRef.current = targetBlock;
+    };
+
+    /**
+     * Elige una imagen de la galería, valida tipo/tamaño y la sube al backend.
+     * La imagen se inserta como un bloque Markdown propio.
+     */
+    const pickAndUploadImage = async () => {
+        if (imageBusyRef.current) return;
+        imageBusyRef.current = true;
+        const targetBlock = activeBlock;
+
+        try {
+            const permission =
+                await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (!permission.granted) {
+                Alert.alert(
+                    'Permiso de fotos',
+                    'Malet necesita acceso a tus fotos para insertar imágenes en la nota. Puedes concederlo desde los ajustes del sistema.'
+                );
+                return;
+            }
+
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                allowsMultipleSelection: false,
+                quality: 0.9,
+                exif: false,
+            });
+            if (result.canceled || !result.assets?.length) return;
+
+            const asset = result.assets[0];
+            const extension = imageExtension(asset.uri);
+            const mimeType = (
+                asset.mimeType ??
+                IMAGE_MIME_BY_EXT[extension] ??
+                'image/jpeg'
+            ).toLowerCase();
+
+            if (!ALLOWED_IMAGE_MIME.has(mimeType)) {
+                notify(
+                    'error',
+                    'Usa una imagen JPG, PNG, WEBP o GIF. El backend la convertirá a JPEG.'
+                );
+                return;
+            }
+
+            let size = asset.fileSize ?? 0;
+            if (!size) {
+                try {
+                    size = new File(asset.uri).size ?? 0;
+                } catch {
+                    size = 0;
+                }
+            }
+            if (size > MAX_IMAGE_BYTES) {
+                notify('error', 'La imagen no puede superar 5 MB.');
+                return;
+            }
+
+            const rawName = asset.fileName?.trim();
+            const name =
+                rawName && /\.[a-z0-9]+$/i.test(rawName)
+                    ? rawName
+                    : fallbackImageName(extension);
+
+            setImageUploading(true);
+            const { response, error } = await notesService.uploadNoteImage({
+                uri: asset.uri,
+                name,
+                type: mimeType,
+                file: asset.file,
+            });
+            if (error || !response?.url) {
+                notify('error', error ?? 'No se pudo subir la imagen.');
+                return;
+            }
+
+            const alt = rawName
+                ? rawName.replace(/\.[a-z0-9]+$/i, '')
+                : 'Imagen';
+            insertImageBlock(targetBlock, response.url, alt);
+            notify('success', 'Imagen insertada.');
+        } catch {
+            notify('error', 'No se pudo subir la imagen.');
+        } finally {
+            setImageUploading(false);
+            imageBusyRef.current = false;
+        }
+    };
+
+    const copyPublicLink = async (noteId: string) => {
+        try {
+            await Clipboard.setStringAsync(publicNoteUrl(noteId));
+            notify('success', 'Enlace público copiado.');
+        } catch {
+            notify('error', 'No se pudo copiar el enlace.');
+        }
+    };
+
+    /**
+     * Copia `/n/:id`; si la nota es privada primero ofrece publicarla, igual
+     * que el flujo de la web.
+     */
+    const handleCopyPublicLink = () => {
+        if (!note) return;
+        if (isPublic) {
+            void copyPublicLink(note.id);
+            return;
+        }
+
+        Alert.alert(
+            'Publicar y copiar',
+            'El enlace público solo funciona con la nota publicada. ¿Quieres publicarla y copiar el enlace?',
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Publicar y copiar',
+                    onPress: () => {
+                        void (async () => {
+                            setVisibilityStatus('saving');
+                            const { note: updated, error } = await updateNote(
+                                note.id,
+                                { is_public: true }
+                            );
+                            setVisibilityStatus('idle');
+                            if (error) {
+                                notify('error', error);
+                                return;
+                            }
+
+                            setIsPublic(true);
+                            desiredPublicRef.current = true;
+                            savedPublicRef.current = true;
+                            setNoteVisibility(note.id, true);
+                            if (updated) {
+                                setNote((prev) =>
+                                    prev ? { ...prev, ...updated } : prev
+                                );
+                            }
+                            await copyPublicLink(note.id);
+                        })();
+                    },
+                },
+            ]
+        );
+    };
+
     const handleBlockChange = (index: number, text: string) => {
         const current = blocks[index] ?? '';
 
@@ -735,7 +1115,7 @@ export default function NoteScreen() {
                 start: listPrefix.length,
                 end: listPrefix.length,
             });
-            setTimeout(() => inputsRef.current[index + 1]?.focus(), 0);
+            focusBlock(index + 1, listPrefix.length);
             return;
         }
 
@@ -847,18 +1227,38 @@ export default function NoteScreen() {
                 openLinkPicker('');
                 return;
             case 'codeblock': {
-                if (current.startsWith('```')) {
+                if (isFence(current)) {
                     const next = current
-                        .replace(/^```[^\n]*\n?/, '')
-                        .replace(/\n?```\s*$/, '');
+                        .replace(/^\s*(?:`{3,}|~{3,})[^\n]*\n?/, '')
+                        .replace(/\n?\s*(?:`{3,}|~{3,})\s*$/, '');
                     return replaceActiveBlock(next, { start: 0, end: 0 });
                 }
-                const next = `\`\`\`\n${current}\n\`\`\``;
-                return replaceActiveBlock(next, {
-                    start: 4,
-                    end: 4 + current.length,
+
+                // Bloque vacío: se convierte en un fence vacío con el cursor
+                // dentro. Con texto, se inserta el fence debajo para no perder
+                // lo escrito.
+                if (!current.trim()) {
+                    return replaceActiveBlock('```\n\n```', {
+                        start: 4,
+                        end: 4,
+                    });
+                }
+
+                const nextIndex = activeBlock + 1;
+                const reuseNext = (blocks[nextIndex] ?? null) === '';
+                setBlocks((prev) => {
+                    const next = [...prev];
+                    if (reuseNext) next[nextIndex] = '```\n\n```';
+                    else next.splice(nextIndex, 0, '```\n\n```');
+                    return next;
                 });
+                markDirty();
+                focusBlock(nextIndex, 4);
+                return;
             }
+            case 'image':
+                void pickAndUploadImage();
+                return;
             case 'divider': {
                 const nextActive = activeBlock + 2;
                 setBlocks((prev) => {
@@ -869,7 +1269,7 @@ export default function NoteScreen() {
                 markDirty();
                 setActiveBlock(nextActive);
                 setBlockSelection({ start: 0, end: 0 });
-                setTimeout(() => inputsRef.current[nextActive]?.focus(), 0);
+                focusBlock(nextActive, 0);
                 return;
             }
             default:
@@ -1103,6 +1503,24 @@ export default function NoteScreen() {
                                 </TextMalet>
                             </TouchableOpacity>
 
+                            <TouchableOpacity
+                                style={styles.visibilityPill}
+                                onPress={handleCopyPublicLink}
+                                activeOpacity={0.75}
+                                accessibilityLabel={
+                                    isPublic
+                                        ? 'Copiar enlace público'
+                                        : 'Publicar y copiar enlace'
+                                }
+                            >
+                                <Copy size={13} color="#6b6b6b" />
+                                <TextMalet style={styles.visibilityPillText}>
+                                    {isPublic
+                                        ? 'Copiar enlace'
+                                        : 'Publicar y copiar'}
+                                </TextMalet>
+                            </TouchableOpacity>
+
                             {isPublic ? (
                                 <TouchableOpacity
                                     style={[
@@ -1149,6 +1567,18 @@ export default function NoteScreen() {
                                 </TouchableOpacity>
                             ) : null}
                         </View>
+
+                        {isPublic && note ? (
+                            <View style={styles.analyticsRow}>
+                                <NoteAnalyticsButton
+                                    noteId={note.id}
+                                    isPublic
+                                    label="Analítica"
+                                    style={styles.analyticsButton}
+                                />
+                            </View>
+                        ) : null}
+
                         <View style={styles.rule} />
 
                         {content.trim() ? (
@@ -1291,6 +1721,7 @@ export default function NoteScreen() {
                     </ScrollView>
                 ) : (
                     <ScrollView
+                        ref={scrollRef}
                         style={styles.scroll}
                         contentContainerStyle={styles.editContent}
                         showsVerticalScrollIndicator={false}
@@ -1313,60 +1744,88 @@ export default function NoteScreen() {
                             blurOnSubmit={false}
                         />
 
-                        {blocks.map((block, index) =>
-                            index === activeBlock ? (
-                                <TextInput
-                                    key={`input-${index}`}
-                                    ref={(ref) => {
-                                        inputsRef.current[index] = ref;
-                                    }}
-                                    style={[
-                                        styles.blockInput,
-                                        isMultilineBlock(block) && styles.multilineInput,
-                                    ]}
-                                    value={block}
-                                    onChangeText={(text) => handleBlockChange(index, text)}
-                                    multiline
-                                    scrollEnabled={false}
-                                    textAlignVertical="top"
-                                    selection={blockSelection}
-                                    onSelectionChange={(event) =>
-                                        setBlockSelection(event.nativeEvent.selection)
-                                    }
-                                    onKeyPress={(event) => {
-                                        if (
-                                            event.nativeEvent.key === 'Backspace' &&
-                                            block === ''
-                                        ) {
-                                            mergeWithPrevious(index);
-                                        }
-                                    }}
-                                    placeholder={
-                                        blocks.length === 1 && !title ? 'Escribe algo…' : ''
-                                    }
-                                    placeholderTextColor="#b0b0b0"
-                                    maxLength={100000}
-                                    selectionColor="#2383e2"
-                                />
-                            ) : (
-                                <TouchableOpacity
+                        {blocks.map((block, index) => {
+                            // Solo cambia el número pintado; el Markdown guardado
+                            // conserva el prefijo original.
+                            const visualBlock = orderedListNumbers[index]
+                                ? block.replace(
+                                      ORDERED_ITEM,
+                                      `$1${orderedListNumbers[index]}. `
+                                  )
+                                : block;
+
+                            return (
+                                <View
                                     key={`block-${index}`}
-                                    activeOpacity={0.75}
-                                    onPress={() => startEditing(index)}
+                                    onLayout={(event) =>
+                                        registerBlockLayout(index, event)
+                                    }
                                 >
-                                    {block.trim() ? (
-                                        <MarkdownView
-                                            content={block}
-                                            linkMap={linkMap}
-                                            onOpenNote={openLinkedNote}
-                                            onCreateNote={createLinkedNote}
+                                    {index === activeBlock ? (
+                                        <TextInput
+                                            ref={(ref) => {
+                                                inputsRef.current[index] = ref;
+                                            }}
+                                            style={[
+                                                styles.blockInput,
+                                                isMultilineBlock(block) &&
+                                                    styles.multilineInput,
+                                            ]}
+                                            value={block}
+                                            onChangeText={(text) =>
+                                                handleBlockChange(index, text)
+                                            }
+                                            multiline
+                                            scrollEnabled={false}
+                                            textAlignVertical="top"
+                                            selection={blockSelection}
+                                            onSelectionChange={(event) =>
+                                                setBlockSelection(
+                                                    event.nativeEvent.selection
+                                                )
+                                            }
+                                            onKeyPress={(event) => {
+                                                if (
+                                                    event.nativeEvent.key ===
+                                                        'Backspace' &&
+                                                    block === ''
+                                                ) {
+                                                    mergeWithPrevious(index);
+                                                }
+                                            }}
+                                            placeholder={
+                                                blocks.length === 1 && !title
+                                                    ? 'Escribe algo…'
+                                                    : ''
+                                            }
+                                            placeholderTextColor="#b0b0b0"
+                                            maxLength={100000}
+                                            selectionColor="#2383e2"
                                         />
                                     ) : (
-                                        <View style={styles.emptyBlock} />
+                                        <TouchableOpacity
+                                            activeOpacity={0.75}
+                                            onPress={() => startEditing(index)}
+                                        >
+                                            {visualBlock.trim() ? (
+                                                <MarkdownView
+                                                    content={visualBlock}
+                                                    linkMap={linkMap}
+                                                    onOpenNote={openLinkedNote}
+                                                    onCreateNote={
+                                                        createLinkedNote
+                                                    }
+                                                />
+                                            ) : (
+                                                <View
+                                                    style={styles.emptyBlock}
+                                                />
+                                            )}
+                                        </TouchableOpacity>
                                     )}
-                                </TouchableOpacity>
-                            )
-                        )}
+                                </View>
+                            );
+                        })}
                     </ScrollView>
                 )}
 
@@ -1387,6 +1846,44 @@ export default function NoteScreen() {
                             },
                         ]}
                     >
+                        {activeFence ? (
+                            <View style={styles.codeTools}>
+                                <View style={styles.codeToolsHeader}>
+                                    <TextMalet style={styles.codeToolsLabel}>
+                                        Lenguaje del código
+                                    </TextMalet>
+                                    <TouchableOpacity
+                                        style={styles.addBlockButton}
+                                        onPress={() =>
+                                            addBlockAfter(activeBlock)
+                                        }
+                                        activeOpacity={0.6}
+                                        accessibilityLabel="Añadir bloque debajo del código"
+                                    >
+                                        <Plus size={13} color="#333333" />
+                                        <TextMalet
+                                            style={styles.addBlockText}
+                                        >
+                                            Añadir bloque
+                                        </TextMalet>
+                                    </TouchableOpacity>
+                                </View>
+                                <CodeLanguagePicker
+                                    value={activeFence.language}
+                                    onChange={applyCodeLanguage}
+                                />
+                            </View>
+                        ) : null}
+
+                        {imageUploading ? (
+                            <View style={styles.uploadRow}>
+                                <ActivityIndicator size={12} color="#555555" />
+                                <TextMalet style={styles.uploadText}>
+                                    Subiendo imagen…
+                                </TextMalet>
+                            </View>
+                        ) : null}
+
                         <MarkdownToolbar onAction={applyFormat} />
                     </View>
                 )}
@@ -1454,6 +1951,58 @@ const styles = StyleSheet.create({
         paddingTop: 5,
         paddingBottom: Platform.OS === 'ios' ? 8 : 6,
         paddingHorizontal: 2,
+    },
+    codeTools: {
+        paddingHorizontal: 2,
+        paddingBottom: 8,
+        marginBottom: 6,
+        gap: 6,
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f0ef',
+    },
+    codeToolsHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    codeToolsLabel: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: 'rgba(0,0,0,0.45)',
+        textTransform: 'uppercase',
+        letterSpacing: 0.6,
+    },
+    addBlockButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 10,
+        backgroundColor: '#f4f4f3',
+    },
+    addBlockText: {
+        fontSize: 11,
+        fontWeight: '600',
+        color: '#333333',
+    },
+    uploadRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingBottom: 6,
+        paddingHorizontal: 2,
+    },
+    uploadText: {
+        fontSize: 11.5,
+        color: '#666666',
+    },
+    analyticsRow: {
+        marginTop: 8,
+        alignItems: 'flex-start',
+    },
+    analyticsButton: {
+        alignSelf: 'flex-start',
     },
     viewContent: {
         paddingBottom: 48,
