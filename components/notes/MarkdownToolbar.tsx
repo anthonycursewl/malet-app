@@ -3,6 +3,7 @@ import {
     Code,
     Heading1,
     Heading2,
+    ImagePlus,
     Italic,
     Link,
     Link2,
@@ -24,6 +25,7 @@ export type MarkdownAction =
     | 'codeblock'
     | 'link'
     | 'wikilink'
+    | 'image'
     | 'divider';
 
 interface ToolAction {
@@ -51,6 +53,7 @@ const GROUPS: ToolAction[][] = [
         { action: 'codeblock', Icon: Code, label: 'Código' },
         { action: 'link', Icon: Link, label: 'Enlace web' },
         { action: 'wikilink', Icon: Link2, label: 'Enlazar nota' },
+        { action: 'image', Icon: ImagePlus, label: 'Imagen' },
         { action: 'divider', Icon: Minus, label: 'Divisor' },
     ],
 ];
