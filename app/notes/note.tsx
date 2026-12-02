@@ -1,5 +1,16 @@
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
-import { BookOpen, Check, Globe, Lock, Pencil, Pin, Trash2 } from 'lucide-react-native';
+import {
+    BookOpen,
+    Check,
+    Globe,
+    Lock,
+    Pencil,
+    Pin,
+    Share2,
+    Trash2,
+    UserCheck,
+    UserRound,
+} from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     ActivityIndicator,
@@ -24,6 +35,7 @@ import MarkdownView from '@/components/notes/MarkdownView';
 import NotesHeader from '@/components/notes/NotesHeader';
 import LocalGraph, { LocalGraphNode } from '@/components/notes/LocalGraph';
 import NoteLinkPickerModal from '@/components/notes/NoteLinkPickerModal';
+import ShareNoteModal from '@/components/notes/ShareNoteModal';
 import {
     TUTORIAL_NOTE_CONTENT,
     TUTORIAL_NOTE_TITLE,
@@ -112,6 +124,11 @@ export default function NoteScreen() {
     const [blockSelection, setBlockSelection] = useState({ start: 0, end: 0 });
     const [pinned, setPinned] = useState(false);
     const [isPublic, setIsPublic] = useState(false);
+    const [showAuthor, setShowAuthor] = useState(false);
+    const [authorStatus, setAuthorStatus] = useState<'idle' | 'saving'>(
+        'idle'
+    );
+    const [shareOpen, setShareOpen] = useState(false);
     const [visibilityStatus, setVisibilityStatus] = useState<
         'idle' | 'pending' | 'saving'
     >('idle');
@@ -203,9 +220,11 @@ export default function NoteScreen() {
             setActiveBlock(Math.max(parsed.length - 1, 0));
             setPinned(fetched.pinned);
             setIsPublic(fetched.is_public);
+            setShowAuthor(fetched.show_author ?? false);
             desiredPublicRef.current = fetched.is_public;
             savedPublicRef.current = fetched.is_public;
             setVisibilityStatus('idle');
+            setAuthorStatus('idle');
             setLoading(false);
             setMode('view');
         })();
@@ -250,6 +269,7 @@ export default function NoteScreen() {
                     content,
                     pinned,
                     is_public: isPublic,
+                    show_author: showAuthor,
                 });
                 if (error || !updated) {
                     notify('error', error ?? 'No se pudo guardar la nota.');
@@ -272,6 +292,7 @@ export default function NoteScreen() {
                 content,
                 pinned,
                 is_public: isPublic,
+                show_author: showAuthor,
             });
             if (error || !created) {
                 notify('error', error ?? 'No se pudo crear la nota.');
@@ -297,7 +318,16 @@ export default function NoteScreen() {
                 }, 0);
             }
         }
-    }, [id, title, content, pinned, isPublic, updateNote, createNote]);
+    }, [
+        id,
+        title,
+        content,
+        pinned,
+        isPublic,
+        showAuthor,
+        updateNote,
+        createNote,
+    ]);
 
     useEffect(() => {
         persistRef.current = persist;
@@ -310,7 +340,17 @@ export default function NoteScreen() {
             void persist();
         }, 900);
         return () => clearTimeout(timer);
-    }, [id, mode, dirty, title, content, pinned, isPublic, persist]);
+    }, [
+        id,
+        mode,
+        dirty,
+        title,
+        content,
+        pinned,
+        isPublic,
+        showAuthor,
+        persist,
+    ]);
 
     // Refresca enlaces/backlinks al volver de una nota enlazada o al guardar.
     useFocusEffect(
@@ -331,6 +371,7 @@ export default function NoteScreen() {
                 setBlocks(parsed);
                 setPinned(refreshed.pinned);
                 setIsPublic(refreshed.is_public);
+                setShowAuthor(refreshed.show_author ?? false);
                 desiredPublicRef.current = refreshed.is_public;
                 savedPublicRef.current = refreshed.is_public;
                 setActiveBlock((current) =>
@@ -472,6 +513,43 @@ export default function NoteScreen() {
             }
         };
     }, [id, updateNote, setNoteVisibility]);
+
+    /**
+     * Visibilidad del perfil del autor. En lectura se guarda al momento; en
+     * edición se marca sucio para que viaje con el autosave.
+     */
+    const toggleShowAuthor = async () => {
+        if (!isPublic || authorStatus === 'saving') return;
+
+        const next = !showAuthor;
+        setShowAuthor(next);
+
+        if (!id || mode === 'edit') {
+            markDirty();
+            return;
+        }
+
+        setAuthorStatus('saving');
+        const { note: updated, error } = await updateNote(id, {
+            show_author: next,
+        });
+        setAuthorStatus('idle');
+
+        if (error) {
+            setShowAuthor(!next);
+            notify('error', error);
+            return;
+        }
+        if (updated) {
+            setNote((prev) => (prev ? { ...prev, ...updated } : prev));
+        }
+        notify(
+            'success',
+            next
+                ? 'Tu perfil se mostrará en la nota pública.'
+                : 'Tu perfil quedará oculto en la nota pública.'
+        );
+    };
 
     const confirmDelete = () => {
         if (!note) return;
@@ -831,6 +909,34 @@ export default function NoteScreen() {
                         <Lock size={18} color="#555" />
                     )}
                 </TouchableOpacity>
+                <TouchableOpacity
+                    style={[
+                        styles.tutorialAction,
+                        !isPublic && styles.authorActionDisabled,
+                    ]}
+                    onPress={() => void toggleShowAuthor()}
+                    disabled={!isPublic}
+                    activeOpacity={0.6}
+                    accessibilityLabel={
+                        !isPublic
+                            ? 'Haz la nota pública para mostrar tu perfil'
+                            : showAuthor
+                              ? 'Ocultar perfil del autor'
+                              : 'Mostrar perfil del autor'
+                    }
+                >
+                    {showAuthor ? (
+                        <UserCheck
+                            size={18}
+                            color={isPublic ? '#2f8f5b' : '#b5b5b5'}
+                        />
+                    ) : (
+                        <UserRound
+                            size={18}
+                            color={isPublic ? '#555' : '#b5b5b5'}
+                        />
+                    )}
+                </TouchableOpacity>
                 {canFillTutorial && (
                     <TouchableOpacity
                         style={styles.tutorialAction}
@@ -936,51 +1042,113 @@ export default function NoteScreen() {
                             {formatNoteDate(note.updated_at)} · {noteWordCount(content)}{' '}
                             palabras
                         </TextMalet>
-                        <TouchableOpacity
-                            style={[
-                                styles.visibilityPill,
-                                isPublic && styles.visibilityPillPublic,
-                            ]}
-                            onPress={toggleVisibility}
-                            disabled={visibilityStatus === 'saving'}
-                            activeOpacity={0.75}
-                            accessibilityLabel={
-                                visibilityStatus === 'saving'
-                                    ? 'Guardando visibilidad'
-                                    : isPublic
-                                      ? 'Nota pública, tocar para hacerla privada'
-                                      : 'Nota privada, tocar para hacerla pública'
-                            }
-                        >
-                            {visibilityStatus !== 'idle' ? (
-                                <ActivityIndicator
-                                    size={13}
-                                    color={
-                                        isPublic ? '#2f8f5b' : '#6b6b6b'
-                                    }
-                                />
-                            ) : isPublic ? (
-                                <Globe size={13} color="#2f8f5b" />
-                            ) : (
-                                <Lock size={13} color="#6b6b6b" />
-                            )}
-                            <TextMalet
+                        <View style={styles.pillRow}>
+                            <TouchableOpacity
                                 style={[
-                                    styles.visibilityPillText,
-                                    isPublic && styles.visibilityPillTextPublic,
+                                    styles.visibilityPill,
+                                    isPublic &&
+                                        styles.visibilityPillPublic,
                                 ]}
+                                onPress={toggleVisibility}
+                                disabled={visibilityStatus === 'saving'}
+                                activeOpacity={0.75}
+                                accessibilityLabel={
+                                    visibilityStatus === 'saving'
+                                        ? 'Guardando visibilidad'
+                                        : isPublic
+                                          ? 'Nota pública, tocar para hacerla privada'
+                                          : 'Nota privada, tocar para hacerla pública'
+                                }
                             >
-                                {visibilityStatus === 'pending'
-                                    ? isPublic
-                                        ? 'Guardando pública…'
-                                        : 'Guardando privada…'
-                                    : visibilityStatus === 'saving'
-                                      ? 'Guardando…'
-                                      : isPublic
-                                        ? 'Pública · visible en la web'
-                                        : 'Privada · solo tú puedes verla'}
-                            </TextMalet>
-                        </TouchableOpacity>
+                                {visibilityStatus !== 'idle' ? (
+                                    <ActivityIndicator
+                                        size={13}
+                                        color={
+                                            isPublic ? '#2f8f5b' : '#6b6b6b'
+                                        }
+                                    />
+                                ) : isPublic ? (
+                                    <Globe size={13} color="#2f8f5b" />
+                                ) : (
+                                    <Lock size={13} color="#6b6b6b" />
+                                )}
+                                <TextMalet
+                                    style={[
+                                        styles.visibilityPillText,
+                                        isPublic &&
+                                            styles.visibilityPillTextPublic,
+                                    ]}
+                                >
+                                    {visibilityStatus === 'pending'
+                                        ? isPublic
+                                            ? 'Guardando pública…'
+                                            : 'Guardando privada…'
+                                        : visibilityStatus === 'saving'
+                                          ? 'Guardando…'
+                                          : isPublic
+                                            ? 'Pública · visible en la web'
+                                            : 'Privada · solo tú puedes verla'}
+                                </TextMalet>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.visibilityPill}
+                                onPress={() => setShareOpen(true)}
+                                activeOpacity={0.75}
+                                accessibilityLabel="Compartir nota"
+                            >
+                                <Share2 size={13} color="#6b6b6b" />
+                                <TextMalet style={styles.visibilityPillText}>
+                                    Compartir
+                                </TextMalet>
+                            </TouchableOpacity>
+
+                            {isPublic ? (
+                                <TouchableOpacity
+                                    style={[
+                                        styles.visibilityPill,
+                                        showAuthor &&
+                                            styles.authorPillOn,
+                                    ]}
+                                    onPress={() => void toggleShowAuthor()}
+                                    disabled={authorStatus === 'saving'}
+                                    activeOpacity={0.75}
+                                    accessibilityLabel={
+                                        showAuthor
+                                            ? 'Ocultar perfil del autor'
+                                            : 'Mostrar perfil del autor'
+                                    }
+                                >
+                                    {authorStatus === 'saving' ? (
+                                        <ActivityIndicator
+                                            size={13}
+                                            color="#2f8f5b"
+                                        />
+                                    ) : showAuthor ? (
+                                        <UserCheck
+                                            size={13}
+                                            color="#2f8f5b"
+                                        />
+                                    ) : (
+                                        <UserRound
+                                            size={13}
+                                            color="#6b6b6b"
+                                        />
+                                    )}
+                                    <TextMalet
+                                        style={[
+                                            styles.visibilityPillText,
+                                            showAuthor &&
+                                                styles.visibilityPillTextPublic,
+                                        ]}
+                                    >
+                                        {showAuthor
+                                            ? 'Autor visible'
+                                            : 'Autor oculto'}
+                                    </TextMalet>
+                                </TouchableOpacity>
+                            ) : null}
+                        </View>
                         <View style={styles.rule} />
 
                         {content.trim() ? (
@@ -1234,6 +1402,15 @@ export default function NoteScreen() {
                     onCreate={(title) => void createAndInsertLink(title)}
                 />
             )}
+
+            {shareOpen && note && (
+                <ShareNoteModal
+                    visible
+                    noteId={note.id}
+                    noteTitleValue={noteTitle({ title })}
+                    onClose={() => setShareOpen(false)}
+                />
+            )}
         </LayoutAuthenticated>
     );
 }
@@ -1294,12 +1471,17 @@ const styles = StyleSheet.create({
         color: '#9a9a9a',
         marginTop: 6,
     },
+    pillRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginTop: 8,
+    },
     visibilityPill: {
         flexDirection: 'row',
         alignItems: 'center',
-        alignSelf: 'flex-start',
         gap: 5,
-        marginTop: 8,
         paddingHorizontal: 9,
         paddingVertical: 5,
         borderRadius: 12,
@@ -1307,6 +1489,12 @@ const styles = StyleSheet.create({
     },
     visibilityPillPublic: {
         backgroundColor: '#eef7f1',
+    },
+    authorPillOn: {
+        backgroundColor: '#eef7f1',
+    },
+    authorActionDisabled: {
+        opacity: 0.45,
     },
     visibilityPillText: {
         fontSize: 11.5,
