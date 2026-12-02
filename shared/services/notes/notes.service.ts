@@ -24,6 +24,21 @@ interface NotesQuery {
   cursor?: string | null;
 }
 
+/** Respuesta de `POST /notes/images`. */
+export interface NoteImageUpload {
+  url: string;
+  mime_type: string;
+}
+
+/** Archivo local (o web) listo para enviar como multipart. */
+export interface NoteImageFile {
+  uri: string;
+  name: string;
+  type: string;
+  /** En web, el `File` real del picker (en RN basta con `uri/name/type`). */
+  file?: Blob;
+}
+
 function qs(params: NotesQuery): string {
   const search = new URLSearchParams();
   if (params.search) search.append('search', params.search);
@@ -73,6 +88,24 @@ export const notesService = {
 
   updateNote: (id: string, body: NoteInput) =>
     secureFetch<Note>({ url: `${NOTES}/${id}`, method: 'PUT', body }),
+
+  /**
+   * Sube una imagen para insertarla en una nota. El backend valida el tamaño
+   * (5 MB), reencoda a JPEG y devuelve la URL pública definitiva.
+   */
+  uploadNoteImage: (file: NoteImageFile) => {
+    const body = new FormData();
+    // React Native acepta `{ uri, name, type }`; el DOM usa un Blob/File.
+    body.append('file', (file.file ?? file) as unknown as Blob);
+
+    return secureFetch<NoteImageUpload>({
+      url: `${NOTES}/images`,
+      method: 'POST',
+      body,
+      // Una subida puede tardar más que una petición normal.
+      config: { timeout: 60000 },
+    });
+  },
 
   deleteNote: (id: string) =>
     secureFetch<Note>({ url: `${NOTES}/${id}`, method: 'DELETE' }),

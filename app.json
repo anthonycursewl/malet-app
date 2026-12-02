@@ -36,7 +36,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Malet usa tu galería para elegir la foto de perfil y el banner de tus tiendas."
+          "photosPermission": "Malet usa tu galería para elegir la foto de perfil, el banner de tus tiendas y las imágenes de tus notas."
         }
       ],
       "expo-font",
