@@ -1,6 +1,8 @@
 /** Resumen de nota para el listado (sin contenido completo). */
 export interface NoteSummary {
   id: string;
+  /** Identificador legible para URLs; puede faltar en notas antiguas. */
+  slug?: string | null;
   title: string;
   excerpt: string;
   word_count: number;
@@ -13,6 +15,8 @@ export interface NoteSummary {
 /** Nota completa (detalle y editor). */
 export interface Note {
   id: string;
+  /** Identificador legible para URLs; puede faltar en notas antiguas. */
+  slug?: string | null;
   user_id?: string;
   title: string;
   content: string;
@@ -79,6 +83,8 @@ export interface NoteShareInput {
 /** Resumen de una nota que otro usuario compartió conmigo. */
 export interface SharedNoteSummary {
   id: string;
+  /** Identificador legible para URLs; puede faltar en notas antiguas. */
+  slug?: string | null;
   title: string;
   excerpt: string;
   word_count: number;
@@ -115,6 +121,8 @@ export interface PrivateNoteBacklink {
 /** Vista de lectura de una nota privada compartida (dueño o invitado). */
 export interface PrivateNoteDetail {
   id: string;
+  /** Identificador legible para URLs; puede faltar en notas antiguas. */
+  slug?: string | null;
   title: string;
   content: string;
   excerpt: string;
@@ -172,6 +180,13 @@ export interface NoteGraph {
 /** Título visible: una nota sin título se muestra como "Sin título". */
 export const noteTitle = (note: { title?: string | null }): string =>
   note.title?.trim() || 'Sin título';
+
+/**
+ * Referencia para abrir una nota: slug legible si existe; si no, UUID.
+ * Las mutaciones siempre deben usar `note.id`.
+ */
+export const noteRef = (note: { id: string; slug?: string | null }): string =>
+  note.slug || note.id;
 
 /** Fecha corta y humana para la lista/detalle. */
 export const formatNoteDate = (iso?: string | null): string => {

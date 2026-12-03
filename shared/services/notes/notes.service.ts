@@ -56,8 +56,9 @@ export const notesService = {
       method: 'GET',
     }),
 
-  getNote: (id: string) =>
-    secureFetch<NoteDetail>({ url: `${NOTES}/${id}`, method: 'GET' }),
+  /** Acepta el UUID o el slug legible de la nota. */
+  getNote: (ref: string) =>
+    secureFetch<NoteDetail>({ url: `${NOTES}/${ref}`, method: 'GET' }),
 
   /** Destinos livianos para el autocompletado de `[[`. */
   getLinkTargets: (query?: {
@@ -154,10 +155,10 @@ export const notesService = {
       method: 'DELETE',
     }),
 
-  /** Artículo privado visible para el dueño o un usuario invitado. */
-  getPrivateNoteById: (id: string) =>
+  /** Artículo privado visible para el dueño o un usuario invitado (UUID o slug). */
+  getPrivateNoteById: (ref: string) =>
     secureFetch<PrivateNoteDetail>({
-      url: `${PRIVATE_NOTES}/by-id/${encodeURIComponent(id)}`,
+      url: `${PRIVATE_NOTES}/by-id/${encodeURIComponent(ref)}`,
       method: 'GET',
     }),
 

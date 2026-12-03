@@ -259,6 +259,7 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
           n.id === id
             ? {
                   ...n,
+                  slug: response.slug,
                   title: response.title,
                   pinned: response.pinned,
                   is_public: response.is_public,
