@@ -17,6 +17,7 @@ import { sharedNoteExpiryLabel } from '@/components/notes/shareUtils';
 import VerificationBadge from '@/components/shared/VerificationBadge';
 import {
     formatNoteDate,
+    noteRef,
     noteTitle,
     SharedNoteSummary,
 } from '@/shared/entities/Note';
@@ -58,7 +59,7 @@ export default function SharedNotesScreen() {
     const openNote = useCallback((note: SharedNoteSummary) => {
         router.push({
             pathname: '/notes/shared-note',
-            params: { id: note.id },
+            params: { id: noteRef(note) },
         } as any);
     }, []);
 

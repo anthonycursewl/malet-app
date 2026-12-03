@@ -397,7 +397,7 @@ const HELP_ROWS: HelpRow[] = [
         key: 'share-public-link',
         icon: Copy,
         title: 'Copiar enlace público',
-        body: 'Copia `/n/:id` para abrir la nota en la web. Si la nota es privada, primero ofrece publicarla y después copia el enlace.',
+        body: 'Copia `/n/:slug` para abrir la nota en la web (o `/n/:id` si aún no tiene slug). Si la nota es privada, primero ofrece publicarla y después copia el enlace.',
     },
     {
         kind: 'item',

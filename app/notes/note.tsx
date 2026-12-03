@@ -52,6 +52,7 @@ import { MALET_WEB_URL } from '@/shared/config/malet.config';
 import {
     formatNoteDate,
     NoteDetail,
+    noteRef,
     noteTitle,
     noteWordCount,
 } from '@/shared/entities/Note';
@@ -120,7 +121,7 @@ const imageMarkdown = (alt: string, url: string): string =>
         .replace(/\(/g, '%28')
         .replace(/\)/g, '%29')})`;
 
-const publicNoteUrl = (id: string): string => `${MALET_WEB_URL}/n/${id}`;
+const publicNoteUrl = (ref: string): string => `${MALET_WEB_URL}/n/${ref}`;
 
 /** Nombre de archivo cuando el picker no lo proporciona. */
 const fallbackImageName = (extension: string): string =>
@@ -185,6 +186,8 @@ export default function NoteScreen() {
     const setNoteVisibility = useNotesStore((s) => s.setNoteVisibility);
 
     const [note, setNote] = useState<NoteDetail | null>(null);
+    /** UUID real de la nota cargada; obligatorio para mutaciones. */
+    const noteId = note?.id;
     const [loading, setLoading] = useState(!!id);
     const [mode, setMode] = useState<'view' | 'edit'>(id ? 'view' : 'edit');
     const [title, setTitle] = useState('');
@@ -408,8 +411,8 @@ export default function NoteScreen() {
         const version = versionRef.current;
 
         try {
-            if (id) {
-                const { note: updated, error } = await updateNote(id, {
+            if (noteId) {
+                const { note: updated, error } = await updateNote(noteId, {
                     title,
                     content,
                     pinned,
@@ -450,7 +453,7 @@ export default function NoteScreen() {
             setSavedAt(new Date());
             router.replace({
                 pathname: '/notes/note',
-                params: { id: created.id },
+                params: { id: noteRef(created) },
             } as any);
             return true;
         } finally {
@@ -464,7 +467,7 @@ export default function NoteScreen() {
             }
         }
     }, [
-        id,
+        noteId,
         title,
         content,
         pinned,
@@ -480,13 +483,13 @@ export default function NoteScreen() {
 
     // Autosave para notas existentes mientras se edita.
     useEffect(() => {
-        if (!id || mode !== 'edit' || !dirty) return;
+        if (!noteId || mode !== 'edit' || !dirty) return;
         const timer = setTimeout(() => {
             void persist();
         }, 900);
         return () => clearTimeout(timer);
     }, [
-        id,
+        noteId,
         mode,
         dirty,
         title,
@@ -504,10 +507,12 @@ export default function NoteScreen() {
                 firstFocus.current = false;
                 return;
             }
-            if (!id || mode !== 'view') return;
+            if (!noteId || mode !== 'view') return;
 
             void (async () => {
-                const { note: refreshed } = await fetchNote(id);
+                // Refresca por UUID para no depender de un slug que pudo
+                // cambiar al renombrar la nota.
+                const { note: refreshed } = await fetchNote(noteId);
                 if (!refreshed) return;
 
                 const parsed = parseBlocks(refreshed.content);
@@ -523,7 +528,7 @@ export default function NoteScreen() {
                     Math.min(current, Math.max(parsed.length - 1, 0))
                 );
             })();
-        }, [id, mode, fetchNote])
+        }, [noteId, mode, fetchNote])
     );
 
     // Guardia al salir con cambios sin guardar.
@@ -562,11 +567,11 @@ export default function NoteScreen() {
     const togglePin = async () => {
         const next = !pinned;
         setPinned(next);
-        if (!id) {
+        if (!noteId) {
             markDirty();
             return;
         }
-        const { note: updated, error } = await updateNote(id, { pinned: next });
+        const { note: updated, error } = await updateNote(noteId, { pinned: next });
         if (error) {
             setPinned(!next);
             notify('error', error);
@@ -580,7 +585,7 @@ export default function NoteScreen() {
 
     /** Persiste el último estado elegido; solo se llama tras el debounce. */
     const commitVisibility = useCallback(async () => {
-        if (!id) return;
+        if (!noteId) return;
 
         const target = desiredPublicRef.current;
         if (target === savedPublicRef.current) {
@@ -589,14 +594,14 @@ export default function NoteScreen() {
         }
 
         setVisibilityStatus('saving');
-        const { note: updated, error } = await updateNote(id, {
+        const { note: updated, error } = await updateNote(noteId, {
             is_public: target,
         });
 
         if (error) {
             desiredPublicRef.current = savedPublicRef.current;
             setIsPublic(savedPublicRef.current);
-            setNoteVisibility(id, savedPublicRef.current);
+            setNoteVisibility(noteId, savedPublicRef.current);
             setVisibilityStatus('idle');
             notify('error', error);
             return;
@@ -609,7 +614,7 @@ export default function NoteScreen() {
             setNote((prev) => (prev ? { ...prev, ...updated } : prev));
         }
         notify('success', target ? 'Nota pública.' : 'Nota privada.');
-    }, [id, updateNote, setNoteVisibility]);
+    }, [noteId, updateNote, setNoteVisibility]);
 
     /**
      * Lectura: los taps se agrupan 650 ms para no saturar la API. Edición:
@@ -621,11 +626,11 @@ export default function NoteScreen() {
         const next = !isPublic;
         setIsPublic(next);
         desiredPublicRef.current = next;
-        if (id && mode !== 'edit') {
-            setNoteVisibility(id, next);
+        if (noteId && mode !== 'edit') {
+            setNoteVisibility(noteId, next);
         }
 
-        if (!id || mode === 'edit') {
+        if (!noteId || mode === 'edit') {
             markDirty();
             return;
         }
@@ -647,17 +652,20 @@ export default function NoteScreen() {
             clearTimeout(visibilityTimerRef.current);
             visibilityTimerRef.current = null;
             const target = desiredPublicRef.current;
-            if (id && target !== savedPublicRef.current) {
-                void updateNote(id, { is_public: target }).then(
+            if (noteId && target !== savedPublicRef.current) {
+                void updateNote(noteId, { is_public: target }).then(
                     ({ error }) => {
                         if (error) {
-                            setNoteVisibility(id, savedPublicRef.current);
+                            setNoteVisibility(
+                                noteId,
+                                savedPublicRef.current
+                            );
                         }
                     }
                 );
             }
         };
-    }, [id, updateNote, setNoteVisibility]);
+    }, [noteId, updateNote, setNoteVisibility]);
 
     /**
      * Visibilidad del perfil del autor. En lectura se guarda al momento; en
@@ -669,13 +677,13 @@ export default function NoteScreen() {
         const next = !showAuthor;
         setShowAuthor(next);
 
-        if (!id || mode === 'edit') {
+        if (!noteId || mode === 'edit') {
             markDirty();
             return;
         }
 
         setAuthorStatus('saving');
-        const { note: updated, error } = await updateNote(id, {
+        const { note: updated, error } = await updateNote(noteId, {
             show_author: next,
         });
         setAuthorStatus('idle');
@@ -792,7 +800,7 @@ export default function NoteScreen() {
                             );
                             return;
                         }
-                        openLinkedNote(created.id);
+                        openLinkedNote(noteRef(created));
                     },
                 },
             ]
@@ -1031,9 +1039,9 @@ export default function NoteScreen() {
         }
     };
 
-    const copyPublicLink = async (noteId: string) => {
+    const copyPublicLink = async (ref: string) => {
         try {
-            await Clipboard.setStringAsync(publicNoteUrl(noteId));
+            await Clipboard.setStringAsync(publicNoteUrl(ref));
             notify('success', 'Enlace público copiado.');
         } catch {
             notify('error', 'No se pudo copiar el enlace.');
@@ -1041,13 +1049,13 @@ export default function NoteScreen() {
     };
 
     /**
-     * Copia `/n/:id`; si la nota es privada primero ofrece publicarla, igual
-     * que el flujo de la web.
+     * Copia `/n/:slug` (o `/n/:id` si la nota aún no tiene slug); si la nota
+     * es privada primero ofrece publicarla, igual que el flujo de la web.
      */
     const handleCopyPublicLink = () => {
         if (!note) return;
         if (isPublic) {
-            void copyPublicLink(note.id);
+            void copyPublicLink(noteRef(note));
             return;
         }
 
@@ -1080,7 +1088,9 @@ export default function NoteScreen() {
                                     prev ? { ...prev, ...updated } : prev
                                 );
                             }
-                            await copyPublicLink(note.id);
+                            await copyPublicLink(
+                                updated ? noteRef(updated) : noteRef(note)
+                            );
                         })();
                     },
                 },
@@ -1650,7 +1660,7 @@ export default function NoteScreen() {
                                             key={backlink.id}
                                             style={styles.backlinkRow}
                                             onPress={() =>
-                                                openLinkedNote(backlink.id)
+                                                openLinkedNote(noteRef(backlink))
                                             }
                                             activeOpacity={0.75}
                                         >
@@ -1893,7 +1903,7 @@ export default function NoteScreen() {
                 <NoteLinkPickerModal
                     visible
                     initialQuery={linkQuery}
-                    excludeId={id}
+                    excludeId={noteId}
                     onClose={() => setLinkPickerOpen(false)}
                     onSelect={(target) => insertWikiLink(target.title)}
                     onCreate={(title) => void createAndInsertLink(title)}

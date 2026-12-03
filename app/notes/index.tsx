@@ -17,7 +17,7 @@ import {
     TUTORIAL_NOTE_CONTENT,
     TUTORIAL_NOTE_TITLE,
 } from '@/components/notes/tutorialNote';
-import { noteTitle, NoteSummary } from '@/shared/entities/Note';
+import { noteRef, noteTitle, NoteSummary } from '@/shared/entities/Note';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useNotesStore } from '@/shared/stores/useNotesStore';
 
@@ -65,7 +65,10 @@ export default function NotesListScreen() {
     }, [notesError, clearNotesError]);
 
     const openNote = useCallback((note: NoteSummary) => {
-        router.push({ pathname: '/notes/note', params: { id: note.id } } as any);
+        router.push({
+            pathname: '/notes/note',
+            params: { id: noteRef(note) },
+        } as any);
     }, []);
 
     const handleTogglePin = useCallback(
@@ -129,7 +132,10 @@ export default function NotesListScreen() {
         }
 
         notify('success', 'Nota tutorial creada.');
-        router.push({ pathname: '/notes/note', params: { id: note.id } } as any);
+        router.push({
+            pathname: '/notes/note',
+            params: { id: noteRef(note) },
+        } as any);
     };
 
     const handleSearch = useCallback(

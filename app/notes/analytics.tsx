@@ -72,6 +72,8 @@ export default function NoteAnalyticsScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   const [note, setNote] = useState<NoteDetail | null>(null);
+  /** UUID real de la nota; la analítica siempre consulta por id. */
+  const noteId = note?.id;
   const [noteLoading, setNoteLoading] = useState(true);
   const [noteError, setNoteError] = useState<string | null>(null);
 
@@ -118,7 +120,7 @@ export default function NoteAnalyticsScreen() {
 
   const loadAnalytics = useCallback(
     async (target: AnalyticsRange) => {
-      if (!id) return;
+      if (!noteId) return;
 
       const requestId = requestRef.current + 1;
       requestRef.current = requestId;
@@ -126,7 +128,7 @@ export default function NoteAnalyticsScreen() {
       setAnalyticsError(null);
 
       const result = await noteAnalyticsService.getNoteAnalytics(
-        id,
+        noteId,
         target.from,
         target.to
       );
@@ -142,7 +144,7 @@ export default function NoteAnalyticsScreen() {
       }
       setLoadingAnalytics(false);
     },
-    [id]
+    [noteId]
   );
 
   useEffect(() => {
@@ -153,7 +155,7 @@ export default function NoteAnalyticsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (note?.is_public && id) {
+      if (note?.is_public && noteId) {
         void loadAnalytics(range);
       } else {
         requestRef.current += 1;
@@ -161,7 +163,7 @@ export default function NoteAnalyticsScreen() {
         setAnalyticsError(null);
         setLoadingAnalytics(false);
       }
-    }, [id, note?.is_public, range, loadAnalytics])
+    }, [noteId, note?.is_public, range, loadAnalytics])
   );
 
   const onRefresh = useCallback(async () => {
