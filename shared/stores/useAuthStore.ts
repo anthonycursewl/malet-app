@@ -68,7 +68,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
         verified: false,
         verification_type_id: null,
         verification_type: null,
-
+        email_verified: false,
+        email_verified_at: null,
     },
     setUser: (user: UserPrimitives) =>
         set((state) => {
@@ -194,6 +195,8 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
                 verified: false,
                 verification_type_id: null,
                 verification_type: null,
+                email_verified: false,
+                email_verified_at: null,
             },
             token: null,
             error: null,

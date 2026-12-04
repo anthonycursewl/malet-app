@@ -1,6 +1,7 @@
 import Button from "@/components/Button/Button";
 import Input from "@/components/Input/Input";
 import TextMalet from "@/components/TextMalet/TextMalet";
+import EmailVerificationCard from "@/components/profile/EmailVerificationCard";
 import { dataCache, CACHE_KEYS } from "@/shared/offline/dataCache";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useProfileStore } from "@/shared/stores/useProfileStore";
@@ -9,7 +10,7 @@ import IconCross from "@/svgs/common/IconCross";
 import IconVerified from "@/svgs/common/IconVerified";
 import IconAt from "@/svgs/dashboard/IconAt";
 import * as ImgPicker from 'expo-image-picker';
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
     ActivityIndicator,
     Alert,
@@ -31,7 +32,6 @@ export default function EditProfile() {
     const user = useAuthStore(s => s.user);
     const setUser = useAuthStore(s => s.setUser);
     const loadingUsername = useProfileStore(s => s.loading);
-    const error = useProfileStore(s => s.error);
     const checkUsernameAvailability = useProfileStore(s => s.checkUsernameAvailability);
     const updateProfile = useProfileStore(s => s.updateProfile);
 
@@ -127,13 +127,11 @@ export default function EditProfile() {
             dataCache.set(CACHE_KEYS.USER, normalizedUser);
             Alert.alert("Éxito", "Perfil actualizado correctamente.");
             setIsLoading(false);
-        } catch (error) {
+        } catch {
             Alert.alert("Error", "No se pudo actualizar el perfil.");
             setIsLoading(false);
         }
     };
-
-    if (!user) return null;
 
     const returnStatusUsername = () => {
         if (loadingUsername) {
@@ -163,7 +161,7 @@ export default function EditProfile() {
         }
     }
 
-    const checkUsername = async () => {
+    const checkUsername = useCallback(async () => {
         if (!form.username) return
 
         if (form.username === user.username) return setUsernameTaken(false)
@@ -173,18 +171,18 @@ export default function EditProfile() {
             return;
         }
         setUsernameTaken(response)
-    }
+    }, [form.username, user.username, checkUsernameAvailability])
 
 
     useEffect(() => {
         const debounce = setTimeout(() => {
-            checkUsername();
+            void checkUsername();
         }, 1000);
 
         return () => {
             clearTimeout(debounce);
         }
-    }, [form.username])
+    }, [checkUsername])
 
     return (
         <SafeAreaView style={styles.container}>
@@ -261,6 +259,8 @@ export default function EditProfile() {
                             />
                             <TextMalet style={styles.helperText}>El email no se puede editar aquí.</TextMalet>
                         </View>
+
+                        <EmailVerificationCard />
                     </View>
 
                 </ScrollView>

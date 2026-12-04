@@ -16,6 +16,10 @@ export interface UserPrimitives {
     verified: boolean;
     verification_type_id?: string | null;
     verification_type?: VerificationTypePrimitive | null;
+    /** `true` cuando el correo fue confirmado por el usuario. */
+    email_verified?: boolean;
+    /** Fecha ISO en la que se confirmó el correo, si existe. */
+    email_verified_at?: string | null;
 }
 
 

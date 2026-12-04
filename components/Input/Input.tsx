@@ -20,9 +20,11 @@ interface InputProps {
     autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
     autoComplete?: AutoCompleteType;
     editable?: boolean;
+    maxLength?: number;
+    accessibilityLabel?: string;
 }
 
-export default function Input({ placeholder = "", value = "", onChangeText, style, secureTextEntry, keyboardType, autoCapitalize, autoComplete, editable = true }: InputProps) {
+export default function Input({ placeholder = "", value = "", onChangeText, style, secureTextEntry, keyboardType, autoCapitalize, autoComplete, editable = true, maxLength, accessibilityLabel }: InputProps) {
     return (
         <TextInput
             placeholder={placeholder}
@@ -33,6 +35,8 @@ export default function Input({ placeholder = "", value = "", onChangeText, styl
             autoCapitalize={autoCapitalize}
             autoComplete={autoComplete}
             editable={editable}
+            maxLength={maxLength}
+            accessibilityLabel={accessibilityLabel}
             style={[
                 {
                     borderWidth: 1,

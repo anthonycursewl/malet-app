@@ -11,9 +11,10 @@ interface ButtonProps {
     labelStyle?: StyleProp<TextStyle>;
     variant?: 'chip' | 'pill';
     icon?: React.ReactNode;
+    accessibilityLabel?: string;
 }
 
-export default function Button({ text, onPress, style, disabled, loading, labelStyle, variant = 'chip', icon }: ButtonProps) {
+export default function Button({ text, onPress, style, disabled, loading, labelStyle, variant = 'chip', icon, accessibilityLabel }: ButtonProps) {
     const isDisabled = disabled || loading;
 
     const baseStyle: ViewStyle = variant === 'chip'
@@ -50,7 +51,10 @@ export default function Button({ text, onPress, style, disabled, loading, labelS
             isDisabled && {
                 opacity: 0.5,
             },
-        ]} disabled={isDisabled}>
+        ]} disabled={isDisabled}
+            accessibilityRole="button"
+            accessibilityLabel={accessibilityLabel ?? text}
+            accessibilityState={{ disabled: isDisabled, busy: loading }}>
             {loading ? (
                 <ActivityIndicator size="small" color="#f4f4f5" />
             ) : (
