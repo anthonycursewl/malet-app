@@ -22,7 +22,7 @@ import {
     View,
 } from "react-native";
 
-type OptionTone = "default" | "danger" | "muted";
+type OptionTone = "default" | "danger";
 
 /** Reemplazo tipado de `StyleSheet.absoluteFillObject` para RN 0.86. */
 const ABSOLUTE_FILL_OBJECT = {
@@ -39,7 +39,6 @@ interface OptionBlockProps {
     subtitle: string;
     onPress: () => void;
     tone?: OptionTone;
-    tag?: string;
     disabled?: boolean;
 }
 
@@ -49,10 +48,9 @@ const OptionBlock = ({
     subtitle,
     onPress,
     tone = "default",
-    tag,
     disabled = false,
 }: OptionBlockProps) => {
-    const iconColor = tone === "danger" ? "#b91c1c" : tone === "muted" ? "#64748b" : "#0f172a";
+    const iconColor = tone === "danger" ? "#b91c1c" : "#0f172a";
 
     return (
         <TouchableOpacity
@@ -69,11 +67,6 @@ const OptionBlock = ({
                 <View style={styles.optionIconWrap}>
                     <Feather name={icon} size={17} color={iconColor} />
                 </View>
-                {!!tag && (
-                    <View style={styles.optionTag}>
-                        <TextMalet style={styles.optionTagText}>{tag}</TextMalet>
-                    </View>
-                )}
             </View>
 
             <TextMalet style={[styles.optionTitle, tone === "danger" && styles.optionTitleDanger]} numberOfLines={2}>
@@ -105,10 +98,6 @@ export default function ProfileView() {
         router.replace("/");
     }, [logout, logoutAccount, logoutWallet]);
 
-    const handleSoon = useCallback((name: string) => {
-        Alert.alert("Proximamente", `${name} estara disponible pronto.`);
-    }, []);
-
     const handleLogout = useCallback(() => {
         Alert.alert("Cerrar sesion", "Estas seguro de que deseas cerrar sesion?", [
             { text: "Cancelar", style: "cancel" },
@@ -133,13 +122,6 @@ export default function ProfileView() {
                 title: "Editar perfil",
                 subtitle: "Datos personales",
                 onPress: () => router.push("/profile/edit"),
-            },
-            {
-                id: "integrations",
-                icon: "link-2" as const,
-                title: "Integraciones",
-                subtitle: "Apps conectadas",
-                onPress: () => router.push("/profile/integrations"),
             },
             {
                 id: "ai",
@@ -205,40 +187,6 @@ export default function ProfileView() {
                 onPress: () => router.push("/settings" as any),
             },
             {
-                id: "security",
-                icon: "shield" as const,
-                title: "Seguridad",
-                subtitle: "Sesion y acceso",
-                onPress: () => handleSoon("Seguridad"),
-                tone: "muted" as OptionTone,
-                tag: "Pronto",
-            },
-            {
-                id: "notifications",
-                icon: "bell" as const,
-                title: "Notificaciones",
-                subtitle: "Avisos y alertas",
-                onPress: () => handleSoon("Notificaciones"),
-                tone: "muted" as OptionTone,
-                tag: "Pronto",
-            },
-            {
-                id: "help",
-                icon: "help-circle" as const,
-                title: "Ayuda",
-                subtitle: "Soporte y preguntas",
-                onPress: () => handleSoon("Ayuda"),
-                tone: "muted" as OptionTone,
-            },
-            {
-                id: "about",
-                icon: "info" as const,
-                title: "Acerca de",
-                subtitle: "Version y terminos",
-                onPress: () => handleSoon("Acerca de"),
-                tone: "muted" as OptionTone,
-            },
-            {
                 id: "logout",
                 icon: "log-out" as const,
                 title: isLoggingOut ? "Cerrando sesion" : "Cerrar sesion",
@@ -248,7 +196,7 @@ export default function ProfileView() {
                 disabled: isLoggingOut,
             },
         ],
-        [handleLogout, handleSoon, isLoggingOut]
+        [handleLogout, isLoggingOut]
     );
 
     return (
@@ -306,7 +254,6 @@ export default function ProfileView() {
                                 subtitle={option.subtitle}
                                 onPress={option.onPress}
                                 tone={option.tone}
-                                tag={option.tag}
                                 disabled={option.disabled}
                             />
                         ))}
@@ -468,18 +415,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: "#f8fafc",
-    },
-    optionTag: {
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: "#e2e8f0",
-        paddingHorizontal: 7,
-        paddingVertical: 2,
-    },
-    optionTagText: {
-        fontSize: 10,
-        color: "#64748b",
-        fontWeight: "700",
     },
     optionTitle: {
         fontSize: 14,
