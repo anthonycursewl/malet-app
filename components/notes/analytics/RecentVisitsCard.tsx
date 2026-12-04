@@ -1,4 +1,4 @@
-import { Clock3, MapPin, MonitorSmartphone, MousePointerClick } from 'lucide-react-native';
+import { Clock3, MapPin, MonitorSmartphone, MousePointerClick, Network } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { NoteAnalyticsRecentVisit } from '@/shared/entities/NoteAnalytics';
@@ -44,6 +44,9 @@ export default function RecentVisitsCard({ visits }: RecentVisitsCardProps) {
             const location =
               [visit.city, visit.region].filter(Boolean).join(', ') ||
               dash(visit.country);
+            const network = [visit.isp?.trim(), visit.asn?.trim()]
+              .filter(Boolean)
+              .join(' · ');
 
             return (
               <View
@@ -77,6 +80,22 @@ export default function RecentVisitsCard({ visits }: RecentVisitsCardProps) {
                     </TextMalet>
                   </View>
                 </View>
+
+                {/* ISP y ASN son datos de red anonimizados; la IP no se muestra. */}
+                {!!network && (
+                  <View style={styles.metaRow}>
+                    <View style={styles.metaInline}>
+                      <Network size={12} color="#6b6b6b" />
+                      <TextMalet
+                        style={styles.metaText}
+                        numberOfLines={1}
+                        accessibilityLabel={`Red: ${network}`}
+                      >
+                        {network}
+                      </TextMalet>
+                    </View>
+                  </View>
+                )}
 
                 <View style={styles.footer}>
                   <View style={styles.metaInline}>

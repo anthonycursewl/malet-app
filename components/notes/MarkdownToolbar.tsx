@@ -1,27 +1,35 @@
 import {
     Bold,
     Code,
+    CodeXml,
     Heading1,
     Heading2,
+    Heading3,
     ImagePlus,
     Italic,
     Link,
     Link2,
     List,
     ListChecks,
+    ListOrdered,
     Minus,
     Quote,
+    Strikethrough,
 } from 'lucide-react-native';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 export type MarkdownAction =
     | 'h1'
     | 'h2'
+    | 'h3'
     | 'bold'
     | 'italic'
+    | 'strike'
     | 'bullet'
+    | 'ordered'
     | 'check'
     | 'quote'
+    | 'inlinecode'
     | 'codeblock'
     | 'link'
     | 'wikilink'
@@ -39,18 +47,22 @@ const GROUPS: ToolAction[][] = [
     [
         { action: 'h1', Icon: Heading1, label: 'Título 1' },
         { action: 'h2', Icon: Heading2, label: 'Título 2' },
+        { action: 'h3', Icon: Heading3, label: 'Título 3' },
     ],
     [
         { action: 'bold', Icon: Bold, label: 'Negrita' },
         { action: 'italic', Icon: Italic, label: 'Cursiva' },
+        { action: 'strike', Icon: Strikethrough, label: 'Tachado' },
     ],
     [
-        { action: 'bullet', Icon: List, label: 'Lista' },
+        { action: 'bullet', Icon: List, label: 'Lista con viñetas' },
+        { action: 'ordered', Icon: ListOrdered, label: 'Lista numerada' },
         { action: 'check', Icon: ListChecks, label: 'Checklist' },
         { action: 'quote', Icon: Quote, label: 'Cita' },
     ],
     [
-        { action: 'codeblock', Icon: Code, label: 'Código' },
+        { action: 'inlinecode', Icon: CodeXml, label: 'Código en línea' },
+        { action: 'codeblock', Icon: Code, label: 'Bloque de código' },
         { action: 'link', Icon: Link, label: 'Enlace web' },
         { action: 'wikilink', Icon: Link2, label: 'Enlazar nota' },
         { action: 'image', Icon: ImagePlus, label: 'Imagen' },
@@ -82,6 +94,7 @@ export default function MarkdownToolbar({
                             style={styles.button}
                             onPress={() => onAction(action)}
                             activeOpacity={0.5}
+                            accessibilityRole="button"
                             accessibilityLabel={label}
                         >
                             <Icon size={17} color="#5f5e5b" strokeWidth={1.8} />

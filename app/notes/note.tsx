@@ -1257,6 +1257,22 @@ export default function NoteScreen() {
         });
     };
 
+    /** Alterna una lista numerada sin importar el número con el que empiece. */
+    const toggleOrderedList = () => {
+        const current = blocks[activeBlock] ?? '';
+        const existing = current.match(/^(\s*)\d+\.\s+/);
+        if (!existing) {
+            togglePrefix('1. ');
+            return;
+        }
+
+        const existingLength = existing[0].length;
+        replaceActiveBlock(current.slice(existingLength), {
+            start: Math.max(0, blockSelection.start - existingLength),
+            end: Math.max(0, blockSelection.end - existingLength),
+        });
+    };
+
     const applyFormat = (action: MarkdownAction) => {
         const current = blocks[activeBlock] ?? '';
 
@@ -1265,12 +1281,20 @@ export default function NoteScreen() {
                 return wrapSelection('**', '**');
             case 'italic':
                 return wrapSelection('_', '_');
+            case 'strike':
+                return wrapSelection('~~', '~~');
+            case 'inlinecode':
+                return wrapSelection('`', '`');
             case 'h1':
                 return togglePrefix('# ', true);
             case 'h2':
                 return togglePrefix('## ', true);
+            case 'h3':
+                return togglePrefix('### ', true);
             case 'bullet':
                 return togglePrefix('- ');
+            case 'ordered':
+                return toggleOrderedList();
             case 'check':
                 return togglePrefix('- [ ] ');
             case 'quote':
