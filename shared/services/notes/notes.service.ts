@@ -56,6 +56,13 @@ export const notesService = {
       method: 'GET',
     }),
 
+  /** Papelera: solo notas eliminadas, misma paginación keyset que el feed. */
+  getTrashNotes: (query?: NotesQuery) =>
+    secureFetch<NotesListResponse>({
+      url: `${NOTES}/trash${qs(query ?? {})}`,
+      method: 'GET',
+    }),
+
   /** Acepta el UUID o el slug legible de la nota. */
   getNote: (ref: string) =>
     secureFetch<NoteDetail>({ url: `${NOTES}/${ref}`, method: 'GET' }),

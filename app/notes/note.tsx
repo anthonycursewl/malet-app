@@ -234,6 +234,7 @@ export default function NoteScreen() {
     );
     const desiredPublicRef = useRef(false);
     const savedPublicRef = useRef(false);
+    const publishDialogRef = useRef(false);
     const visibilityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
         null
     );
@@ -617,6 +618,46 @@ export default function NoteScreen() {
     }, [noteId, updateNote, setNoteVisibility]);
 
     /**
+     * Publicar es una acción con consecuencias: se confirma antes de cambiar
+     * el estado. Cancelar no marca sucio ni dispara el autosave.
+     */
+    const confirmPublish = (onConfirm: () => void) => {
+        if (publishDialogRef.current) return;
+        publishDialogRef.current = true;
+
+        const message = showAuthor
+            ? '¿Publicar esta nota? Cualquiera con el enlace podrá leerla y ver tu perfil de autor.'
+            : '¿Publicar esta nota? Cualquiera con el enlace podrá leerla.';
+
+        Alert.alert(
+            'Publicar nota',
+            message,
+            [
+                {
+                    text: 'Cancelar',
+                    style: 'cancel',
+                    onPress: () => {
+                        publishDialogRef.current = false;
+                    },
+                },
+                {
+                    text: 'Publicar',
+                    onPress: () => {
+                        publishDialogRef.current = false;
+                        onConfirm();
+                    },
+                },
+            ],
+            {
+                cancelable: true,
+                onDismiss: () => {
+                    publishDialogRef.current = false;
+                },
+            }
+        );
+    };
+
+    /**
      * Lectura: los taps se agrupan 650 ms para no saturar la API. Edición:
      * el cambio se guarda con el autosave/check para no pisar el contenido.
      */
@@ -624,25 +665,35 @@ export default function NoteScreen() {
         if (visibilityStatus === 'saving') return;
 
         const next = !isPublic;
-        setIsPublic(next);
-        desiredPublicRef.current = next;
-        if (noteId && mode !== 'edit') {
-            setNoteVisibility(noteId, next);
-        }
 
-        if (!noteId || mode === 'edit') {
-            markDirty();
+        const applyVisibility = () => {
+            setIsPublic(next);
+            desiredPublicRef.current = next;
+            if (noteId && mode !== 'edit') {
+                setNoteVisibility(noteId, next);
+            }
+
+            if (!noteId || mode === 'edit') {
+                markDirty();
+                return;
+            }
+
+            setVisibilityStatus('pending');
+            if (visibilityTimerRef.current) {
+                clearTimeout(visibilityTimerRef.current);
+            }
+            visibilityTimerRef.current = setTimeout(() => {
+                visibilityTimerRef.current = null;
+                void commitVisibility();
+            }, 650);
+        };
+
+        // Solo se confirma al publicar; despublicar es inmediato.
+        if (next) {
+            confirmPublish(applyVisibility);
             return;
         }
-
-        setVisibilityStatus('pending');
-        if (visibilityTimerRef.current) {
-            clearTimeout(visibilityTimerRef.current);
-        }
-        visibilityTimerRef.current = setTimeout(() => {
-            visibilityTimerRef.current = null;
-            void commitVisibility();
-        }, 650);
+        applyVisibility();
     };
 
     // Si se sale de la nota durante el debounce, guarda el último estado.
@@ -1061,7 +1112,9 @@ export default function NoteScreen() {
 
         Alert.alert(
             'Publicar y copiar',
-            'El enlace público solo funciona con la nota publicada. ¿Quieres publicarla y copiar el enlace?',
+            'El enlace público solo funciona con la nota publicada. ¿Quieres publicarla y copiar el enlace?'.concat(
+                showAuthor ? ' Se mostrará tu perfil de autor.' : ''
+            ),
             [
                 { text: 'Cancelar', style: 'cancel' },
                 {

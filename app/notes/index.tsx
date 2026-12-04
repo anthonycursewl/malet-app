@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
-import { BookOpen, CircleHelp, Network, Plus, Users } from 'lucide-react-native';
+import { BookOpen, CircleHelp, Network, Plus, Trash2, Users } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
@@ -56,6 +56,7 @@ export default function NotesListScreen() {
         router.prefetch('/notes/help' as any);
         router.prefetch('/notes/graph' as any);
         router.prefetch('/notes/shared' as any);
+        router.prefetch('/notes/trash' as any);
     }, []);
 
     useEffect(() => {
@@ -175,6 +176,17 @@ export default function NotesListScreen() {
                                 accessibilityLabel="Compartidas contigo"
                             >
                                 <Users size={17} color="#555" />
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                style={styles.mapButton}
+                                onPress={() =>
+                                    router.push('/notes/trash' as any)
+                                }
+                                activeOpacity={0.7}
+                                accessibilityLabel="Eliminadas recientemente"
+                            >
+                                <Trash2 size={17} color="#555" />
                             </TouchableOpacity>
 
                             <TouchableOpacity
