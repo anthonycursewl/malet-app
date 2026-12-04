@@ -7,26 +7,61 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "sideload",
+        "EXPO_PUBLIC_APP_VARIANT": "sideload"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "APP_VARIANT": "sideload",
+        "EXPO_PUBLIC_APP_VARIANT": "sideload"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "apk": {
+      "env": {
+        "APP_VARIANT": "sideload",
+        "EXPO_PUBLIC_APP_VARIANT": "sideload"
+      },
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "credentialsSource": "remote",
+      "env": {
+        "APP_VARIANT": "playstore",
+        "EXPO_PUBLIC_APP_VARIANT": "playstore"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
     },
-    "apk": {
+    "sideload": {
+      "distribution": "internal",
+      "credentialsSource": "remote",
+      "env": {
+        "APP_VARIANT": "sideload",
+        "EXPO_PUBLIC_APP_VARIANT": "sideload"
+      },
       "android": {
         "buildType": "apk"
       }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "android": {
+        "track": "internal"
+      }
+    }
   }
 }
