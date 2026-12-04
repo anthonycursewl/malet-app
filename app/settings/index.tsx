@@ -324,6 +324,7 @@ export default function SettingsScreen() {
                     <TextMalet style={styles.sectionNote}>
                         Estos datos se pueden actualizar desde Editar perfil.
                     </TextMalet>
+                    <DeleteAccountSection onDeleted={handleAccountDeleted} />
                 </Section>
 
                 <Section title="Preferencias">
@@ -449,8 +450,6 @@ export default function SettingsScreen() {
                         </TextMalet>
                     </TouchableOpacity>
                 </Section>
-
-                <DeleteAccountSection onDeleted={handleAccountDeleted} />
 
                 {!!appVersion && (
                     <TextMalet style={styles.versionText}>
