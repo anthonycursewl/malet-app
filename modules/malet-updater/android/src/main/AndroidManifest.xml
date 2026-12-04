@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <application>
+    <!--
+      FileProvider propio (subclase de androidx FileProvider) para exponer los
+      APKs descargados a la caché sin conflictos de authorities con otras
+      librerías que también usan FileProvider.
+
+      REQUEST_INSTALL_PACKAGES NO se declara aquí: lo añade el config plugin
+      únicamente en la variante sideload.
+    -->
+    <provider
+      android:name="expo.modules.maletupdater.MaletUpdaterFileProvider"
+      android:authorities="${applicationId}.malet-updater"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/malet_updater_paths" />
+    </provider>
+  </application>
+
+</manifest>

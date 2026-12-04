@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+  <!-- expo-file-system descarga el APK en cacheDirectory/malet-updates/. -->
+  <cache-path name="malet_updater_cache" path="malet-updates/" />
+  <!-- Por si en el futuro se guarda el APK en documentDirectory/malet-updates/. -->
+  <files-path name="malet_updater_files" path="malet-updates/" />
+</paths>

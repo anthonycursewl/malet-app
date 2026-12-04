@@ -1,0 +1,10 @@
+{
+  "name": "malet-updater",
+  "version": "1.0.0",
+  "description": "Módulo local de Expo para instalar APKs y verificar su SHA-256 (solo variante sideload).",
+  "main": "index.ts",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

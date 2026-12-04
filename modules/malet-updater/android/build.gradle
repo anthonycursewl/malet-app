@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.maletupdater'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.maletupdater'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // FileProvider vive en androidx.core. El manifest del módulo lo declara con
+  // un FileProvider propio para no chocar con los de otras librerías.
+  implementation 'androidx.core:core:1.13.1'
+}
