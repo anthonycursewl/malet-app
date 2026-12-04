@@ -18,6 +18,7 @@ import {
     ActivityIndicator,
     Alert,
     Image,
+    Linking,
     ScrollView,
     StyleSheet,
     Switch,
@@ -202,6 +203,19 @@ export default function SettingsScreen() {
         void WebBrowser.openBrowserAsync(`${base}${path}`);
     }, []);
 
+    /** No hay pasarela de pago en la app: facturación se gestiona por correo. */
+    const handleBilling = useCallback(() => {
+        const subject = encodeURIComponent("Malet · Facturación");
+        void Linking.openURL(`mailto:hola@malet.app?subject=${subject}`).catch(
+            () => {
+                Alert.alert(
+                    "Malet | Facturación",
+                    "Escríbenos a hola@malet.app con el asunto “Malet · Facturación” y te ayudamos con tu plan o tus facturas."
+                );
+            }
+        );
+    }, []);
+
     /** Tras borrar la cuenta el JWT ya no vale: limpia todo y vuelve al inicio. */
     const handleAccountDeleted = useCallback(async () => {
         try {
@@ -325,6 +339,18 @@ export default function SettingsScreen() {
                         Estos datos se pueden actualizar desde Editar perfil.
                     </TextMalet>
                     <DeleteAccountSection onDeleted={handleAccountDeleted} />
+                </Section>
+
+                <Section title="Facturación">
+                    <View style={styles.card}>
+                        <ActionRow
+                            icon="credit-card"
+                            label="Facturación y plan"
+                            hint="Escríbenos para cambios de plan, facturas o recibos."
+                            onPress={handleBilling}
+                            first
+                        />
+                    </View>
                 </Section>
 
                 <Section title="Preferencias">
