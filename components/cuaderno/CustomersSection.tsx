@@ -14,6 +14,9 @@ import { ListRowsSkeleton } from './Skeletons';
 import { useStoreHeaderScroll } from './storeHeaderScroll';
 import SectionTitle from './SectionTitle';
 
+const UUID_PATTERN =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Sección "Clientes": buscador con paginación keyset, alta y vínculo por ID. */
 export default function CustomersSection({ storeId }: { storeId: string }) {
     const customers = useSalesModuleStore((s) => s.customers);
@@ -32,6 +35,8 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
     const [phone, setPhone] = useState('');
     const [email, setEmail] = useState('');
     const [linkId, setLinkId] = useState('');
+    const [linkError, setLinkError] = useState<string | null>(null);
+    const [linking, setLinking] = useState(false);
     const [saving, setSaving] = useState(false);
 
     // Búsqueda con retardo para no disparar una petición por tecla.
@@ -73,14 +78,20 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
 
     const handleLink = async () => {
         const id = linkId.trim();
+        setLinkError(null);
         if (!id) {
-            notify('error', 'Pega el ID del cliente.');
+            setLinkError('Pega el ID del cliente que quieres vincular.');
             return;
         }
-        setSaving(true);
+        if (!UUID_PATTERN.test(id)) {
+            setLinkError('El ID no tiene un formato válido. Debe ser un UUID.');
+            return;
+        }
+        setLinking(true);
         const err = await linkCustomer(id);
-        setSaving(false);
+        setLinking(false);
         if (err) {
+            setLinkError(err);
             notify('error', err);
             return;
         }
@@ -111,9 +122,13 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
                     onPress={() => setCreateOpen(true)}
                 />
                 <Button
-                    text="Vincular por ID"
+                    text="Vincular ID"
                     icon={<Link2 size={14} color="#fff" />}
-                    onPress={() => setLinkOpen(true)}
+                    onPress={() => {
+                        setLinkId('');
+                        setLinkError(null);
+                        setLinkOpen(true);
+                    }}
                 />
             </View>
 
@@ -231,13 +246,17 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
                         label="ID del cliente"
                         placeholder="Pega el ID (UUID)"
                         value={linkId}
-                        onChangeText={setLinkId}
+                        onChangeText={(text) => {
+                            setLinkId(text);
+                            if (linkError) setLinkError(null);
+                        }}
                         autoCapitalize="none"
+                        error={linkError ?? undefined}
                     />
                     <TextMalet style={styles.modalHint}>
                         Úsalo para compartir un cliente que ya existe en otra tienda.
                     </TextMalet>
-                    <Button text="Vincular" onPress={handleLink} loading={saving} />
+                    <Button text="Vincular" onPress={handleLink} loading={linking} />
                 </View>
             </ModalOptions>
         </View>
