@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import {
   View,
   ScrollView,
@@ -12,19 +12,20 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronDown, ChevronRight, SlidersHorizontal } from 'lucide-react-native';
+import { ChevronLeft, ChevronDown, ChevronRight, SlidersHorizontal, Wallet, TrendingDown, TrendingUp, ArrowRightLeft, Tag, Zap, ChartBar } from 'lucide-react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import LineChart from '@/components/Analytics/LineChart';
 import TagDistribution from '@/components/Analytics/TagDistribution';
 import SummaryCard from '@/components/Analytics/SummaryCard';
+import TypeBreakdown from '@/components/Analytics/TypeBreakdown';
+import AnalyticsHighlights from '@/components/Analytics/Highlights';
 import ChartFilterModal, { ChartFilterKey } from '@/components/Analytics/ChartFilterModal';
-import { SkeletonSummaryCard, SkeletonChart, SkeletonTags } from '@/components/Analytics/Skeletons';
+import { SkeletonSummaryCard, SkeletonChart, SkeletonTags, SkeletonBlock } from '@/components/Analytics/Skeletons';
 import ModalAccounts from '@/components/Modals/ModalAccounts/ModalAccounts';
 import { useAnalyticsStore } from '@/shared/stores/useAnalyticsStore';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
 import { getCurrencyIcon } from '@/shared/services/currency/currencyService';
 import { colors } from '@/shared/theme/colors';
-import { Wallet, TrendingDown, TrendingUp, ArrowRightLeft, Tag } from 'lucide-react-native';
 
 const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -39,8 +40,6 @@ const FILTER_LABELS: Record<ChartFilterKey, string> = {
 };
 
 function getFilterDateRange(key: ChartFilterKey, monthDate: Date): { from: string; to: string } {
-  const now = new Date();
-  const today = now.toISOString().slice(0, 10);
   const year = monthDate.getFullYear();
   const month = monthDate.getMonth() + 1;
   const lastDay = new Date(year, month, 0).getDate();
@@ -88,8 +87,8 @@ function formatCurrency(v: number): string {
 }
 
 function FadeInSection({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(12)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [translateY] = useState(() => new Animated.Value(12));
 
   useEffect(() => {
     Animated.parallel([
@@ -108,7 +107,7 @@ function FadeInSection({ children, delay = 0 }: { children: React.ReactNode; del
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [delay, opacity, translateY]);
 
   return (
     <Animated.View style={{ opacity, transform: [{ translateY }] }}>
@@ -168,10 +167,13 @@ export default function AnalyticsScreen() {
       fetchTags({ ...accountFilter, ...dateRange }, { sort_by: 'total', order: 'desc', limit: 10 }),
     ]);
     setHasLoaded(true);
-  }, [selectedAccount, dateRange, chartDateRange]);
+  }, [selectedAccount, dateRange, chartDateRange, fetchSummary, fetchRange, fetchTags]);
 
   useEffect(() => {
-    loadData();
+    // Carga inicial desde el store; la respuesta async es la que actualiza
+    // el estado de la pantalla.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadData();
   }, [loadData]);
 
   const onRefresh = useCallback(async () => {
@@ -357,6 +359,56 @@ export default function AnalyticsScreen() {
           </View>
         </FadeInSection>
 
+        {/* Highlights */}
+        <FadeInSection delay={isLoadingSummary ? 230 : 210}>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Zap size={16} color={colors.text.secondary} />
+              <View style={styles.sectionTitleBlock}>
+                <TextMalet style={styles.sectionTitle}>Puntos altos</TextMalet>
+                <TextMalet style={styles.sectionSubtitle}>
+                  Mejor día y mejor mes del rango.
+                </TextMalet>
+              </View>
+            </View>
+            {isLoadingChart ? (
+              <View style={styles.skeletonStack}>
+                <SkeletonBlock width="100%" height={42} borderRadius={10} />
+                <SkeletonBlock width="100%" height={42} borderRadius={10} />
+                <SkeletonBlock width="100%" height={58} borderRadius={10} />
+              </View>
+            ) : (
+              <AnalyticsHighlights points={daily} />
+            )}
+          </View>
+        </FadeInSection>
+
+        {/* Type Breakdown */}
+        <FadeInSection delay={isLoadingSummary ? 280 : 250}>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <ChartBar size={16} color={colors.text.secondary} />
+              <View style={styles.sectionTitleBlock}>
+                <TextMalet style={styles.sectionTitle}>Por tipo</TextMalet>
+                <TextMalet style={styles.sectionSubtitle}>
+                  Egresos, ingresos y pendientes de {monthLabel.toLowerCase()}.
+                </TextMalet>
+              </View>
+            </View>
+            {isLoadingSummary ? (
+              <View style={styles.skeletonStack}>
+                <SkeletonBlock width="100%" height={36} borderRadius={10} />
+                <SkeletonBlock width="100%" height={36} borderRadius={10} />
+                <SkeletonBlock width="100%" height={36} borderRadius={10} />
+              </View>
+            ) : summary ? (
+              <TypeBreakdown summary={summary} />
+            ) : (
+              <TextMalet style={styles.emptyText}>Resumen no disponible.</TextMalet>
+            )}
+          </View>
+        </FadeInSection>
+
         {/* Tags Distribution */}
         <FadeInSection delay={isLoadingSummary ? 300 : 260}>
           <View style={styles.section}>
@@ -491,6 +543,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  sectionTitleBlock: {
+    flex: 1,
+    gap: 1,
+  },
+  sectionSubtitle: {
+    fontSize: 11,
+    color: 'rgba(0,0,0,0.4)',
+  },
+  skeletonStack: {
+    gap: 8,
+  },
+  emptyText: {
+    fontSize: 12,
+    color: 'rgba(0,0,0,0.4)',
+    paddingVertical: 8,
   },
   sectionTitle: {
     fontSize: 14,
