@@ -1,6 +1,9 @@
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import TextMalet from "@/components/TextMalet/TextMalet";
+import DeleteAccountSection from "@/components/account/DeleteAccountSection";
+import UpdateSettingsCard from "@/components/app-update/UpdateSettingsCard";
 import VerificationBadge from "@/components/shared/VerificationBadge";
+import { MALET_WEB_URL } from "@/shared/config/malet.config";
 import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { usePreferencesStore } from "@/shared/stores/usePreferencesStore";
@@ -9,6 +12,7 @@ import { spacing } from "@/shared/theme";
 import { Feather } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import React, { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
@@ -110,6 +114,34 @@ const ReadOnlyRow = ({ label, value, first = false }: ReadOnlyRowProps) => (
     </View>
 );
 
+interface ActionRowProps {
+    icon: React.ComponentProps<typeof Feather>["name"];
+    label: string;
+    hint?: string;
+    onPress: () => void;
+    first?: boolean;
+}
+
+const ActionRow = ({ icon, label, hint, onPress, first = false }: ActionRowProps) => (
+    <TouchableOpacity
+        style={[styles.actionRow, !first && styles.rowBorder]}
+        onPress={onPress}
+        activeOpacity={0.82}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+    >
+        <View style={styles.preferenceIconWrap}>
+            <Feather name={icon} size={16} color="#475569" />
+        </View>
+        <View style={styles.preferenceTextWrap}>
+            <TextMalet style={styles.preferenceLabel}>{label}</TextMalet>
+            {!!hint && <TextMalet style={styles.preferenceHint}>{hint}</TextMalet>}
+        </View>
+        <Feather name="chevron-right" size={17} color="#94a3b8" />
+    </TouchableOpacity>
+);
+
 interface PreferenceRowProps {
     icon: React.ComponentProps<typeof Feather>["name"];
     label: string;
@@ -163,6 +195,28 @@ export default function SettingsScreen() {
     const setHaptics = usePreferencesStore((s) => s.setHaptics);
 
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+    /** Abre una página pública de la web (privacidad, términos o borrado). */
+    const openWebPage = useCallback((path: string) => {
+        const base = MALET_WEB_URL.replace(/\/+$/, "");
+        void WebBrowser.openBrowserAsync(`${base}${path}`);
+    }, []);
+
+    /** Tras borrar la cuenta el JWT ya no vale: limpia todo y vuelve al inicio. */
+    const handleAccountDeleted = useCallback(async () => {
+        try {
+            await logoutAccount();
+        } catch {
+            // La sesión ya está invalidada en el servidor.
+        }
+        try {
+            await logoutWallet();
+        } catch {
+            // Igual que arriba: solo importa limpiar el estado local.
+        }
+        await logout();
+        router.replace("/");
+    }, [logout, logoutAccount, logoutWallet]);
 
     useEffect(() => {
         void loadPreferences();
@@ -332,6 +386,46 @@ export default function SettingsScreen() {
                     </View>
                 </Section>
 
+                <Section title="Actualizaciones">
+                    <UpdateSettingsCard />
+                </Section>
+
+                <Section title="Acceso por API">
+                    <View style={styles.card}>
+                        <ActionRow
+                            icon="key"
+                            label="Tokens de API"
+                            hint="Conecta el MCP de Malet o integraciones propias."
+                            // `as never`: las rutas tipadas de expo-router se
+                            // regeneran al arrancar el bundler.
+                            onPress={() => router.push("/settings/api-tokens" as never)}
+                            first
+                        />
+                    </View>
+                </Section>
+
+                <Section title="Legal">
+                    <View style={styles.card}>
+                        <ActionRow
+                            icon="shield"
+                            label="Política de Privacidad"
+                            onPress={() => openWebPage("/privacy")}
+                            first
+                        />
+                        <ActionRow
+                            icon="file-text"
+                            label="Términos de Uso"
+                            onPress={() => openWebPage("/terms")}
+                        />
+                        <ActionRow
+                            icon="trash-2"
+                            label="Eliminar cuenta (web)"
+                            hint="Solicítalo sin abrir la app."
+                            onPress={() => openWebPage("/account-deletion")}
+                        />
+                    </View>
+                </Section>
+
                 <Section title="Sesión">
                     <TouchableOpacity
                         style={[
@@ -355,6 +449,8 @@ export default function SettingsScreen() {
                         </TextMalet>
                     </TouchableOpacity>
                 </Section>
+
+                <DeleteAccountSection onDeleted={handleAccountDeleted} />
 
                 {!!appVersion && (
                     <TextMalet style={styles.versionText}>
@@ -435,6 +531,13 @@ const styles = StyleSheet.create({
         gap: 12,
         paddingHorizontal: 14,
         paddingVertical: 14,
+    },
+    actionRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 13,
     },
     avatarWrap: {
         width: 48,
