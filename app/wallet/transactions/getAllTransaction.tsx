@@ -12,6 +12,7 @@ import Button from "@/components/Button/Button";
 import { EmptyAccountState } from "@/components/Transactions/EmptyAccountState";
 import { FilterModal } from "@/components/Transactions/FilterModal";
 import { SkeletonLoader, SkeletonTransactionItem } from "@/components/Transactions/LoadingStates";
+import { MonthNavigator } from "@/components/Transactions/MonthNavigator";
 import { TagList } from "@/components/Transactions/TagList";
 import { TransactionFooter } from "@/components/Transactions/TransactionFooter";
 import { TransactionHeader } from "@/components/Transactions/TransactionHeader";
@@ -28,27 +29,24 @@ export default function GetAllTransaction() {
         modalVisible,
         filterModalVisible,
         filterTypes,
-        startDate,
-        endDate,
-        datePickerType,
+        selectedMonth,
+        maxMonth,
+        monthLabel,
         selectedTags,
         contentFadeAnim,
         showSkeleton,
         toggleBalanceHidden,
-        setModalVisible,
         openFilterModal,
         closeFilterModal,
-        setDatePickerType,
         handleOpenModal,
         handleCloseModal,
         handleRefresh,
         handleEndReached,
         applyFilters,
         toggleFilterType,
-        onDateChange,
         clearFilters,
-        setStartDate,
-        setEndDate,
+        changeMonth,
+        goToCurrentMonth,
         onToggleTag,
         hasActiveFilters,
         buttonText,
@@ -69,6 +67,13 @@ export default function GetAllTransaction() {
                             hasActiveFilters={hasActiveFilters}
                             toggleBalanceHidden={toggleBalanceHidden}
                             setFilterModalVisible={openFilterModal}
+                        />
+
+                        <MonthNavigator
+                            month={selectedMonth}
+                            maxMonth={maxMonth}
+                            onChangeMonth={changeMonth}
+                            onSelectCurrentMonth={goToCurrentMonth}
                         />
 
                         <TagList
@@ -104,7 +109,7 @@ export default function GetAllTransaction() {
                                         ListEmptyComponent={
                                             !loadingWallet ? (
                                                 <TextMalet style={styles.emptyListText}>
-                                                    No hay transacciones recientes.
+                                                    No hay movimientos en {monthLabel}.
                                                 </TextMalet>
                                             ) : null
                                         }
@@ -146,18 +151,10 @@ export default function GetAllTransaction() {
                 visible={filterModalVisible}
                 onClose={closeFilterModal}
                 filterTypes={filterTypes}
-                hasActiveFilters={hasActiveFilters}
-                startDate={startDate}
-                endDate={endDate}
-                datePickerType={datePickerType}
-                setDatePickerType={setDatePickerType}
                 toggleFilterType={toggleFilterType}
                 filterDeleted={filterDeleted}
                 setFilterDeleted={setFilterDeleted}
                 clearFilters={clearFilters}
-                onDateChange={onDateChange}
-                setStartDate={setStartDate}
-                setEndDate={setEndDate}
                 applyFilters={applyFilters}
             />
 

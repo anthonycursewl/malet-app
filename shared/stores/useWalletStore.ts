@@ -66,8 +66,32 @@ interface WalletStore {
     getTasas: () => Promise<void>;
 }
 
-const CACHE_KEY_TRANSACTIONS = (userId: string, accountId: string) =>
-    `@cache_transactions_${userId}_${accountId}`;
+/**
+ * Hash determinista de 64 bits (dos variantes FNV-1a de 32 bits) para
+ * construir claves de caché cortas sin usar APIs nativas de crypto.
+ * Mismo input => mismo output en Hermes, Node y JSC.
+ */
+function hashCacheKey(value: string): string {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+
+    for (let i = 0; i < value.length; i += 1) {
+        const code = value.charCodeAt(i);
+        h1 = Math.imul(h1 ^ code, 0x01000193);
+        h2 = Math.imul(h2 ^ code, 0x85ebca6b);
+        h2 ^= h2 >>> 13;
+    }
+
+    return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+/**
+ * La clave incluye el queryKey completo (usuario, cuenta, tipo, eliminados,
+ * rango mensual y tags), por lo que cada combinación tiene su propia caché.
+ * Se usa prefijo v2 para ignorar las claves legacy sin rango/filtros.
+ */
+const CACHE_KEY_TRANSACTIONS = (queryKey: string) =>
+    `@cache_transactions_v2_${hashCacheKey(queryKey)}`;
 const CACHE_KEY_PREVIEW = (userId: string, accountId: string) =>
     `${CACHE_KEYS.TRANSACTIONS_PREVIEW(accountId)}_${userId}`;
 
@@ -229,6 +253,7 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
             tags,
             deleted,
         });
+        const cacheKey = CACHE_KEY_TRANSACTIONS(queryKey);
         // Un cambio de filtros/cuenta fuerza primera página aunque el caller
         // no haya pedido refresh explícito.
         const isRefresh = refresh || queryKey !== historyQueryKey;
@@ -285,19 +310,19 @@ export const useWalletStore = create<WalletStore>((set, get) => ({
                         error: null,
                     };
                 });
-                await dataCache.set(
-                    CACHE_KEY_TRANSACTIONS(userId, account_id),
-                    get().transactions
-                );
+                await dataCache.set(cacheKey, get().transactions);
             } else {
-                const cached = await dataCache.get<TransactionItem[]>(
-                    CACHE_KEY_TRANSACTIONS(userId, account_id)
-                );
+                const cached = await dataCache.get<TransactionItem[]>(cacheKey);
                 if (requestId !== historyRequestSeq) return;
                 if (useSessionStore.getState().currentUserId !== userId) return;
 
                 if (isRefresh) {
-                    set({ transactions: cached ?? [], loading: false, error: null });
+                    set({
+                        transactions: cached ?? [],
+                        paginationTransactions: { cursor: null, take, isEnd: false },
+                        loading: false,
+                        error: null,
+                    });
                 } else {
                     set({ loading: false, error: null });
                 }

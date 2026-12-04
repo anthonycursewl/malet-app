@@ -1,9 +1,25 @@
+import {
+    getCurrentMonthStart,
+    getMonthBounds,
+    getMonthLabel,
+    isFutureMonth,
+    isSameMonth,
+    startOfMonth,
+    type MonthBounds,
+} from "@/components/Transactions/MonthNavigator/utils";
 import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useWalletStore } from "@/shared/stores/useWalletStore";
-import { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, Animated, Platform } from 'react-native';
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Animated, AppState } from 'react-native';
+
+interface HistoryFetchParams {
+    refresh: boolean;
+    types?: string;
+    deleted?: boolean;
+    tags?: string;
+}
 
 export function useTransactions() {
     const user = useAuthStore(s => s.user);
@@ -18,31 +34,64 @@ export function useTransactions() {
     const error = useAccountStore(s => s.error);
     const getAllAccountsByUserId = useAccountStore(s => s.getAllAccountsByUserId);
     const selectedAccount = useAccountStore(s => s.selectedAccount);
+    const selectedAccountId = selectedAccount?.id;
     const isBalanceHidden = useAccountStore(s => s.isBalanceHidden);
     const toggleBalanceHidden = useAccountStore(s => s.toggleBalanceHidden);
 
     const [modalVisible, setModalVisible] = useState(false);
     const [filterModalVisible, setFilterModalVisible] = useState(false);
 
+    // Mes seleccionado: siempre el día 1 del mes, en hora local.
+    const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthStart);
+    // Mes actual como límite superior (no se permiten meses futuros).
+    // Se recalcula al enfocar la pantalla o al volver del background para
+    // que el navegador no se quede congelado si la app cruza un cambio de mes.
+    const [maxMonth, setMaxMonth] = useState(getCurrentMonthStart);
+
+    const syncMaxMonth = useCallback(() => {
+        const currentMonth = getCurrentMonthStart();
+        setMaxMonth(prev => (isSameMonth(prev, currentMonth) ? prev : currentMonth));
+    }, []);
+
+    useFocusEffect(
+        useCallback(() => {
+            syncMaxMonth();
+        }, [syncMaxMonth])
+    );
+
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (state) => {
+            if (state === 'active') syncMaxMonth();
+        });
+
+        return () => subscription.remove();
+    }, [syncMaxMonth]);
+
+    const monthBounds = useMemo(() => getMonthBounds(selectedMonth), [selectedMonth]);
+    const monthLabel = useMemo(() => getMonthLabel(selectedMonth), [selectedMonth]);
+    const isCurrentMonth = useMemo(
+        () => isSameMonth(selectedMonth, maxMonth),
+        [selectedMonth, maxMonth],
+    );
+
     // Pending filter state (what's shown in the modal)
     const [filterTypes, setFilterTypes] = useState<string[]>([]);
     const [filterDeleted, setFilterDeleted] = useState<boolean>(false);
-    const [startDate, setStartDate] = useState<Date | null>(null);
-    const [endDate, setEndDate] = useState<Date | null>(null);
-    const [datePickerType, setDatePickerType] = useState<'start' | 'end' | null>(null);
 
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
     const [debouncedTags, setDebouncedTags] = useState<string | undefined>(undefined);
     const [isRefreshingData, setIsRefreshingData] = useState(false);
-    const debounceRef = useRef<any>(null);
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const fetchSeqRef = useRef(0);
+    const skipTagsEffectRef = useRef(false);
+    const tagsReadyRef = useRef(false);
+    const latestTagsFetchRef = useRef<((tags: string | undefined) => void) | null>(null);
 
-    const contentFadeAnim = useRef(new Animated.Value(0)).current;
+    const contentFadeAnim = useMemo(() => new Animated.Value(0), []);
 
     // Applied filter values (what's actually used in API calls)
     const appliedFiltersRef = useRef({
         types: [] as string[],
-        startDate: null as Date | null,
-        endDate: null as Date | null,
         deleted: false,
     });
     const [appliedFilterActive, setAppliedFilterActive] = useState(false);
@@ -53,8 +102,6 @@ export function useTransactions() {
     const openFilterModal = useCallback(() => {
         const a = appliedFiltersRef.current;
         setFilterTypes(a.types);
-        setStartDate(a.startDate);
-        setEndDate(a.endDate);
         setFilterDeleted(a.deleted);
         setFilterModalVisible(true);
     }, []);
@@ -63,47 +110,107 @@ export function useTransactions() {
         setFilterModalVisible(false);
     }, []);
 
-    const doFetch = useCallback(async (params: {
-        refresh: boolean;
-        types?: string;
-        startDate?: string;
-        endDate?: string;
-        deleted?: boolean;
-        tags?: string;
-    }) => {
-        if (!selectedAccount?.id) return;
+    /**
+     * Único punto de salida hacia el store. Siempre recibe el rango completo
+     * del mes activo: inicial, refresh, paginación, tags y filtros.
+     */
+    const doFetch = useCallback(async (params: HistoryFetchParams, bounds: MonthBounds) => {
+        if (!selectedAccountId) return;
+
+        const requestId = ++fetchSeqRef.current;
+
         setIsRefreshingData(true);
-        await getHistoryTransactions(selectedAccount.id, user.id, params);
-        setIsRefreshingData(false);
-    }, [selectedAccount?.id, user.id, getHistoryTransactions]);
+        try {
+            await getHistoryTransactions(selectedAccountId, user.id, {
+                refresh: params.refresh,
+                types: params.types,
+                deleted: params.deleted,
+                tags: params.tags,
+                startDate: bounds.startISO,
+                endDate: bounds.endISO,
+            });
+        } finally {
+            if (requestId === fetchSeqRef.current) {
+                setIsRefreshingData(false);
+            }
+        }
+    }, [selectedAccountId, user.id, getHistoryTransactions]);
+
+    const resetTransactions = useCallback(() => {
+        useWalletStore.setState({
+            transactions: [],
+            paginationTransactions: { cursor: null, take: 10, isEnd: false },
+        });
+    }, []);
+
+    const fetchAppliedFilters = useCallback((refresh: boolean, tags: string | undefined, bounds: MonthBounds) => {
+        const a = appliedFiltersRef.current;
+        return doFetch({
+            refresh,
+            types: a.types.length > 0 ? a.types.join(',') : undefined,
+            deleted: a.deleted,
+            tags,
+        }, bounds);
+    }, [doFetch]);
 
     const handleRefresh = useCallback(async () => {
-        const a = appliedFiltersRef.current;
-        await doFetch({
-            refresh: true,
-            types: a.types.length > 0 ? a.types.join(',') : undefined,
-            startDate: a.startDate?.toISOString(),
-            endDate: a.endDate?.toISOString(),
-            tags: debouncedTags,
-        });
-    }, [doFetch, debouncedTags]);
+        await fetchAppliedFilters(true, debouncedTags, monthBounds);
+    }, [fetchAppliedFilters, debouncedTags, monthBounds]);
 
     const handleEndReached = useCallback(() => {
         if (loadingWallet || paginationTransactions.isEnd) return;
+        if (!selectedAccountId) return;
+
+        // La paginación reutiliza exactamente el mismo rango mensual.
         const a = appliedFiltersRef.current;
-        getHistoryTransactions(selectedAccount?.id || '', user.id, {
+        getHistoryTransactions(selectedAccountId, user.id, {
             refresh: false,
             types: a.types.length > 0 ? a.types.join(',') : undefined,
-            startDate: a.startDate?.toISOString(),
-            endDate: a.endDate?.toISOString(),
+            deleted: a.deleted,
             tags: debouncedTags,
+            startDate: monthBounds.startISO,
+            endDate: monthBounds.endISO,
         });
-    }, [loadingWallet, paginationTransactions.isEnd, selectedAccount?.id, user.id, getHistoryTransactions, debouncedTags]);
+    }, [
+        loadingWallet,
+        paginationTransactions.isEnd,
+        selectedAccountId,
+        user.id,
+        getHistoryTransactions,
+        debouncedTags,
+        monthBounds,
+    ]);
+
+    /**
+     * Cambia el mes activo. Limpia la lista/paginación y hace un único
+     * refresh con el nuevo rango.
+     */
+    const changeMonth = useCallback(async (nextMonth: Date) => {
+        const normalized = startOfMonth(nextMonth);
+        if (isFutureMonth(normalized, maxMonth)) return;
+        if (normalized.getTime() === selectedMonth.getTime()) return;
+
+        setSelectedMonth(normalized);
+        contentFadeAnim.setValue(0);
+        resetTransactions();
+
+        await fetchAppliedFilters(true, debouncedTags, getMonthBounds(normalized));
+
+        Animated.timing(contentFadeAnim, {
+            toValue: 1,
+            duration: 250,
+            useNativeDriver: true,
+        }).start();
+    }, [maxMonth, selectedMonth, contentFadeAnim, resetTransactions, fetchAppliedFilters, debouncedTags]);
+
+    const goToCurrentMonth = useCallback(() => {
+        changeMonth(getCurrentMonthStart());
+    }, [changeMonth]);
 
     useEffect(() => {
-        const id = requestIdleCallback ? requestIdleCallback(() => setIsReady(true), { timeout: 500 }) : setTimeout(() => setIsReady(true), 50);
+        const id = setTimeout(() => setIsReady(true), 50);
         return () => {
-            if (requestIdleCallback) cancelIdleCallback(id); else clearTimeout(id);
+            clearTimeout(id);
             useWalletStore.setState({ transactions: [], paginationTransactions: { cursor: null, take: 10, isEnd: false } });
         };
     }, []);
@@ -135,132 +242,134 @@ export function useTransactions() {
         };
     }, [selectedTags]);
 
-    // Auto-fetch when tags change (uses applied filters from ref)
+    // Refs sincronizados para que el efecto de tags no se re-dispare al
+    // cambiar de mes ni al terminar la carga inicial.
     useEffect(() => {
-        if (!isReady || firstMount) return;
-        const a = appliedFiltersRef.current;
-        doFetch({
-            refresh: true,
-            types: a.types.length > 0 ? a.types.join(',') : undefined,
-            startDate: a.startDate?.toISOString(),
-            endDate: a.endDate?.toISOString(),
-            deleted: a.deleted,
-            tags: debouncedTags,
-        });
+        tagsReadyRef.current = isReady && !firstMount;
+    }, [isReady, firstMount]);
+
+    useEffect(() => {
+        latestTagsFetchRef.current = (tags) => {
+            fetchAppliedFilters(true, tags, monthBounds);
+        };
+    }, [fetchAppliedFilters, monthBounds]);
+
+    // Auto-fetch cuando cambian los tags (usa los filtros aplicados desde el ref).
+    useEffect(() => {
+        if (skipTagsEffectRef.current) {
+            skipTagsEffectRef.current = false;
+            return;
+        }
+        if (!tagsReadyRef.current) return;
+
+        latestTagsFetchRef.current?.(debouncedTags);
     }, [debouncedTags]);
 
-    // Initial fetch on mount or account change
+    // Fetch inicial y al cambiar de cuenta o usuario. Vuelve siempre al mes actual.
+    const activeQueryKey = `${user.id ?? ''}|${selectedAccountId ?? ''}`;
+    const activeQueryKeyRef = useRef<string | null>(null);
+
     useEffect(() => {
         if (!isReady) return;
+        if (activeQueryKeyRef.current === activeQueryKey) return;
+        activeQueryKeyRef.current = activeQueryKey;
 
-        const getData = async () => {
-            if (selectedAccount?.id) {
-                setFirstMount(true);
-                contentFadeAnim.setValue(0);
-                useWalletStore.setState({ transactions: [], paginationTransactions: { cursor: null, take: 10, isEnd: false } });
+        const currentMonth = getCurrentMonthStart();
+        const currentBounds = getMonthBounds(currentMonth);
+        setSelectedMonth(currentMonth);
 
-                await doFetch({
-                    refresh: true,
-                    types: undefined,
-                    startDate: undefined,
-                    endDate: undefined,
-                    deleted: undefined,
-                    tags: undefined,
-                });
+        // Al cambiar de cuenta el contexto de filtros anteriores deja de aplicar.
+        appliedFiltersRef.current = { types: [], deleted: false };
+        setAppliedFilterActive(false);
+        setFilterTypes([]);
+        setFilterDeleted(false);
+        setSelectedTags([]);
+        // El debounce de tags pasará a undefined; se ignora su fetch.
+        if (debouncedTags !== undefined) {
+            skipTagsEffectRef.current = true;
+        }
 
-                setFirstMount(false);
-                Animated.timing(contentFadeAnim, {
-                    toValue: 1,
-                    duration: 400,
-                    useNativeDriver: true,
-                }).start();
-            } else {
-                setFirstMount(false);
-                Animated.timing(contentFadeAnim, {
-                    toValue: 1,
-                    duration: 400,
-                    useNativeDriver: true,
-                }).start();
-            }
-        };
+        contentFadeAnim.setValue(0);
+        resetTransactions();
 
-        getData();
-    }, [isReady, selectedAccount?.id, user.id]);
+        if (!selectedAccountId) {
+            Animated.timing(contentFadeAnim, {
+                toValue: 1,
+                duration: 300,
+                useNativeDriver: true,
+            }).start();
+            return;
+        }
 
-    const applyFilters = async () => {
+        const queryKeyAtStart = activeQueryKey;
+
+        (async () => {
+            await doFetch({ refresh: true, tags: undefined }, currentBounds);
+
+            // Si la cuenta cambió mientras la petición estaba en vuelo, no
+            // pisamos el estado de la nueva consulta.
+            if (activeQueryKeyRef.current !== queryKeyAtStart) return;
+
+            setFirstMount(false);
+            Animated.timing(contentFadeAnim, {
+                toValue: 1,
+                duration: 400,
+                useNativeDriver: true,
+            }).start();
+        })();
+    }, [
+        isReady,
+        activeQueryKey,
+        selectedAccountId,
+        doFetch,
+        contentFadeAnim,
+        resetTransactions,
+        debouncedTags,
+    ]);
+
+    const applyFilters = useCallback(async () => {
         closeFilterModal();
 
         appliedFiltersRef.current = {
             types: filterTypes,
-            startDate,
-            endDate,
             deleted: filterDeleted,
         };
-        setAppliedFilterActive(
-            filterTypes.length > 0 ||
-            startDate !== null ||
-            endDate !== null ||
-            filterDeleted
-        );
+        setAppliedFilterActive(filterTypes.length > 0 || filterDeleted);
 
         await doFetch({
             refresh: true,
             types: filterTypes.length > 0 ? filterTypes.join(',') : undefined,
-            startDate: startDate?.toISOString(),
-            endDate: endDate?.toISOString(),
             deleted: filterDeleted,
             tags: debouncedTags,
-        });
-    };
+        }, monthBounds);
+    }, [closeFilterModal, filterTypes, filterDeleted, debouncedTags, doFetch, monthBounds]);
 
-    const toggleFilterType = (type: string) => {
-        if (filterTypes.includes(type)) {
-            setFilterTypes(prev => prev.filter(t => t !== type));
-        } else {
-            setFilterTypes(prev => [...prev, type]);
-        }
-    };
+    const toggleFilterType = useCallback((type: string) => {
+        setFilterTypes(prev => (
+            prev.includes(type)
+                ? prev.filter(t => t !== type)
+                : [...prev, type]
+        ));
+    }, []);
 
-    const onDateChange = useCallback((event: DateTimePickerEvent, selectedDate?: Date) => {
-        const currentDate = selectedDate;
-        if (Platform.OS === 'android') {
-            setDatePickerType(null);
-        }
-        if (currentDate) {
-            if (datePickerType === 'start') {
-                setStartDate(currentDate);
-                if (endDate && currentDate > endDate) {
-                    setEndDate(null);
-                }
-            } else if (datePickerType === 'end') {
-                setEndDate(currentDate);
-                if (startDate && currentDate < startDate) {
-                    setStartDate(null);
-                }
-            }
-        }
-    }, [datePickerType, endDate, startDate]);
-
-    const clearFilters = () => {
+    const clearFilters = useCallback(() => {
         setFilterTypes([]);
-        setStartDate(null);
-        setEndDate(null);
         setFilterDeleted(false);
         setSelectedTags([]);
-    };
+    }, []);
 
     const onToggleTag = useCallback((tagName: string) => {
-        if (selectedTags.length > 19) return
         setSelectedTags(prev => {
             if (prev.includes(tagName)) {
                 return prev.filter(t => t !== tagName);
             }
+            if (prev.length > 19) return prev;
             return [...prev, tagName];
         });
     }, []);
 
     const hasActiveFilters = appliedFilterActive || selectedTags.length > 0;
-    const showSkeleton = !isReady || (firstMount && selectedAccount?.id);
+    const showSkeleton = !isReady || (firstMount && !!selectedAccountId);
 
     return {
         isReady,
@@ -273,28 +382,29 @@ export function useTransactions() {
         modalVisible,
         filterModalVisible,
         filterTypes,
-        startDate,
-        endDate,
-        datePickerType,
         selectedTags,
         contentFadeAnim,
         showSkeleton,
+
+        // Mes
+        selectedMonth,
+        maxMonth,
+        monthLabel,
+        isCurrentMonth,
+        changeMonth,
+        goToCurrentMonth,
 
         toggleBalanceHidden,
         setModalVisible,
         openFilterModal,
         closeFilterModal,
-        setDatePickerType,
         handleOpenModal,
         handleCloseModal,
         handleRefresh,
         handleEndReached,
         applyFilters,
         toggleFilterType,
-        onDateChange,
         clearFilters,
-        setStartDate,
-        setEndDate,
         onToggleTag,
         setFilterDeleted,
         filterDeleted,
