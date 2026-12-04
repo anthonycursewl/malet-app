@@ -70,8 +70,13 @@ function endpointFor(
             return { url: `${MALET_API_URL}/tags/${payload?.id}`, method: 'PUT' };
         case 'shared_accounts':
             if (action === 'create') return { url: `${MALET_API_URL}/shared/accounts`, method: 'POST' };
-            if (action === 'update') return { url: `${MALET_API_URL}/shared/accounts/${payload?.id}`, method: 'PUT' };
-            if (action === 'delete') return { url: `${MALET_API_URL}/shared/accounts/${payload?.id}`, method: 'DELETE' };
+            if (action === 'restore') return { url: `${MALET_API_URL}/shared/accounts/${payload?.id}/restore`, method: 'PUT' };
+            if (action === 'delete') {
+                if (payload?.hard) {
+                    return { url: `${MALET_API_URL}/shared/accounts/${payload?.id}/hard`, method: 'DELETE' };
+                }
+                return { url: `${MALET_API_URL}/shared/accounts/${payload?.id}`, method: 'DELETE' };
+            }
             return { url: `${MALET_API_URL}/shared/accounts/${payload?.id}`, method: 'PUT' };
         case 'transaction_tag_assignments':
         case 'transaction_tag_assignment':

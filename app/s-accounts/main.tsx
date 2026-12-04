@@ -1,5 +1,5 @@
-import React, { memo, useEffect, useRef } from 'react';
-import { Animated, FlatList, Platform, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { memo, useEffect, useMemo } from 'react';
+import { Animated, FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus } from 'lucide-react-native';
 import { ShimmerEffect } from '@/components/malet-ai/ShimmerEffect';
@@ -8,11 +8,14 @@ import { Header } from '@/components/s-accounts/Header/Header';
 import { AccountCard } from '@/components/s-accounts/AccountCard/AccountCard';
 import { AccountCardSkeleton } from '@/components/s-accounts/AccountCard/AccountCardSkeleton';
 import { EmptyState } from '@/components/s-accounts/EmptyState/EmptyState';
+import { ErrorState } from '@/components/s-accounts/ErrorState/ErrorState';
+import { SearchBar } from '@/components/s-accounts/SearchBar/SearchBar';
+import { RemovedAccountsSection } from '@/components/s-accounts/RemovedAccountsSection/RemovedAccountsSection';
 import { DetailsModal } from '@/components/s-accounts/DetailsModal/DetailsModal';
 
-const HeaderSkeleton = memo(() => {
+const HeaderSkeleton = memo(function HeaderSkeleton() {
     const insets = useSafeAreaInsets();
-    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const fadeAnim = useMemo(() => new Animated.Value(0), []);
 
     useEffect(() => {
         Animated.timing(fadeAnim, {
@@ -35,34 +38,52 @@ const HeaderSkeleton = memo(() => {
     );
 });
 
-const ListSkeleton = memo(() => (
-    <View style={{ padding: 20, paddingBottom: 40 }}>
-        {[0, 1, 2, 3, 4].map(i => (
-            <AccountCardSkeleton key={i} delay={i * 80} />
-        ))}
-    </View>
-));
+const ListSkeleton = memo(function ListSkeleton() {
+    return (
+        <View style={{ padding: 20, paddingBottom: 40 }}>
+            {[0, 1, 2, 3, 4].map(i => (
+                <AccountCardSkeleton key={i} delay={i * 80} />
+            ))}
+        </View>
+    );
+});
 
 export default function SAccounts() {
     const {
         sharedAccounts,
+        removedAccounts,
         loading,
+        removedLoading,
+        removedHasMore,
+        error,
+        removedError,
+        search,
+        appliedSearch,
+        searching,
+        busyRemovedId,
         modalVisible,
         selectedAccount,
         shareAmount,
         setShareAmount,
+        setSearchText,
+        clearSearch,
         loadAccounts,
+        loadRemovedAccounts,
+        loadMoreRemovedAccounts,
         openCreateModal,
         openDetailsModal,
         closeDetailsModal,
         handleDelete,
+        handleRestore,
+        handleHardDelete,
         handleShare,
         handleEdit
     } = useSAccounts();
 
-    const isLoading = loading && sharedAccounts.length === 0;
+    const isInitialLoading =
+        loading && sharedAccounts.length === 0 && search.trim().length === 0;
 
-    if (isLoading) {
+    if (isInitialLoading) {
         return (
             <SafeAreaView edges={['bottom']} style={styles.container}>
                 <HeaderSkeleton />
@@ -73,11 +94,22 @@ export default function SAccounts() {
         );
     }
 
+    const emptySearch = search.trim() || appliedSearch;
+
     return (
         <SafeAreaView edges={['bottom']} style={styles.container}>
             <Header />
 
             <View style={styles.content}>
+                <View style={styles.searchWrap}>
+                    <SearchBar
+                        value={search}
+                        onChangeText={setSearchText}
+                        onClear={clearSearch}
+                        searching={searching}
+                    />
+                </View>
+
                 <FlatList
                     data={sharedAccounts}
                     keyExtractor={(item) => item.id}
@@ -88,7 +120,27 @@ export default function SAccounts() {
                     showsVerticalScrollIndicator={false}
                     refreshing={loading}
                     onRefresh={loadAccounts}
-                    ListEmptyComponent={<EmptyState />}
+                    keyboardShouldPersistTaps="handled"
+                    ListEmptyComponent={
+                        error ? (
+                            <ErrorState message={error} onRetry={loadAccounts} />
+                        ) : (
+                            <EmptyState search={emptySearch} onClearSearch={clearSearch} />
+                        )
+                    }
+                    ListFooterComponent={
+                        <RemovedAccountsSection
+                            accounts={removedAccounts}
+                            loading={removedLoading}
+                            error={removedError}
+                            busyId={busyRemovedId}
+                            hasMore={removedHasMore}
+                            onRestore={handleRestore}
+                            onHardDelete={handleHardDelete}
+                            onRetry={loadRemovedAccounts}
+                            onLoadMore={loadMoreRemovedAccounts}
+                        />
+                    }
                 />
             </View>
 
@@ -118,9 +170,14 @@ const styles = StyleSheet.create({
     content: {
         flex: 1,
     },
+    searchWrap: {
+        paddingHorizontal: 20,
+        paddingTop: 16,
+    },
     listContent: {
-        padding: 20,
-        paddingBottom: 40,
+        paddingHorizontal: 20,
+        paddingTop: 16,
+        paddingBottom: 120,
     },
     fab: {
         position: 'absolute',

@@ -1,24 +1,73 @@
 import { useState, useCallback, useEffect } from 'react';
-import { Share } from 'react-native';
+import { Alert, Share } from 'react-native';
 import { router } from 'expo-router';
 import { useSharedAccountStore } from '@/shared/stores/useSharedAccountStore';
 import { useToastStore } from '@/shared/stores/useToastStore';
 import { SharedAccount } from '@/shared/entities/SharedAccount';
 
+/** Espera a que el usuario deje de escribir antes de consultar al backend. */
+const SEARCH_DEBOUNCE_MS = 320;
+
 export const useSAccounts = () => {
-    const { getSharedAccounts, sharedAccounts, loading, deleteSharedAccount } = useSharedAccountStore();
+    const {
+        fetchSharedAccounts,
+        fetchRemovedSharedAccounts,
+        sharedAccounts,
+        removedAccounts,
+        loading,
+        removedLoading,
+        error,
+        removedError,
+        removedPagination,
+        search,
+        deleteSharedAccount,
+        restoreSharedAccount,
+        hardDeleteSharedAccount,
+    } = useSharedAccountStore();
 
     const [modalVisible, setModalVisible] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<SharedAccount | null>(null);
     const [shareAmount, setShareAmount] = useState('');
-
-    const loadAccounts = useCallback(() => {
-        getSharedAccounts(undefined, { refresh: true });
-    }, [getSharedAccounts]);
+    const [searchText, setSearchText] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [busyRemovedId, setBusyRemovedId] = useState<string | null>(null);
 
     useEffect(() => {
-        loadAccounts();
-    }, [loadAccounts]);
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchText.trim());
+        }, SEARCH_DEBOUNCE_MS);
+
+        return () => clearTimeout(timer);
+    }, [searchText]);
+
+    // La búsqueda (incluida la inicial vacía) siempre recarga desde la primera página.
+    useEffect(() => {
+        void fetchSharedAccounts({ search: debouncedSearch, refresh: true });
+    }, [debouncedSearch, fetchSharedAccounts]);
+
+    useEffect(() => {
+        void fetchRemovedSharedAccounts({ refresh: true });
+    }, [fetchRemovedSharedAccounts]);
+
+    const loadAccounts = useCallback(() => {
+        void Promise.all([
+            fetchSharedAccounts({ search: debouncedSearch, refresh: true }),
+            fetchRemovedSharedAccounts({ refresh: true }),
+        ]);
+    }, [debouncedSearch, fetchSharedAccounts, fetchRemovedSharedAccounts]);
+
+    const loadRemovedAccounts = useCallback(() => {
+        void fetchRemovedSharedAccounts({ refresh: true });
+    }, [fetchRemovedSharedAccounts]);
+
+    const loadMoreRemovedAccounts = useCallback(() => {
+        void fetchRemovedSharedAccounts();
+    }, [fetchRemovedSharedAccounts]);
+
+    const clearSearch = useCallback(() => {
+        setSearchText('');
+        setDebouncedSearch('');
+    }, []);
 
     const openCreateModal = () => {
         router.push('/s-accounts/manage');
@@ -52,6 +101,67 @@ export const useSAccounts = () => {
         });
     };
 
+    const handleRestore = useCallback(async (account: SharedAccount) => {
+        if (busyRemovedId) return;
+
+        setBusyRemovedId(account.id);
+        const success = await restoreSharedAccount(account.id);
+        setBusyRemovedId(null);
+
+        useToastStore.getState().add({
+            type: success ? 'success' : 'error',
+            message: success
+                ? `“${account.name}” se restauró.`
+                : 'No pudimos restaurar la cuenta.',
+            duration: success ? 2200 : 3200,
+        });
+    }, [busyRemovedId, restoreSharedAccount]);
+
+    const runHardDelete = useCallback(async (account: SharedAccount) => {
+        if (busyRemovedId) return;
+
+        setBusyRemovedId(account.id);
+        const success = await hardDeleteSharedAccount(account.id);
+        setBusyRemovedId(null);
+
+        useToastStore.getState().add({
+            type: success ? 'success' : 'error',
+            message: success
+                ? `“${account.name}” se eliminó definitivamente.`
+                : 'No pudimos eliminar definitivamente la cuenta.',
+            duration: success ? 2200 : 3200,
+        });
+    }, [busyRemovedId, hardDeleteSharedAccount]);
+
+    /** Dos confirmaciones explícitas antes de borrar de forma irreversible. */
+    const handleHardDelete = useCallback((account: SharedAccount) => {
+        Alert.alert(
+            'Eliminar definitivamente',
+            `“${account.name}” se borrará para siempre.`,
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Continuar',
+                    style: 'destructive',
+                    onPress: () => {
+                        Alert.alert(
+                            'Última confirmación',
+                            'Esta acción no se puede deshacer.',
+                            [
+                                { text: 'Cancelar', style: 'cancel' },
+                                {
+                                    text: 'Eliminar definitivamente',
+                                    style: 'destructive',
+                                    onPress: () => void runHardDelete(account),
+                                },
+                            ]
+                        );
+                    },
+                },
+            ]
+        );
+    }, [runHardDelete]);
+
     const handleShare = async () => {
         if (!selectedAccount) return;
 
@@ -81,16 +191,31 @@ export const useSAccounts = () => {
 
     return {
         sharedAccounts,
+        removedAccounts,
         loading,
+        removedLoading,
+        error,
+        removedError,
+        removedHasMore: !removedPagination.isEnd,
+        search: searchText,
+        appliedSearch: search,
+        searching: searchText.trim() !== debouncedSearch,
+        busyRemovedId,
         modalVisible,
         selectedAccount,
         shareAmount,
         setShareAmount,
+        setSearchText,
+        clearSearch,
         loadAccounts,
+        loadRemovedAccounts,
+        loadMoreRemovedAccounts,
         openCreateModal,
         openDetailsModal,
         closeDetailsModal,
         handleDelete,
+        handleRestore,
+        handleHardDelete,
         handleShare,
         handleEdit
     };

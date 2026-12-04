@@ -30,4 +30,18 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
         lineHeight: 22,
     },
+    action: {
+        marginTop: 18,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        borderRadius: 10,
+        borderWidth: 0.5,
+        borderColor: '#d0d0d8',
+        backgroundColor: '#ffffff',
+    },
+    actionText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#111827',
+    },
 });
