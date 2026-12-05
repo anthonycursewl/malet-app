@@ -6,9 +6,11 @@ import { useAccountStore } from "@/shared/stores/useAccountStore";
 import IconAt from "@/svgs/dashboard/IconAt";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function TrashAccounts() {
+    const { t } = useTranslation('accounts');
     const deletedAccounts = useAccountStore(s => s.deletedAccounts);
     const getDeletedAccounts = useAccountStore(s => s.getDeletedAccounts);
     const restoreAccount = useAccountStore(s => s.restoreAccount);
@@ -20,22 +22,22 @@ export default function TrashAccounts() {
 
     const handleRestore = useCallback((account: Account) => {
         Alert.alert(
-            'Restaurar Cuenta',
-            `¿Deseas restaurar la cuenta "${account.name}"?`,
+            t('trash.restoreTitle'),
+            t('trash.restoreMessage', { name: account.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('trash.cancel'), style: 'cancel' },
                 {
-                    text: 'Restaurar',
+                    text: t('trash.restore'),
                     onPress: async () => {
                         const success = await restoreAccount(account.id);
                         if (success) {
-                            Alert.alert('Malet | Éxito', 'Cuenta restaurada correctamente.');
+                            Alert.alert(t('trash.restoreSuccessTitle'), t('trash.restoreSuccessMessage'));
                         }
                     }
                 }
             ]
         );
-    }, [restoreAccount]);
+    }, [restoreAccount, t]);
 
     const renderItem = useCallback(({ item, index }: { item: Account; index: number }) => (
         <AccountItem
@@ -57,22 +59,22 @@ export default function TrashAccounts() {
                 <IconAt width={60} height={60} fill="#ccc" />
             </View>
             <TextMalet style={styles.emptyTitle}>
-                Papelera vacía
+                {t('trash.emptyTitle')}
             </TextMalet>
             <TextMalet style={styles.emptyText}>
-                No hay cuentas en la papelera.
+                {t('trash.emptyText')}
             </TextMalet>
         </View>
-    ), []);
+    ), [t]);
 
     const renderHeader = useMemo(() => (
         <View style={styles.header}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-                <TextMalet style={styles.backText}>← Volver</TextMalet>
+                <TextMalet style={styles.backText}>← {t('trash.back')}</TextMalet>
             </TouchableOpacity>
-            <TextMalet style={styles.textTitle}>Papelera de Cuentas</TextMalet>
+            <TextMalet style={styles.textTitle}>{t('trash.title')}</TextMalet>
         </View>
-    ), []);
+    ), [t]);
 
     if (loading && deletedAccounts.length === 0) {
         return (
@@ -91,7 +93,7 @@ export default function TrashAccounts() {
                 {renderHeader}
 
                 <TextMalet style={styles.description}>
-                    Las cuentas aquí se eliminarán definitivamente después de 30 días de su borrado lógico.
+                    {t('trash.description')}
                 </TextMalet>
 
                 <FlatList

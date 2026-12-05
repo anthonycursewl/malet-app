@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ChevronLeft, ChevronDown, ChevronRight, SlidersHorizontal, Wallet, TrendingDown, TrendingUp, ArrowRightLeft, Tag, Zap, ChartBar } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import LineChart from '@/components/Analytics/LineChart';
 import TagDistribution from '@/components/Analytics/TagDistribution';
@@ -24,20 +25,9 @@ import { SkeletonSummaryCard, SkeletonChart, SkeletonTags, SkeletonBlock } from 
 import ModalAccounts from '@/components/Modals/ModalAccounts/ModalAccounts';
 import { useAnalyticsStore } from '@/shared/stores/useAnalyticsStore';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
+import { formatDate, formatNumber } from '@/shared/i18n/format';
 import { getCurrencyIcon } from '@/shared/services/currency/currencyService';
 import { colors } from '@/shared/theme/colors';
-
-const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-
-const FILTER_LABELS: Record<ChartFilterKey, string> = {
-  daily: 'Diario',
-  weekly: 'Semanal',
-  monthly: 'Mensual',
-  quarterly: 'Trimestral',
-  semestral: 'Semestral',
-  yearly: 'Anual',
-  custom: 'Rango',
-};
 
 function getFilterDateRange(key: ChartFilterKey, monthDate: Date): { from: string; to: string } {
   const year = monthDate.getFullYear();
@@ -80,10 +70,10 @@ function getFilterDateRange(key: ChartFilterKey, monthDate: Date): { from: strin
   }
 }
 
-function formatCurrency(v: number): string {
-  if (v >= 1000000) return `$${(v / 1000000).toFixed(1)}M`;
-  if (v >= 1000) return `$${(v / 1000).toFixed(1)}K`;
-  return `$${v.toFixed(0)}`;
+function formatCompactCurrency(v: number): string {
+  if (v >= 1000000) return `$${formatNumber(v / 1000000, { maximumFractionDigits: 1 })}M`;
+  if (v >= 1000) return `$${formatNumber(v / 1000, { maximumFractionDigits: 1 })}K`;
+  return `$${formatNumber(v, { maximumFractionDigits: 0 })}`;
 }
 
 function FadeInSection({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
@@ -117,6 +107,7 @@ function FadeInSection({ children, delay = 0 }: { children: React.ReactNode; del
 }
 
 export default function AnalyticsScreen() {
+  const { t, i18n } = useTranslation('analytics');
   const [refreshing, setRefreshing] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -195,7 +186,11 @@ export default function AnalyticsScreen() {
     return selectedMonth.getFullYear() === now.getFullYear() && selectedMonth.getMonth() === now.getMonth();
   }, [selectedMonth]);
 
-  const monthLabel = `${MONTH_NAMES[selectedMonth.getMonth()]} ${selectedMonth.getFullYear()}`;
+  const monthLabel = useMemo(() => {
+    const name = formatDate(selectedMonth, { month: 'long' });
+    const capitalized = name.charAt(0).toUpperCase() + name.slice(1);
+    return `${capitalized} ${selectedMonth.getFullYear()}`;
+  }, [selectedMonth, i18n.language]);
 
   const handleFilterSelect = useCallback((result: { key: ChartFilterKey; from?: string; to?: string }) => {
     setChartFilter(result.key);
@@ -225,7 +220,7 @@ export default function AnalyticsScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <ChevronLeft size={22} color={colors.text.primary} />
         </TouchableOpacity>
-        <TextMalet style={styles.headerTitle}>Analíticas</TextMalet>
+        <TextMalet style={styles.headerTitle}>{t('title')}</TextMalet>
         <View style={styles.backBtn} />
       </View>
 
@@ -242,7 +237,7 @@ export default function AnalyticsScreen() {
           />
         )}
         <TextMalet style={styles.accountSelectorLabel} numberOfLines={1}>
-          {selectedAccount?.name || 'Todas las cuentas'}
+          {selectedAccount?.name || t('allAccounts')}
         </TextMalet>
         <ChevronDown size={14} color="rgba(0,0,0,0.4)" />
       </TouchableOpacity>
@@ -293,14 +288,14 @@ export default function AnalyticsScreen() {
             <FadeInSection delay={60}>
               <View style={styles.summaryRow}>
                 <SummaryCard
-                  label="Egreso"
+                  label={t('summary.expense')}
                   amount={summary.total_spent}
                   color={colors.error.main}
                   icon={<TrendingDown size={14} color={colors.error.main} />}
                   position="left"
                 />
                 <SummaryCard
-                  label="Ingreso"
+                  label={t('summary.income')}
                   amount={summary.total_saved}
                   color={colors.success.main}
                   icon={<TrendingUp size={14} color={colors.success.main} />}
@@ -311,14 +306,14 @@ export default function AnalyticsScreen() {
             <FadeInSection delay={120}>
               <View style={styles.summaryRow}>
                 <SummaryCard
-                  label="Flujo neto"
+                  label={t('summary.netFlow')}
                   amount={summary.net_flow}
                   color={summary.net_flow >= 0 ? colors.success.main : colors.error.main}
                   icon={<ArrowRightLeft size={14} color={colors.text.secondary} />}
                   position="left"
                 />
                 <SummaryCard
-                  label="Transacciones"
+                  label={t('summary.transactions')}
                   amount={summary.transaction_count}
                   icon={<Wallet size={14} color={colors.primary.main} />}
                   position="right"
@@ -333,14 +328,14 @@ export default function AnalyticsScreen() {
         <FadeInSection delay={isLoadingSummary ? 200 : 180}>
           <View style={styles.section}>
             <View style={styles.chartHeader}>
-              <TextMalet style={styles.sectionTitle}>Tendencia</TextMalet>
+              <TextMalet style={styles.sectionTitle}>{t('trend')}</TextMalet>
               <TouchableOpacity
                 style={styles.filterBtn}
                 onPress={() => setFilterModalVisible(true)}
                 activeOpacity={0.7}
               >
                 <SlidersHorizontal size={14} color="rgba(0,0,0,0.5)" />
-                <TextMalet style={styles.filterBtnText}>{FILTER_LABELS[chartFilter]}</TextMalet>
+                <TextMalet style={styles.filterBtnText}>{t(`filters.${chartFilter}`)}</TextMalet>
               </TouchableOpacity>
             </View>
             <View style={styles.chartContainer}>
@@ -352,7 +347,7 @@ export default function AnalyticsScreen() {
                   width={chartWidth}
                   height={180}
                   lineColor={colors.primary.main}
-                  formatValue={formatCurrency}
+                  formatValue={formatCompactCurrency}
                 />
               )}
             </View>
@@ -365,9 +360,9 @@ export default function AnalyticsScreen() {
             <View style={styles.sectionHeader}>
               <Zap size={16} color={colors.text.secondary} />
               <View style={styles.sectionTitleBlock}>
-                <TextMalet style={styles.sectionTitle}>Puntos altos</TextMalet>
+                <TextMalet style={styles.sectionTitle}>{t('highlights.title')}</TextMalet>
                 <TextMalet style={styles.sectionSubtitle}>
-                  Mejor día y mejor mes del rango.
+                  {t('highlights.subtitle')}
                 </TextMalet>
               </View>
             </View>
@@ -389,9 +384,9 @@ export default function AnalyticsScreen() {
             <View style={styles.sectionHeader}>
               <ChartBar size={16} color={colors.text.secondary} />
               <View style={styles.sectionTitleBlock}>
-                <TextMalet style={styles.sectionTitle}>Por tipo</TextMalet>
+                <TextMalet style={styles.sectionTitle}>{t('types.title')}</TextMalet>
                 <TextMalet style={styles.sectionSubtitle}>
-                  Egresos, ingresos y pendientes de {monthLabel.toLowerCase()}.
+                  {t('types.subtitle', { month: monthLabel.toLowerCase() })}
                 </TextMalet>
               </View>
             </View>
@@ -404,7 +399,7 @@ export default function AnalyticsScreen() {
             ) : summary ? (
               <TypeBreakdown summary={summary} />
             ) : (
-              <TextMalet style={styles.emptyText}>Resumen no disponible.</TextMalet>
+              <TextMalet style={styles.emptyText}>{t('types.unavailable')}</TextMalet>
             )}
           </View>
         </FadeInSection>
@@ -414,7 +409,7 @@ export default function AnalyticsScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Tag size={16} color={colors.text.secondary} />
-              <TextMalet style={styles.sectionTitle}>Por categorías</TextMalet>
+              <TextMalet style={styles.sectionTitle}>{t('tags.title')}</TextMalet>
             </View>
             {isLoadingSummary || isLoadingTags ? (
               <SkeletonTags />

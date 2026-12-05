@@ -1,0 +1,141 @@
+{
+  "add": {
+    "header": {
+      "amount": "Amount and type",
+      "account": "Account",
+      "details": "Details"
+    },
+    "amount": {
+      "label": "AMOUNT",
+      "integerPlaceholder": "0",
+      "decimalPlaceholder": "00"
+    },
+    "next": "Next",
+    "account": {
+      "label": "Account",
+      "placeholder": "Select..."
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "E.g. Grocery store"
+    },
+    "tags": {
+      "label": "TAGS",
+      "empty": "No tags yet",
+      "add": "Add tag"
+    },
+    "pending": {
+      "label": "Mark as pending",
+      "hint": "The payment has not been made yet"
+    },
+    "type": {
+      "expense": "Outgoing",
+      "saving": "Incoming",
+      "expenseLong": "Expense",
+      "savingLong": "Income",
+      "pendingLong": "Pending payment"
+    },
+    "swipe": {
+      "processing": "PROCESSING...",
+      "save": "SLIDE TO SAVE"
+    },
+    "success": {
+      "title": "Transaction recorded!",
+      "subtitle": "Your transaction has been saved successfully.",
+      "description": "Description",
+      "type": "Type",
+      "account": "Account",
+      "tags": "Tags",
+      "tagCount_one": "{{count}} tag",
+      "tagCount_other": "{{count}} tags",
+      "addAnother": "Add another transaction",
+      "backHome": "Back to home"
+    },
+    "errors": {
+      "required": "Required",
+      "invalid": "Invalid",
+      "invalidAmount": "Enter a valid amount",
+      "amountInvalid": "Invalid amount",
+      "tagLimit": "Maximum 10 tags allowed",
+      "tagLimitShort": "Maximum 10 tags",
+      "tagLimitReached": "You cannot add more than 10 tags"
+    },
+    "toast": {
+      "invalidAmount": "Enter a **valid amount** to continue"
+    }
+  },
+  "transactions": {
+    "new": "New transaction",
+    "emptyMonth": "No transactions in {{month}}.",
+    "selectAccount": "Select an account.",
+    "selectAccountShort": "Select account",
+    "emptyAccountTitle": "You haven't selected an account",
+    "emptyAccountDescription": "Select an account to see your transactions.",
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear",
+      "type": "Type",
+      "expenses": "Expenses",
+      "income": "Income",
+      "pending": "Pending",
+      "deleted": "Deleted",
+      "apply": "Apply filters",
+      "open": "Open filters"
+    },
+    "balance": {
+      "show": "Show balance",
+      "hide": "Hide balance"
+    },
+    "month": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "selected": "Selected month: {{month}}. Tap to choose another month",
+      "goCurrent": "Go to current month",
+      "pickerTitle": "Select month",
+      "closePicker": "Close month picker",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "option": "{{month}} {{year}}"
+    },
+    "detail": {
+      "screenTitle": "Detail",
+      "notFound": "Transaction not found",
+      "back": "Back",
+      "statusIncome": "INCOME COMPLETED",
+      "statusExpense": "EXPENSE MADE",
+      "statusPending": "PENDING PAYMENT",
+      "verifiedBy": "This transaction has been verified by",
+      "dateTime": "Date and time",
+      "account": "Account",
+      "unknownAccount": "Unknown",
+      "referenceId": "Reference ID",
+      "transactionId": "Transaction ID",
+      "type": "Type",
+      "typePending": "Pending",
+      "typeExpense": "Expense",
+      "typeIncome": "Income",
+      "tags": "Tags",
+      "noTags": "No tags",
+      "finishTitle": "Complete transaction",
+      "finishDescription": "Select the actual category to close this pending payment:",
+      "processing": "Processing...",
+      "expense": "Expense",
+      "income": "Income",
+      "share": "Share receipt",
+      "shareMessage": "Malet transaction receipt\n\nAmount: {{amount}}\nDate: {{date}}\nRef: {{reference}}",
+      "copySuccess": "Transaction ID copied to clipboard",
+      "shareError": "The transaction could not be shared",
+      "deleteConfirm": "Delete this transaction?",
+      "delete": "Delete",
+      "deleting": "Deleting transaction...",
+      "deleteError": "The transaction could not be deleted.",
+      "deleteSuccess": "Transaction deleted successfully.",
+      "restoreError": "The transaction could not be restored.",
+      "restore": "Restore transaction",
+      "restoreSuccess": "Transaction restored successfully.",
+      "completeSuccess": "Transaction marked as {{type}}",
+      "completeError": "The change could not be processed on the server."
+    }
+  }
+}

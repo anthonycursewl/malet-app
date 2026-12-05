@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, TouchableOpacity, View } from 'react-native';
 import { selectorStyles as styles } from './add.styles';
 
@@ -9,6 +10,7 @@ interface TypeSelectorProps {
 }
 
 export const TypeSelector = memo(({ type, onTypeChange, disabled }: TypeSelectorProps) => {
+  const { t } = useTranslation('wallet');
   const animatedValue = useRef(new Animated.Value(type === 'expense' ? 0 : 1)).current;
 
   useEffect(() => {
@@ -40,10 +42,10 @@ export const TypeSelector = memo(({ type, onTypeChange, disabled }: TypeSelector
       <View style={styles.selectorTrack}>
         <Animated.View style={[styles.selectorIndicator, { transform: [{ translateX }] }]} />
         <TouchableOpacity style={styles.selectorTab} onPress={() => onTypeChange('expense')} activeOpacity={1}>
-          <Animated.Text style={[styles.selectorText, { color: expenseColor }]}>Salida</Animated.Text>
+          <Animated.Text style={[styles.selectorText, { color: expenseColor }]}>{t('add.type.expense')}</Animated.Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.selectorTab} onPress={() => onTypeChange('saving')} activeOpacity={1}>
-          <Animated.Text style={[styles.selectorText, { color: savingColor }]}>Entrada</Animated.Text>
+          <Animated.Text style={[styles.selectorText, { color: savingColor }]}>{t('add.type.saving')}</Animated.Text>
         </TouchableOpacity>
       </View>
     </View>

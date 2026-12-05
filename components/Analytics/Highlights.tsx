@@ -1,14 +1,10 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatDate, formatNumber } from '@/shared/i18n/format';
 import { DailyPoint } from '@/shared/services/wallet/analytics.service';
 import { colors } from '@/shared/theme/colors';
-
-const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const MONTHS_LONG = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
 
 interface MonthBucket {
   key: string;
@@ -36,26 +32,28 @@ function formatDayLabel(dateKey: string): string {
   const date = parseDateKey(dateKey);
   if (!date) return dateKey;
 
-  return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+  return formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatMonthLabel(monthKey: string): string {
   const [year, month] = monthKey.split('-').map(Number);
   if (!year || !month) return monthKey;
 
-  return `${MONTHS_LONG[month - 1] ?? monthKey} ${year}`;
+  const date = new Date(year, month - 1, 1);
+  const label = formatDate(date, { month: 'long', year: 'numeric' });
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function formatCompactAmount(value: number): string {
   const safe = Number.isFinite(value) ? Math.abs(value) : 0;
-  if (safe >= 1_000_000) return `$${(safe / 1_000_000).toFixed(1)}M`;
-  if (safe >= 1_000) return `$${(safe / 1_000).toFixed(1)}K`;
-  return `$${safe.toLocaleString('en', { maximumFractionDigits: 0 })}`;
+  if (safe >= 1_000_000) return `$${formatNumber(safe / 1_000_000, { maximumFractionDigits: 1 })}M`;
+  if (safe >= 1_000) return `$${formatNumber(safe / 1_000, { maximumFractionDigits: 1 })}K`;
+  return `$${formatNumber(safe, { maximumFractionDigits: 0 })}`;
 }
 
 function formatFullAmount(value: number): string {
   const safe = Number.isFinite(value) ? Math.abs(value) : 0;
-  return `$${safe.toLocaleString('en', {
+  return `$${formatNumber(safe, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -127,13 +125,19 @@ interface HighlightRowProps {
 }
 
 function HighlightRow({ rank, kind, label, amount, count, maxValue }: HighlightRowProps) {
+  const { t } = useTranslation('analytics');
   const barWidth = Math.max((amount / maxValue) * 100, amount > 0 ? 3 : 0);
 
   return (
     <View
       style={styles.row}
       accessible
-      accessibilityLabel={`${kind}: ${label}, ${formatFullAmount(amount)} en ${count} movimientos`}
+      accessibilityLabel={t('highlights.accessibility', {
+        kind,
+        label,
+        amount: formatFullAmount(amount),
+        count,
+      })}
     >
       <View style={styles.rank}>
         <TextMalet style={styles.rankText}>{rank}</TextMalet>
@@ -151,7 +155,7 @@ function HighlightRow({ rank, kind, label, amount, count, maxValue }: HighlightR
           <View style={[styles.bar, { width: `${barWidth}%` }]} />
         </View>
         <TextMalet style={styles.meta}>
-          {count.toLocaleString('en')} mov.
+          {formatNumber(count, { maximumFractionDigits: 0 })} {t('highlights.movements')}
         </TextMalet>
       </View>
     </View>
@@ -163,13 +167,14 @@ interface AnalyticsHighlightsProps {
 }
 
 export default function AnalyticsHighlights({ points }: AnalyticsHighlightsProps) {
+  const { t } = useTranslation('analytics');
   const highlights = useMemo(() => computeHighlights(points), [points]);
 
   if (!highlights) {
     return (
       <View style={styles.empty}>
         <TextMalet style={styles.emptyText}>
-          Sin actividad suficiente para destacar días o meses.
+          {t('highlights.empty')}
         </TextMalet>
       </View>
     );
@@ -182,7 +187,7 @@ export default function AnalyticsHighlights({ points }: AnalyticsHighlightsProps
       <View style={styles.list}>
         <HighlightRow
           rank={1}
-          kind="Mejor día"
+          kind={t('highlights.bestDay')}
           label={formatDayLabel(highlights.bestDay.date)}
           amount={highlights.bestDay.total}
           count={highlights.bestDay.count}
@@ -190,7 +195,7 @@ export default function AnalyticsHighlights({ points }: AnalyticsHighlightsProps
         />
         <HighlightRow
           rank={2}
-          kind="Mejor mes"
+          kind={t('highlights.bestMonth')}
           label={formatMonthLabel(highlights.bestMonth.key)}
           amount={highlights.bestMonth.total}
           count={highlights.bestMonth.count}
@@ -199,12 +204,14 @@ export default function AnalyticsHighlights({ points }: AnalyticsHighlightsProps
       </View>
 
       <View style={styles.footer}>
-        <TextMalet style={styles.footerLabel}>Promedio por día con actividad</TextMalet>
+        <TextMalet style={styles.footerLabel}>{t('highlights.average')}</TextMalet>
         <TextMalet style={styles.footerValue}>{formatFullAmount(highlights.average)}</TextMalet>
         <TextMalet style={styles.footerMeta}>
-          Total {formatFullAmount(highlights.total)} ·{' '}
-          {highlights.activeDays.toLocaleString('en')}{' '}
-          {highlights.activeDays === 1 ? 'día' : 'días'} con actividad
+          {t('highlights.totalMeta', {
+            total: formatFullAmount(highlights.total),
+            count: highlights.activeDays,
+            unit: t('highlights.activeDay', { count: highlights.activeDays }),
+          })}
         </TextMalet>
       </View>
     </View>

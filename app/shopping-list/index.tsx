@@ -4,6 +4,7 @@ import ModalOptions from "@/components/shared/ModalOptions";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { currencies } from "@/shared/entities/Currencies";
 import { ShoppingItem } from "@/shared/entities/ShoppingItem";
+import { formatNumber } from "@/shared/i18n/format";
 import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { useShoppingListStore } from "@/shared/stores/useShoppingListStore";
 import { useToastStore } from "@/shared/stores/useToastStore";
@@ -12,12 +13,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Plus, Receipt, Trash2 } from "lucide-react-native";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Animated, Dimensions, Image, PanResponder, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const currencyMap = new Map(currencies.map(c => [c.name, c]));
 
 export default function ShoppingListScreen() {
+    const { t } = useTranslation('tools');
 
     // Zustand global stores here.
     const items = useShoppingListStore(s => s.items);
@@ -113,13 +116,17 @@ export default function ShoppingListScreen() {
         if (result) {
             addToast({
                 type: 'success',
-                message: `Factura creada: ${result.total.toFixed(2)} ${result.currency} (${result.archivedItemCount} artículos)`,
+                message: t('shoppingList.invoiceCreated', {
+                    count: result.archivedItemCount,
+                    total: formatNumber(result.total, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    currency: result.currency,
+                }),
                 duration: 4000,
             });
         } else {
             addToast({
                 type: 'error',
-                message: 'No hay artículos comprados para convertir',
+                message: t('shoppingList.nothingToConvert'),
                 duration: 3000,
             });
         }
@@ -179,7 +186,7 @@ export default function ShoppingListScreen() {
         return (
             <SafeAreaView style={styles.container}>
                 <View style={styles.center}>
-                    <TextMalet style={styles.loadingText}>Cargando...</TextMalet>
+                    <TextMalet style={styles.loadingText}>{t('shoppingList.loading')}</TextMalet>
                 </View>
             </SafeAreaView>
         );
@@ -188,13 +195,18 @@ export default function ShoppingListScreen() {
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.headerSide}>
+                <TouchableOpacity
+                    onPress={() => router.back()}
+                    style={styles.headerSide}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common:actions.back')}
+                >
                     <TextMalet style={styles.backText}>←</TextMalet>
                 </TouchableOpacity>
                 <View style={styles.headerCenter}>
-                    <TextMalet style={styles.title}>Lista de Compras</TextMalet>
+                    <TextMalet style={styles.title}>{t('shoppingList.title')}</TextMalet>
                     {listCurrency && (
-                        <TextMalet style={styles.headerCurrency}>Moneda: {listCurrency}</TextMalet>
+                        <TextMalet style={styles.headerCurrency}>{t('shoppingList.currency', { currency: listCurrency })}</TextMalet>
                     )}
                 </View>
                 <View style={styles.headerSide} />
@@ -202,8 +214,8 @@ export default function ShoppingListScreen() {
 
             {items.length === 0 ? (
                 <View style={styles.center}>
-                    <TextMalet style={styles.emptyTitle}>Tu lista está vacía</TextMalet>
-                    <TextMalet style={styles.emptySubtitle}>Agrega artículos para empezar</TextMalet>
+                    <TextMalet style={styles.emptyTitle}>{t('shoppingList.emptyTitle')}</TextMalet>
+                    <TextMalet style={styles.emptySubtitle}>{t('shoppingList.emptySubtitle')}</TextMalet>
                 </View>
             ) : (
                 <>
@@ -249,16 +261,16 @@ export default function ShoppingListScreen() {
                                             <TextMalet style={styles.totalRowCurrency}>{currency}</TextMalet>
                                         </View>
                                         <TextMalet style={styles.totalRowValue}>
-                                            {total.toFixed(2)}
+                                            {formatNumber(total, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </TextMalet>
                                     </View>
                                 );
                             })}
                         </ScrollView>
                         <View style={styles.grandTotalRow}>
-                            <TextMalet style={styles.grandTotalLabel}>Total USD</TextMalet>
+                            <TextMalet style={styles.grandTotalLabel}>{t('shoppingList.totalUsd')}</TextMalet>
                             <TextMalet style={styles.grandTotalValue}>
-                                ${grandTotalUSD.toFixed(2)}
+                                ${formatNumber(grandTotalUSD, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </TextMalet>
                         </View>
                         {purchasedCount > 0 && (
@@ -273,7 +285,7 @@ export default function ShoppingListScreen() {
                                 icon={
                                     <Receipt size={16} color="#fff" />
                                 }
-                                text={`Convertir a factura (${purchasedCount})`}
+                                text={t('shoppingList.convertButton', { count: purchasedCount })}
                             />
                         )}
                     </View>
@@ -292,7 +304,12 @@ export default function ShoppingListScreen() {
                 ]}
                 {...fabPan.panHandlers}
             >
-                <TouchableOpacity onPress={openAdd} activeOpacity={0.7}>
+                <TouchableOpacity
+                    onPress={openAdd}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('shoppingList.addItem')}
+                >
                     <Plus size={24} color="#fff" />
                 </TouchableOpacity>
             </Animated.View>
@@ -303,12 +320,12 @@ export default function ShoppingListScreen() {
                 heightRatio={0.50}
             >
                 <View style={styles.modalBody}>
-                    <TextMalet style={styles.modalTitle}>Nuevo artículo</TextMalet>
+                    <TextMalet style={styles.modalTitle}>{t('shoppingList.addItem')}</TextMalet>
 
                     <View style={styles.fieldsGroup}>
                         <InputField
-                            label="Nombre"
-                            placeholder="Ej: Pan, Leche..."
+                            label={t('shoppingList.nameLabel')}
+                            placeholder={t('shoppingList.namePlaceholder')}
                             value={name}
                             onChangeText={setName}
                         />
@@ -316,7 +333,7 @@ export default function ShoppingListScreen() {
                         <View style={styles.qtyPriceRow}>
                             <View style={styles.qtyField}>
                                 <InputField
-                                    label="Cantidad"
+                                    label={t('shoppingList.quantityLabel')}
                                     placeholder="1"
                                     value={qty}
                                     onChangeText={(v) => setQty(sanitizeQty(v))}
@@ -325,7 +342,7 @@ export default function ShoppingListScreen() {
                             </View>
                             <View style={styles.priceField}>
                                 <InputField
-                                    label="Precio"
+                                    label={t('shoppingList.priceLabel')}
                                     placeholder="0.00"
                                     value={price}
                                     onChangeText={(v) => setPrice(sanitizePrice(v))}
@@ -334,11 +351,11 @@ export default function ShoppingListScreen() {
                             </View>
                         </View>
 
-                        <TextMalet style={styles.currencyLabel}>Moneda</TextMalet>
+                        <TextMalet style={styles.currencyLabel}>{t('shoppingList.currencyLabel')}</TextMalet>
                         {listCurrency ? (
                             <View style={styles.currencyLocked}>
                                 <TextMalet style={styles.currencyLockedText}>{listCurrency}</TextMalet>
-                                <TextMalet style={styles.currencyLockedHint}>La lista ya tiene artículos en esta moneda</TextMalet>
+                                <TextMalet style={styles.currencyLockedHint}>{t('shoppingList.currencyLockedHint')}</TextMalet>
                             </View>
                         ) : (
                             <View style={styles.currencyScrollContainer}>
@@ -380,14 +397,14 @@ export default function ShoppingListScreen() {
 
                     <View style={styles.modalActions}>
                         <TouchableOpacity style={styles.cancelButton} onPress={() => setModalVisible(false)}>
-                            <TextMalet style={styles.cancelText}>Cancelar</TextMalet>
+                            <TextMalet style={styles.cancelText}>{t('common:actions.cancel')}</TextMalet>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.submitButton, (!name.trim() || !price.trim()) && styles.submitButtonDisabled]}
                             onPress={handleAdd}
                             disabled={!name.trim() || !price.trim()}
                         >
-                            <TextMalet style={styles.submitText}>Agregar</TextMalet>
+                            <TextMalet style={styles.submitText}>{t('shoppingList.add')}</TextMalet>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -399,16 +416,16 @@ export default function ShoppingListScreen() {
                 heightRatio={0.50}
             >
                 <View style={styles.modalBody}>
-                    <TextMalet style={styles.modalTitle}>Convertir a factura</TextMalet>
+                    <TextMalet style={styles.modalTitle}>{t('shoppingList.convertTitle')}</TextMalet>
                     <TextMalet style={styles.convertDesc}>
-                        Se crear&aacute; una transacci&oacute;n con los {purchasedCount} art&iacute;culo{purchasedCount !== 1 ? 's' : ''} comprado{purchasedCount !== 1 ? 's' : ''}.
+                        {t('shoppingList.convertDescription', { count: purchasedCount })}
                     </TextMalet>
 
-                    <TextMalet style={styles.currencyLabel}>Cuenta destino ({listCurrency})</TextMalet>
+                    <TextMalet style={styles.currencyLabel}>{t('shoppingList.destinationAccount', { currency: listCurrency })}</TextMalet>
                     {listCurrency && accounts.filter(a => a.currency === listCurrency).length === 0 ? (
                         <View style={styles.noAccountCurrency}>
                             <TextMalet style={styles.noAccountCurrencyText}>
-                                No tienes una cuenta en {listCurrency}. Crea una para poder convertir.
+                                {t('shoppingList.noAccount', { currency: listCurrency })}
                             </TextMalet>
                         </View>
                     ) : (
@@ -424,7 +441,7 @@ export default function ShoppingListScreen() {
                                         {acc.name}
                                     </TextMalet>
                                     <TextMalet style={styles.convertAccountBalance}>
-                                        {acc.balance.toFixed(2)} {acc.currency}
+                                        {formatNumber(acc.balance, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {acc.currency}
                                     </TextMalet>
                                 </View>
                                 {selectedConvertAccount === acc.id && (
@@ -443,7 +460,7 @@ export default function ShoppingListScreen() {
                             onPress={() => { if (!converting) setConvertModalVisible(false); }}
                             disabled={converting}
                         >
-                            <TextMalet style={styles.cancelText}>Cancelar</TextMalet>
+                            <TextMalet style={styles.cancelText}>{t('common:actions.cancel')}</TextMalet>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[styles.submitButton, (!selectedConvertAccount || converting) && styles.submitButtonDisabled]}
@@ -453,7 +470,7 @@ export default function ShoppingListScreen() {
                             {converting ? (
                                 <ActivityIndicator size="small" color="#fff" />
                             ) : (
-                                <TextMalet style={styles.submitText}>Convertir</TextMalet>
+                                <TextMalet style={styles.submitText}>{t('shoppingList.convert')}</TextMalet>
                             )}
                         </TouchableOpacity>
                     </View>
@@ -543,7 +560,7 @@ const ShoppingItemRow = React.memo(({
                     </TextMalet>
                     <View style={styles.itemMeta}>
                         <TextMalet style={styles.itemDetail}>
-                            {item.quantity}x ${item.estimatedPrice.toFixed(2)}
+                            {item.quantity}x ${formatNumber(item.estimatedPrice, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </TextMalet>
                         {cur && (
                             <View style={styles.itemCurrencyBadge}>
@@ -555,7 +572,7 @@ const ShoppingItemRow = React.memo(({
                 </View>
             </View>
             <TextMalet style={styles.itemTotal}>
-                ${lineTotal.toFixed(2)}
+                ${formatNumber(lineTotal, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </TextMalet>
         </TouchableOpacity>
     );

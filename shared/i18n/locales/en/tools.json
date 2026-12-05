@@ -1,0 +1,42 @@
+{
+  "shoppingList": {
+    "title": "Shopping list",
+    "loading": "Loading...",
+    "currency": "Currency: {{currency}}",
+    "emptyTitle": "Your list is empty",
+    "emptySubtitle": "Add items to get started",
+    "totalUsd": "Total USD",
+    "convertButton_one": "Convert to invoice ({{count}})",
+    "convertButton_other": "Convert to invoice ({{count}})",
+    "addItem": "New item",
+    "nameLabel": "Name",
+    "namePlaceholder": "E.g. Bread, Milk...",
+    "quantityLabel": "Quantity",
+    "priceLabel": "Price",
+    "currencyLabel": "Currency",
+    "currencyLockedHint": "The list already has items in this currency",
+    "add": "Add",
+    "deleteItem": "Delete item",
+    "convertTitle": "Convert to invoice",
+    "convertDescription_one": "A transaction will be created with the {{count}} purchased item.",
+    "convertDescription_other": "A transaction will be created with the {{count}} purchased items.",
+    "destinationAccount": "Destination account ({{currency}})",
+    "noAccount": "You don't have an account in {{currency}}. Create one to be able to convert.",
+    "convert": "Convert",
+    "invoiceCreated_one": "Invoice created: {{total}} {{currency}} ({{count}} item)",
+    "invoiceCreated_other": "Invoice created: {{total}} {{currency}} ({{count}} items)",
+    "nothingToConvert": "There are no purchased items to convert"
+  },
+  "calculator": {
+    "title": "Calculator",
+    "subtitle": "Currency converter",
+    "clear": "Clear",
+    "dollar": "Dollar",
+    "parallel": "Parallel",
+    "loading": "Loading...",
+    "rate": "1 {{from}} = Bs {{rate}}",
+    "chooseCurrency": "Choose currency",
+    "swap": "Swap currencies",
+    "bs": "Bs"
+  }
+}

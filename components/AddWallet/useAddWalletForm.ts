@@ -5,6 +5,7 @@ import { useTagStore } from '@/shared/stores/useTagStore';
 import { useWalletStore } from '@/shared/stores/useWalletStore';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated } from 'react-native';
 import { SuccessData } from './SuccessScreen';
 import { FormDataType, FormErrors } from './types';
@@ -15,6 +16,7 @@ import { useToastStore } from '@/shared/stores/useToastStore';
 export function useAddWalletForm() {
   const { type } = useGlobalSearchParams();
   const router = useRouter();
+  const { t } = useTranslation('wallet');
 
   // ─── Stores ──────────────────────────────────────────
   const { addTransaction, loading } = useWalletStore();
@@ -85,18 +87,18 @@ export function useAddWalletForm() {
 
   const validateForm = useCallback((): boolean => {
     const newErrors: FormErrors = {};
-    if (!formData.name.trim()) newErrors.name = 'Requerido';
-    if (!formData.amount) newErrors.amount = 'Requerido';
-    else if (isNaN(Number(formData.amount)) || Number(formData.amount) <= 0) newErrors.amount = 'Inválido';
-    if (!formData.account_id) newErrors.account_id = 'Requerido';
+    if (!formData.name.trim()) newErrors.name = t('add.errors.required');
+    if (!formData.amount) newErrors.amount = t('add.errors.required');
+    else if (isNaN(Number(formData.amount)) || Number(formData.amount) <= 0) newErrors.amount = t('add.errors.invalid');
+    if (!formData.account_id) newErrors.account_id = t('add.errors.required');
 
     if ((formData.tag_ids ?? []).length > 10) {
-      newErrors.tag_ids = 'Máximo 10 etiquetas permitidas';
+      newErrors.tag_ids = t('add.errors.tagLimit');
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [formData]);
+  }, [formData, t]);
 
   const handleSubmit = useCallback(async () => {
     if (!validateForm()) return false;
@@ -105,7 +107,7 @@ export function useAddWalletForm() {
     const amount = parseFloat(normalizedAmount) || 0;
 
     if (amount <= 0) {
-      setErrors(prev => ({ ...prev, amount: 'Monto inválido' }));
+      setErrors(prev => ({ ...prev, amount: t('add.errors.amountInvalid') }));
       return false;
     }
 
@@ -148,14 +150,14 @@ export function useAddWalletForm() {
         name: formData.name.trim(),
         amount: amount.toFixed(2),
         type: formData.type,
-        accountName: selectedAccount?.name || 'Cuenta',
+        accountName: selectedAccount?.name || t('add.header.account'),
         tagCount: (formData.tag_ids ?? []).length,
       });
       setShowSuccess(true);
       return true;
     }
     return false;
-  }, [validateForm, formData, addTransaction, updateBalanceInMemory, selectedAccount]);
+  }, [validateForm, formData, addTransaction, updateBalanceInMemory, selectedAccount, t]);
 
   const handleBack = useCallback(() => {
     if (showSuccess) {
@@ -188,24 +190,24 @@ export function useAddWalletForm() {
 
   const handleNextStep1 = useCallback(() => {
     if (!formData.amount || parseFloat(formData.amount.replace(',', '.')) <= 0) {
-      setErrors(prev => ({ ...prev, amount: 'Ingresa un monto válido' }));
+      setErrors(prev => ({ ...prev, amount: t('add.errors.invalidAmount') }));
       useToastStore.getState().add({
         type: 'error',
-        message: 'Ingresa un **monto válido** para continuar',
+        message: t('add.toast.invalidAmount'),
         duration: 2500,
       });
       return;
     }
     setStep(2);
-  }, [formData.amount]);
+  }, [formData.amount, t]);
 
   const handleNextStep2 = useCallback(() => {
     if (!formData.account_id) {
-      setErrors(prev => ({ ...prev, account_id: 'Requerido' }));
+      setErrors(prev => ({ ...prev, account_id: t('add.errors.required') }));
       return;
     }
     setStep(3);
-  }, [formData.account_id]);
+  }, [formData.account_id, t]);
 
   const handlePendingToggle = useCallback((val: boolean) => {
     setIsPending(val);
@@ -222,15 +224,15 @@ export function useAddWalletForm() {
       const exists = prev.tag_ids?.includes(id);
 
       if (!exists && (prev.tag_ids ?? []).length >= 10) {
-        setErrors(err => ({ ...err, tag_ids: 'Máximo 10 etiquetas' }));
+        setErrors(err => ({ ...err, tag_ids: t('add.errors.tagLimitShort') }));
         return prev;
       }
 
       setErrors(err => ({ ...err, tag_ids: undefined }));
-      const next = exists ? prev.tag_ids!.filter(t => t !== id) : [...(prev.tag_ids ?? []), id];
+      const next = exists ? prev.tag_ids!.filter(tagId => tagId !== id) : [...(prev.tag_ids ?? []), id];
       return { ...prev, tag_ids: next };
     });
-  }, []);
+  }, [t]);
 
   const handleCreateTag = useCallback(async () => {
     let name = newTagName.trim().toLowerCase();
@@ -239,7 +241,7 @@ export function useAddWalletForm() {
 
     try {
       if ((formData.tag_ids ?? []).length >= 10) {
-        setErrors(err => ({ ...err, tag_ids: 'No se pueden agregar más de 10 etiquetas' }));
+        setErrors(err => ({ ...err, tag_ids: t('add.errors.tagLimitReached') }));
         setIsTagModalVisible(false);
         return;
       }
@@ -252,12 +254,12 @@ export function useAddWalletForm() {
     } catch (e) {
       console.error('Error creating tag:', e);
     }
-  }, [newTagName, newTagColor, newTagPalette, addTag]);
+  }, [newTagName, newTagColor, newTagPalette, addTag, formData.tag_ids, t]);
 
   const handleDeleteTag = useCallback(async (id: string) => {
     await deleteTag(id);
     setErrors(err => ({ ...err, tag_ids: undefined }));
-    setFormData(prev => ({ ...prev, tag_ids: (prev.tag_ids ?? []).filter(t => t !== id) }));
+    setFormData(prev => ({ ...prev, tag_ids: (prev.tag_ids ?? []).filter(tagId => tagId !== id) }));
   }, [deleteTag]);
 
   const handleTogglePaletteColor = useCallback((color: string) => {
@@ -274,7 +276,11 @@ export function useAddWalletForm() {
   useEffect(() => { if (selectedAccount) handleInputChange('account_id', selectedAccount.id); }, [selectedAccount]);
 
   // ─── Header title ────────────────────────────────────
-  const headerTitle = step === 1 ? 'Monto y Tipo' : step === 2 ? 'Cuenta' : 'Detalles';
+  const headerTitle = step === 1
+    ? t('add.header.amount')
+    : step === 2
+      ? t('add.header.account')
+      : t('add.header.details');
 
   return {
     // State

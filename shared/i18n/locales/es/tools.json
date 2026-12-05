@@ -1,0 +1,42 @@
+{
+  "shoppingList": {
+    "title": "Lista de compras",
+    "loading": "Cargando...",
+    "currency": "Moneda: {{currency}}",
+    "emptyTitle": "Tu lista está vacía",
+    "emptySubtitle": "Agrega artículos para empezar",
+    "totalUsd": "Total USD",
+    "convertButton_one": "Convertir a factura ({{count}})",
+    "convertButton_other": "Convertir a factura ({{count}})",
+    "addItem": "Nuevo artículo",
+    "nameLabel": "Nombre",
+    "namePlaceholder": "Ej: Pan, Leche...",
+    "quantityLabel": "Cantidad",
+    "priceLabel": "Precio",
+    "currencyLabel": "Moneda",
+    "currencyLockedHint": "La lista ya tiene artículos en esta moneda",
+    "add": "Agregar",
+    "deleteItem": "Eliminar artículo",
+    "convertTitle": "Convertir a factura",
+    "convertDescription_one": "Se creará una transacción con el {{count}} artículo comprado.",
+    "convertDescription_other": "Se creará una transacción con los {{count}} artículos comprados.",
+    "destinationAccount": "Cuenta destino ({{currency}})",
+    "noAccount": "No tienes una cuenta en {{currency}}. Crea una para poder convertir.",
+    "convert": "Convertir",
+    "invoiceCreated_one": "Factura creada: {{total}} {{currency}} ({{count}} artículo)",
+    "invoiceCreated_other": "Factura creada: {{total}} {{currency}} ({{count}} artículos)",
+    "nothingToConvert": "No hay artículos comprados para convertir"
+  },
+  "calculator": {
+    "title": "Calculadora",
+    "subtitle": "Conversor de divisas",
+    "clear": "Limpiar",
+    "dollar": "Dólar",
+    "parallel": "Paralelo",
+    "loading": "Cargando...",
+    "rate": "1 {{from}} = Bs {{rate}}",
+    "chooseCurrency": "Elegir moneda",
+    "swap": "Intercambiar monedas",
+    "bs": "Bs"
+  }
+}

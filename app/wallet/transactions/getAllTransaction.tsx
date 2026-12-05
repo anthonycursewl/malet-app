@@ -6,6 +6,7 @@ import { FlashList } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { Plus } from 'lucide-react-native';
 import { Animated, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import Button from "@/components/Button/Button";
 
@@ -19,6 +20,7 @@ import { TransactionHeader } from "@/components/Transactions/TransactionHeader";
 import { useTransactions } from "@/components/Transactions/hooks/useTransactions";
 
 export default function GetAllTransaction() {
+    const { t } = useTranslation('wallet');
     const {
         loadingWallet,
         isFiltering,
@@ -83,7 +85,7 @@ export default function GetAllTransaction() {
 
                         <View style={styles.addButtonContainer}>
                             <Button
-                                text="Nueva transacción"
+                                text={t('transactions.new')}
                                 onPress={() => router.push('/wallet/add?type=expense')}
                                 icon={<Plus size={18} color="#f4f4f5" />}
                                 style={styles.addButton}
@@ -109,7 +111,7 @@ export default function GetAllTransaction() {
                                         ListEmptyComponent={
                                             !loadingWallet ? (
                                                 <TextMalet style={styles.emptyListText}>
-                                                    No hay movimientos en {monthLabel}.
+                                                    {t('transactions.emptyMonth', { month: monthLabel })}
                                                 </TextMalet>
                                             ) : null
                                         }

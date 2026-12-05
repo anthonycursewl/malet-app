@@ -1,10 +1,12 @@
 import Button from '@/components/Button/Button';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatNumber } from '@/shared/i18n/format';
 import IconVerified from '@/svgs/common/IconVerified';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { THEME } from './theme';
 
@@ -23,6 +25,7 @@ interface SuccessScreenProps {
 
 export const SuccessScreen = ({ data, onAddAnother }: SuccessScreenProps) => {
   const router = useRouter();
+  const { t } = useTranslation('wallet');
 
   // Animations
   const checkScale = useRef(new Animated.Value(0)).current;
@@ -86,8 +89,16 @@ export const SuccessScreen = ({ data, onAddAnother }: SuccessScreenProps) => {
 
   const typeColor = isExpense ? '#FF6B6B' : isSaving ? '#51CF66' : '#F5C842';
   const typeBg = isExpense ? '#FFF5F5' : isSaving ? '#F0FFF4' : '#FFF9E6';
-  const typeLabel = isExpense ? 'Egreso' : isSaving ? 'Ingreso' : 'Pago Pendiente';
+  const typeLabel = isExpense
+    ? t('add.type.expenseLong')
+    : isSaving
+      ? t('add.type.savingLong')
+      : t('add.type.pendingLong');
   const typeIcon = isExpense ? 'arrow-upward' : isSaving ? 'arrow-downward' : 'schedule';
+  const formattedAmount = formatNumber(Number(data.amount), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   const gradientColors = isExpense
     ? ['rgba(255, 82, 82, 0.12)', 'rgba(255, 82, 82, 0)'] as const
@@ -118,8 +129,8 @@ export const SuccessScreen = ({ data, onAddAnother }: SuccessScreenProps) => {
         </Animated.View>
 
         <Animated.View style={{ opacity: contentOpacity, transform: [{ translateY: contentTranslateY }] }}>
-          <TextMalet style={s.successTitle}>¡Transacción registrada!</TextMalet>
-          <TextMalet style={s.successSubtitle}>Tu movimiento ha sido guardado correctamente.</TextMalet>
+          <TextMalet style={s.successTitle}>{t('add.success.title')}</TextMalet>
+          <TextMalet style={s.successSubtitle}>{t('add.success.subtitle')}</TextMalet>
         </Animated.View>
       </View>
 
@@ -130,17 +141,17 @@ export const SuccessScreen = ({ data, onAddAnother }: SuccessScreenProps) => {
           <TextMalet style={[s.amountSign, { color: typeColor }]}>
             {isExpense ? '-' : isPending ? '' : '+'}
           </TextMalet>
-          <TextMalet style={s.amountValue}>${data.amount}</TextMalet>
+          <TextMalet style={s.amountValue}>${formattedAmount}</TextMalet>
         </View>
 
         <View style={s.divider} />
 
         {/* Detail rows */}
-        <DetailRow icon="description" label="Descripción" value={data.name} />
-        <DetailRow icon={typeIcon as any} label="Tipo" value={typeLabel} valueColor={typeColor} />
-        <DetailRow icon="account-balance" label="Cuenta" value={data.accountName} />
+        <DetailRow icon="description" label={t('add.success.description')} value={data.name} />
+        <DetailRow icon={typeIcon as any} label={t('add.success.type')} value={typeLabel} valueColor={typeColor} />
+        <DetailRow icon="account-balance" label={t('add.success.account')} value={data.accountName} />
         {data.tagCount > 0 && (
-          <DetailRow icon="local-offer" label="Etiquetas" value={`${data.tagCount} etiqueta${data.tagCount > 1 ? 's' : ''}`} />
+          <DetailRow icon="local-offer" label={t('add.success.tags')} value={t('add.success.tagCount', { count: data.tagCount })} />
         )}
 
         <View style={{ height: 10 }} />
@@ -151,12 +162,12 @@ export const SuccessScreen = ({ data, onAddAnother }: SuccessScreenProps) => {
       {/* Footer */}
       <Animated.View style={[s.footer, { opacity: footerOpacity, transform: [{ translateY: footerTranslateY }] }]}>
         <Button
-          text="Agregar otra transacción"
+          text={t('add.success.addAnother')}
           onPress={onAddAnother}
           style={s.addButton}
         />
         <TouchableOpacity onPress={() => router.back()} style={s.doneButton}>
-          <TextMalet style={s.doneText}>Volver al inicio</TextMalet>
+          <TextMalet style={s.doneText}>{t('add.success.backHome')}</TextMalet>
         </TouchableOpacity>
       </Animated.View>
     </View>

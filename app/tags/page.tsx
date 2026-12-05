@@ -6,6 +6,7 @@ import { useTagStore } from "@/shared/stores/useTagStore";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
    ActivityIndicator,
    Alert,
@@ -29,6 +30,7 @@ const MAX_PALETTE_SIZE = 4;
 
 export default function TagsPage() {
   const router = useRouter();
+  const { t } = useTranslation('tags');
   const tags = useTagStore(s => s.tags);
   const loading = useTagStore(s => s.loading);
   const loadTags = useTagStore(s => s.loadTags);
@@ -78,9 +80,9 @@ export default function TagsPage() {
       setNewTagPalette([]);
       setIsCreateModalVisible(false);
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'No se pudo crear la etiqueta');
+      Alert.alert('Error', e.message || t('createError'));
     }
-  }, [newTagName, newTagColor, newTagPalette, addTag]);
+  }, [newTagName, newTagColor, newTagPalette, addTag, t]);
 
   const handleEdit = useCallback(async () => {
     if (!editingTag) return;
@@ -99,18 +101,18 @@ export default function TagsPage() {
 
   const handleDelete = useCallback((tag: TransactionTag) => {
     Alert.alert(
-      'Eliminar Etiqueta',
-      `¿Seguro que quieres eliminar "${tag.name}"? Se removerá de todas las transacciones asociadas.`,
+      t('deleteTitle'),
+      t('deleteMessage', { name: tag.name }),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('common:actions.cancel'), style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: t('deleteConfirm'),
           style: 'destructive',
           onPress: async () => { await deleteTag(tag.id); },
         },
       ]
     );
-  }, [deleteTag]);
+  }, [deleteTag, t]);
 
   const openEdit = useCallback((tag: TransactionTag) => {
     setEditingTag(tag);
@@ -146,16 +148,26 @@ export default function TagsPage() {
           </View>
         </View>
         <View style={styles.tagActions}>
-          <TouchableOpacity onPress={() => openEdit(item)} style={styles.actionBtn}>
+          <TouchableOpacity
+            onPress={() => openEdit(item)}
+            style={styles.actionBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t('editAccessibility', { name: displayName })}
+          >
             <MaterialIcons name="edit" size={20} color="#64748b" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => handleDelete(item)} style={styles.actionBtn}>
+          <TouchableOpacity
+            onPress={() => handleDelete(item)}
+            style={styles.actionBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t('deleteAccessibility', { name: displayName })}
+          >
             <MaterialIcons name="delete-outline" size={20} color="#ef4444" />
           </TouchableOpacity>
         </View>
       </View>
     );
-  }, [openEdit, handleDelete]);
+  }, [openEdit, handleDelete, t]);
 
   const renderColorPicker = (
     selected: string,
@@ -164,7 +176,7 @@ export default function TagsPage() {
     onTogglePalette: (c: string) => void,
   ) => (
     <View>
-      <TextMalet style={styles.modalSubLabel}>Color principal</TextMalet>
+      <TextMalet style={styles.modalSubLabel}>{t('mainColor')}</TextMalet>
       <View style={styles.colorGrid}>
         {COLOR_PALETTE.map((c) => (
           <TouchableOpacity
@@ -182,10 +194,10 @@ export default function TagsPage() {
       </View>
 
       <TextMalet style={[styles.modalSubLabel, { marginTop: 16 }]}>
-        Paleta ({palette.length}/{MAX_PALETTE_SIZE})
+        {t('palette', { count: palette.length, max: MAX_PALETTE_SIZE })}
       </TextMalet>
       <TextMalet style={styles.paletteHint}>
-        Selecciona hasta {MAX_PALETTE_SIZE} colores adicionales para tu etiqueta
+        {t('paletteHint', { max: MAX_PALETTE_SIZE })}
       </TextMalet>
       <View style={styles.colorGrid}>
         {COLOR_PALETTE.map((c) => {
@@ -231,11 +243,11 @@ export default function TagsPage() {
           <TextMalet style={styles.modalTitle}>{title}</TextMalet>
 
           <View style={styles.modalField}>
-            <TextMalet style={styles.modalLabel}>NOMBRE</TextMalet>
+            <TextMalet style={styles.modalLabel}>{t('nameLabel')}</TextMalet>
             <TextInput
               autoCapitalize="none"
               autoFocus
-              placeholder="#nueva_etiqueta"
+              placeholder={t('namePlaceholder')}
               value={tagName}
               onChangeText={(v) => setTagName(v.toLowerCase())}
               style={styles.modalInput}
@@ -244,7 +256,7 @@ export default function TagsPage() {
           </View>
 
           <View style={styles.modalField}>
-            <TextMalet style={styles.modalLabel}>COLORES</TextMalet>
+            <TextMalet style={styles.modalLabel}>{t('colorsLabel')}</TextMalet>
             {renderColorPicker(
               tagColor,
               setTagColor,
@@ -255,11 +267,11 @@ export default function TagsPage() {
 
           {/* Preview */}
           <View style={styles.previewRow}>
-            <TextMalet style={styles.modalLabel}>PREVIEW</TextMalet>
+            <TextMalet style={styles.modalLabel}>{t('preview')}</TextMalet>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={[styles.previewChip, { backgroundColor: tagColor + '20', borderColor: tagColor }]}>
                 <TextMalet style={{ color: tagColor, fontWeight: '600', fontSize: 13 }}>
-                  {tagName.startsWith('#') ? tagName : '#' + (tagName || 'ejemplo')}
+                  {tagName.startsWith('#') ? tagName : '#' + (tagName || t('example'))}
                 </TextMalet>
               </View>
               {tagPalette.length > 0 && (
@@ -285,23 +297,38 @@ export default function TagsPage() {
 
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t('back')}
+          >
             <MaterialIcons name="arrow-back" size={24} color="#000" />
           </TouchableOpacity>
-          <TextMalet style={styles.headerTitle}>Etiquetas</TextMalet>
-          <TouchableOpacity onPress={() => setIsCreateModalVisible(true)} style={styles.addBtn}>
+          <TextMalet style={styles.headerTitle}>{t('title')}</TextMalet>
+          <TouchableOpacity
+            onPress={() => setIsCreateModalVisible(true)}
+            style={styles.addBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t('add')}
+          >
             <MaterialIcons name="add" size={24} color="#fff" />
           </TouchableOpacity>
         </View>
 
         <TextMalet style={styles.subtitle}>
-          Organiza tus transacciones con etiquetas y paletas de color
+          {t('subtitle')}
         </TextMalet>
 
         {/* Count row */}
         <View style={styles.countRow}>
-          <TextMalet style={styles.countText}>{tags.length} etiqueta{tags.length !== 1 ? 's' : ''}</TextMalet>
-          <TouchableOpacity onPress={() => loadTags()} disabled={loading}>
+          <TextMalet style={styles.countText}>{t('count', { count: tags.length })}</TextMalet>
+          <TouchableOpacity
+            onPress={() => loadTags()}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel={t('refresh')}
+          >
             <MaterialIcons name="refresh" size={20} color={loading ? '#ccc' : '#64748b'} />
           </TouchableOpacity>
         </View>
@@ -314,13 +341,13 @@ export default function TagsPage() {
         ) : tags.length === 0 ? (
           <View style={styles.centered}>
             <MaterialIcons name="label-off" size={64} color="#e2e8f0" />
-            <TextMalet style={styles.emptyTitle}>Sin etiquetas</TextMalet>
+            <TextMalet style={styles.emptyTitle}>{t('emptyTitle')}</TextMalet>
             <TextMalet style={styles.emptyText}>
-              Crea tu primera etiqueta para organizar tus transacciones
+              {t('emptyText')}
             </TextMalet>
             <TouchableOpacity style={styles.emptyBtn} onPress={() => setIsCreateModalVisible(true)}>
               <MaterialIcons name="add" size={20} color="#fff" />
-              <TextMalet style={styles.emptyBtnText}>Crear Etiqueta</TextMalet>
+              <TextMalet style={styles.emptyBtnText}>{t('createTitle')}</TextMalet>
             </TouchableOpacity>
           </View>
         ) : (
@@ -329,7 +356,6 @@ export default function TagsPage() {
              renderItem={renderTag}
              keyExtractor={(item) => item.id}
              contentContainerStyle={styles.listContent}
-             estimatedItemSize={72}
              showsVerticalScrollIndicator={false}
              ItemSeparatorComponent={() => <View style={styles.separator} />}
            />
@@ -339,24 +365,24 @@ export default function TagsPage() {
         {renderTagFormModal(
           isCreateModalVisible,
           () => setIsCreateModalVisible(false),
-          'Crear Etiqueta',
+          t('createTitle'),
           newTagName, setNewTagName,
           newTagColor, setNewTagColor,
           newTagPalette, setNewTagPalette,
           handleCreate,
-          'Crear Etiqueta',
+          t('createTitle'),
         )}
 
         {/* Edit Modal */}
         {renderTagFormModal(
           isEditModalVisible,
           () => { setIsEditModalVisible(false); setEditingTag(null); },
-          'Editar Etiqueta',
+          t('editTitle'),
           editTagName, setEditTagName,
           editTagColor, setEditTagColor,
           editTagPalette, setEditTagPalette,
           handleEdit,
-          'Guardar Cambios',
+          t('saveChanges'),
         )}
 
       </SafeAreaView>

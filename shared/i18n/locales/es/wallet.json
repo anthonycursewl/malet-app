@@ -1,0 +1,141 @@
+{
+  "add": {
+    "header": {
+      "amount": "Monto y tipo",
+      "account": "Cuenta",
+      "details": "Detalles"
+    },
+    "amount": {
+      "label": "MONTO",
+      "integerPlaceholder": "0",
+      "decimalPlaceholder": "00"
+    },
+    "next": "Siguiente",
+    "account": {
+      "label": "Cuenta",
+      "placeholder": "Seleccionar..."
+    },
+    "description": {
+      "label": "Descripción",
+      "placeholder": "Ej. Supermercado"
+    },
+    "tags": {
+      "label": "ETIQUETAS",
+      "empty": "Sin etiquetas aún",
+      "add": "Añadir etiqueta"
+    },
+    "pending": {
+      "label": "Marcar como pendiente",
+      "hint": "El pago aún no se ha realizado"
+    },
+    "type": {
+      "expense": "Salida",
+      "saving": "Entrada",
+      "expenseLong": "Egreso",
+      "savingLong": "Ingreso",
+      "pendingLong": "Pago pendiente"
+    },
+    "swipe": {
+      "processing": "PROCESANDO...",
+      "save": "DESLIZA PARA GUARDAR"
+    },
+    "success": {
+      "title": "¡Transacción registrada!",
+      "subtitle": "Tu movimiento ha sido guardado correctamente.",
+      "description": "Descripción",
+      "type": "Tipo",
+      "account": "Cuenta",
+      "tags": "Etiquetas",
+      "tagCount_one": "{{count}} etiqueta",
+      "tagCount_other": "{{count}} etiquetas",
+      "addAnother": "Agregar otra transacción",
+      "backHome": "Volver al inicio"
+    },
+    "errors": {
+      "required": "Requerido",
+      "invalid": "Inválido",
+      "invalidAmount": "Ingresa un monto válido",
+      "amountInvalid": "Monto inválido",
+      "tagLimit": "Máximo 10 etiquetas permitidas",
+      "tagLimitShort": "Máximo 10 etiquetas",
+      "tagLimitReached": "No se pueden agregar más de 10 etiquetas"
+    },
+    "toast": {
+      "invalidAmount": "Ingresa un **monto válido** para continuar"
+    }
+  },
+  "transactions": {
+    "new": "Nueva transacción",
+    "emptyMonth": "No hay movimientos en {{month}}.",
+    "selectAccount": "Selecciona una cuenta.",
+    "selectAccountShort": "Seleccionar cuenta",
+    "emptyAccountTitle": "No has seleccionado una cuenta",
+    "emptyAccountDescription": "Selecciona una cuenta para ver tus movimientos.",
+    "filters": {
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "type": "Tipo",
+      "expenses": "Gastos",
+      "income": "Ingresos",
+      "pending": "Pendientes",
+      "deleted": "Eliminados",
+      "apply": "Aplicar filtros",
+      "open": "Abrir filtros"
+    },
+    "balance": {
+      "show": "Mostrar saldo",
+      "hide": "Ocultar saldo"
+    },
+    "month": {
+      "previous": "Mes anterior",
+      "next": "Mes siguiente",
+      "today": "Hoy",
+      "selected": "Mes seleccionado: {{month}}. Toca para elegir otro mes",
+      "goCurrent": "Ir al mes actual",
+      "pickerTitle": "Seleccionar mes",
+      "closePicker": "Cerrar selector de mes",
+      "previousYear": "Año anterior",
+      "nextYear": "Año siguiente",
+      "option": "{{month}} {{year}}"
+    },
+    "detail": {
+      "screenTitle": "Detalle",
+      "notFound": "Transacción no encontrada",
+      "back": "Volver",
+      "statusIncome": "INGRESO COMPLETADO",
+      "statusExpense": "GASTO REALIZADO",
+      "statusPending": "PAGO PENDIENTE",
+      "verifiedBy": "Esta transacción ha sido verificada por",
+      "dateTime": "Fecha y hora",
+      "account": "Cuenta",
+      "unknownAccount": "Desconocida",
+      "referenceId": "ID de referencia",
+      "transactionId": "ID de transacción",
+      "type": "Tipo",
+      "typePending": "Pendiente",
+      "typeExpense": "Gasto",
+      "typeIncome": "Ingreso",
+      "tags": "Etiquetas",
+      "noTags": "Sin etiquetas",
+      "finishTitle": "Finalizar transacción",
+      "finishDescription": "Selecciona la categoría real para cerrar este pago pendiente:",
+      "processing": "Procesando...",
+      "expense": "Egreso",
+      "income": "Ingreso",
+      "share": "Compartir recibo",
+      "shareMessage": "Comprobante de transacción Malet\n\nMonto: {{amount}}\nFecha: {{date}}\nRef: {{reference}}",
+      "copySuccess": "ID de transacción copiado al portapapeles",
+      "shareError": "No se pudo compartir la transacción",
+      "deleteConfirm": "¿Eliminar esta transacción?",
+      "delete": "Eliminar",
+      "deleting": "Eliminando transacción...",
+      "deleteError": "No se ha podido eliminar la transacción.",
+      "deleteSuccess": "Transacción eliminada correctamente.",
+      "restoreError": "No se ha podido restaurar la transacción.",
+      "restore": "Restaurar transacción",
+      "restoreSuccess": "Transacción restaurada correctamente.",
+      "completeSuccess": "Transacción marcada como {{type}}",
+      "completeError": "No se ha podido procesar el cambio en el servidor."
+    }
+  }
+}

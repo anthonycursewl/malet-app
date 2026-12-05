@@ -1,5 +1,6 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 import { amountStyles as styles } from './add.styles';
 import { THEME } from './theme';
@@ -11,6 +12,7 @@ interface AmountInputProps {
 }
 
 export const AmountInput = memo(({ amount, onChangeAmount, error }: AmountInputProps) => {
+  const { t } = useTranslation('wallet');
   const parseAmount = (val: string) => {
     if (!val) return { integer: '', decimal: '' };
     const normalized = val.replace(',', '.');
@@ -32,12 +34,12 @@ export const AmountInput = memo(({ amount, onChangeAmount, error }: AmountInputP
 
   return (
     <View style={styles.amountContainer}>
-      <TextMalet style={styles.labelSmall}>MONTO</TextMalet>
+      <TextMalet style={styles.labelSmall}>{t('add.amount.label')}</TextMalet>
       <View style={styles.amountInputRow}>
         <TextMalet style={styles.currencySymbol}>$</TextMalet>
         <TextInput
           style={styles.amountInput}
-          placeholder="0"
+          placeholder={t('add.amount.integerPlaceholder')}
           value={integer}
           onChangeText={handleIntegerChange}
           placeholderTextColor="#D4D4D4"
@@ -49,7 +51,7 @@ export const AmountInput = memo(({ amount, onChangeAmount, error }: AmountInputP
         <TextMalet style={styles.decimalDot}>.</TextMalet>
         <TextInput
           style={styles.decimalInput}
-          placeholder="00"
+          placeholder={t('add.amount.decimalPlaceholder')}
           value={decimal}
           onChangeText={handleDecimalChange}
           placeholderTextColor="#CCCCCC"

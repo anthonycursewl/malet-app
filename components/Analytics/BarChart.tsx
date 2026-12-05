@@ -1,7 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Rect, Text as SvgText, Line, Defs, LinearGradient, Stop, Circle } from 'react-native-svg';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatNumber } from '@/shared/i18n/format';
 
 interface BarChartProps {
   data: { label: string; value: number }[];
@@ -16,10 +18,11 @@ export default function BarChart({
   barColor = '#1e88e5',
   formatValue,
 }: BarChartProps) {
+  const { t } = useTranslation('analytics');
   if (!data.length) {
     return (
       <View style={[styles.empty, { height }]}>
-        <TextMalet style={styles.emptyText}>Sin datos</TextMalet>
+        <TextMalet style={styles.emptyText}>{t('chart.empty')}</TextMalet>
       </View>
     );
   }
@@ -40,7 +43,7 @@ export default function BarChart({
   const topSpace = 30;
   const maxBarHeight = Math.max(innerHeight - topSpace, 6);
 
-  const format = formatValue ?? ((v: number) => `$${v.toFixed(0)}`);
+  const format = formatValue ?? ((v: number) => `$${formatNumber(v, { maximumFractionDigits: 0 })}`);
 
   return (
     <View style={styles.container}>

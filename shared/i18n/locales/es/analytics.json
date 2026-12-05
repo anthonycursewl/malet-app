@@ -1,0 +1,66 @@
+{
+  "title": "Analíticas",
+  "allAccounts": "Todas las cuentas",
+  "summary": {
+    "expense": "Egreso",
+    "income": "Ingreso",
+    "netFlow": "Flujo neto",
+    "transactions": "Transacciones"
+  },
+  "trend": "Tendencia",
+  "chart": {
+    "empty": "Sin datos"
+  },
+  "highlights": {
+    "title": "Puntos altos",
+    "subtitle": "Mejor día y mejor mes del rango.",
+    "bestDay": "Mejor día",
+    "bestMonth": "Mejor mes",
+    "average": "Promedio por día con actividad",
+    "totalMeta": "Total {{total}} · {{count}} {{unit}} con actividad",
+    "activeDay_one": "día",
+    "activeDay_other": "días",
+    "movements": "mov.",
+    "empty": "Sin actividad suficiente para destacar días o meses.",
+    "accessibility": "{{kind}}: {{label}}, {{amount}} en {{count}} movimientos"
+  },
+  "types": {
+    "title": "Por tipo",
+    "subtitle": "Egresos, ingresos y pendientes de {{month}}.",
+    "expenses": "Egresos",
+    "income": "Ingresos",
+    "pending": "Pendientes",
+    "empty": "Sin movimientos por tipo en este período.",
+    "unavailable": "Resumen no disponible.",
+    "meta": "{{count}} mov. · {{percent}}",
+    "accessibility": "{{label}}: {{amount}} en {{count}} movimientos, {{percent}} por ciento del total"
+  },
+  "tags": {
+    "title": "Por categorías",
+    "empty": "Sin etiquetas en este periodo",
+    "expenses": "Egresos",
+    "income": "Ingresos"
+  },
+  "filters": {
+    "title": "Período del gráfico",
+    "daily": "Diario",
+    "weekly": "Semanal",
+    "monthly": "Mensual",
+    "quarterly": "Trimestral",
+    "semestral": "Semestral",
+    "yearly": "Anual",
+    "custom": "Rango",
+    "shortDaily": "D",
+    "shortWeekly": "S",
+    "shortMonthly": "M",
+    "shortQuarterly": "T",
+    "shortSemestral": "S",
+    "shortYearly": "A",
+    "customRange": "Rango personalizado",
+    "from": "Desde",
+    "to": "Hasta",
+    "apply": "Aplicar rango",
+    "rangeOrder": "La fecha inicio debe ser anterior a la fecha final",
+    "rangeMax": "El rango no puede superar 5 años"
+  }
+}

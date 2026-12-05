@@ -10,6 +10,8 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatNumber } from '@/shared/i18n/format';
+import { useTranslation } from 'react-i18next';
 
 interface LineChartProps {
   data: { label: string; value: number }[];
@@ -52,10 +54,11 @@ export default function LineChart({
   lineColor = '#1a1a1a',
   formatValue,
 }: LineChartProps) {
+  const { t } = useTranslation('analytics');
   if (!data.length) {
     return (
       <View style={[styles.empty, { height }]}>
-        <TextMalet style={styles.emptyText}>Sin datos</TextMalet>
+        <TextMalet style={styles.emptyText}>{t('chart.empty')}</TextMalet>
       </View>
     );
   }
@@ -86,7 +89,7 @@ export default function LineChart({
     ? `${linePath} L ${points[points.length - 1].x} ${paddingTop + innerHeight} L ${points[0].x} ${paddingTop + innerHeight} Z`
     : '';
 
-  const format = formatValue ?? ((v: number) => `$${v.toFixed(0)}`);
+  const format = formatValue ?? ((v: number) => `$${formatNumber(v, { maximumFractionDigits: 0 })}`);
 
   const maxIndex = values.indexOf(maxVal);
 

@@ -1,10 +1,12 @@
 import TextMalet from "@/components/TextMalet/TextMalet";
 import IconAt from "@/svgs/dashboard/IconAt";
 import React, { memo, useEffect, useRef } from "react";
+import { useTranslation } from 'react-i18next';
 import { Animated, View } from 'react-native';
 import { styles } from './styles';
 
 export const EmptyAccountState = memo(() => {
+    const { t } = useTranslation('wallet');
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const scaleAnim = useRef(new Animated.Value(0.9)).current;
 
@@ -38,10 +40,10 @@ export const EmptyAccountState = memo(() => {
                 <IconAt width={60} height={60} />
             </View>
             <TextMalet style={styles.emptyStateTitle}>
-                No has seleccionado una cuenta
+                {t('transactions.emptyAccountTitle')}
             </TextMalet>
             <TextMalet style={styles.emptyStateDescription}>
-                Selecciona una cuenta para ver tus movimientos.
+                {t('transactions.emptyAccountDescription')}
             </TextMalet>
         </Animated.View>
     );

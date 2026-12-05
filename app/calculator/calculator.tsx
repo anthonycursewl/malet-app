@@ -1,9 +1,11 @@
 import ModalOptions from "@/components/shared/ModalOptions";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { currencies } from "@/shared/entities/Currencies";
+import { formatNumber as formatNumberI18n } from "@/shared/i18n/format";
 import { useWalletStore } from "@/shared/stores/useWalletStore";
 import { ArrowUpDown, Check, ChevronDown } from "lucide-react-native";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, Image, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -89,6 +91,7 @@ const AnimatedNumber = React.memo(({ value }: { value: string }) => {
 AnimatedNumber.displayName = 'AnimatedNumber';
 
 export default function Calculator() {
+    const { t } = useTranslation('tools');
     const tasas = useWalletStore(s => s.tasas);
     const getTasas = useWalletStore(s => s.getTasas);
 
@@ -239,8 +242,8 @@ export default function Calculator() {
         outputRange: ['0deg', '180deg'],
     });
     const topIsEditable = lastEditedField === 'from';
-    const topLabel = currencyOnTop ? selectedRate : 'Bs';
-    const bottomLabel = currencyOnTop ? 'Bs' : selectedRate;
+    const topLabel = currencyOnTop ? selectedRate : t('calculator.bs');
+    const bottomLabel = currencyOnTop ? t('calculator.bs') : selectedRate;
 
     const renderTopField = () => {
         if (topIsEditable) {
@@ -303,12 +306,12 @@ export default function Calculator() {
                 {/* Header */}
                 <View style={styles.header}>
                     <View>
-                        <TextMalet style={styles.title}>Calculadora</TextMalet>
-                        <TextMalet style={styles.subtitle}>Conversor de divisas</TextMalet>
+                        <TextMalet style={styles.title}>{t('calculator.title')}</TextMalet>
+                        <TextMalet style={styles.subtitle}>{t('calculator.subtitle')}</TextMalet>
                     </View>
                     {(fromAmount || toAmount) ? (
                         <TouchableOpacity onPress={clearAll} style={styles.clearButton}>
-                            <TextMalet style={styles.clearButtonText}>Limpiar</TextMalet>
+                            <TextMalet style={styles.clearButtonText}>{t('calculator.clear')}</TextMalet>
                         </TouchableOpacity>
                     ) : null}
                 </View>
@@ -318,10 +321,15 @@ export default function Calculator() {
                     <Image source={{ uri: selectedCurrency.img }} style={styles.currencyFlag} />
                     <View style={styles.currencyInfo}>
                         <TextMalet style={styles.currencyLabel}>
-                            {selectedRate === 'USD' ? 'Dólar' : 'Paralelo'}
+                            {selectedRate === 'USD' ? t('calculator.dollar') : t('calculator.parallel')}
                         </TextMalet>
                         <TextMalet style={styles.currencySub}>
-                            {isLoadingTasas ? 'Cargando...' : `1 ${selectedRate} = Bs ${rate ? rate.toFixed(2) : '—'}`}
+                            {isLoadingTasas
+                                ? t('calculator.loading')
+                                : t('calculator.rate', {
+                                    from: selectedRate,
+                                    rate: rate ? formatNumberI18n(rate, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—',
+                                })}
                         </TextMalet>
                     </View>
                     <ChevronDown size={20} color="#b0b0c0" />
@@ -337,7 +345,14 @@ export default function Calculator() {
 
                     {/* Swap */}
                     <View style={styles.dividerContainer}>
-                        <TouchableOpacity onPress={handleSwapCurrencies} activeOpacity={0.7} style={styles.swapBtn} hitSlop={8}>
+                        <TouchableOpacity
+                            onPress={handleSwapCurrencies}
+                            activeOpacity={0.7}
+                            style={styles.swapBtn}
+                            hitSlop={8}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('calculator.swap')}
+                        >
                             <Animated.View style={{ transform: [{ rotate: swapSpin }] }}>
                                 <ArrowUpDown size={18} color="#1a1a2e" strokeWidth={2} />
                             </Animated.View>
@@ -358,14 +373,24 @@ export default function Calculator() {
                 onClose={() => setModalCurrencyOpen(false)}
                 heightRatio={0.4}
             >
-                <TextMalet style={styles.modalTitle}>Elegir moneda</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('calculator.chooseCurrency')}</TextMalet>
 
                 {currencyOptions.map(cur => {
                     const isActive = selectedRate === cur.name;
-                    const label = cur.name === 'USD' ? 'Dólar' : 'Paralelo';
+                    const label = cur.name === 'USD' ? t('calculator.dollar') : t('calculator.parallel');
                     const sub = cur.name === 'USD'
-                        ? (dolarRate?.promedio ? `1 USD = Bs ${dolarRate.promedio.toFixed(2)}` : '—')
-                        : (paraleloRate?.promedio ? `1 USDT = Bs ${paraleloRate.promedio.toFixed(2)}` : '—');
+                        ? (dolarRate?.promedio
+                            ? t('calculator.rate', {
+                                from: 'USD',
+                                rate: formatNumberI18n(dolarRate.promedio, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                            })
+                            : '—')
+                        : (paraleloRate?.promedio
+                            ? t('calculator.rate', {
+                                from: 'USDT',
+                                rate: formatNumberI18n(paraleloRate.promedio, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                            })
+                            : '—');
                     return (
                         <TouchableOpacity
                             key={cur.name}

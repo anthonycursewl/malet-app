@@ -8,6 +8,7 @@ import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Touchabl
 import { Account } from "@/shared/entities/Account";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 // services and stores
 import { AccountCard } from "@/components/AccountCard/AccountCard";
 import ModalCurrencies from "@/components/CardCurrencies/CardCurrencies";
@@ -16,6 +17,7 @@ import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { router, useLocalSearchParams } from "expo-router";
 
 export default function EditAccount() {
+    const { t } = useTranslation('accounts');
     const { accountId } = useLocalSearchParams<{ accountId: string }>();
     const user = useAuthStore(s => s.user);
     const updateAccount = useAccountStore(s => s.updateAccount);
@@ -83,12 +85,12 @@ export default function EditAccount() {
 
     const submit = async () => {
         if (!accountDetails.name || !accountDetails.currency) {
-            Alert.alert("Error", "Por favor, completa el nombre y el tipo de moneda.");
+            Alert.alert("Error", t('edit.required'));
             return;
         }
 
         if (!accountId) {
-            Alert.alert("Error", "No se encontró el ID de la cuenta.");
+            Alert.alert("Error", t('edit.missingId'));
             return;
         }
 
@@ -97,8 +99,8 @@ export default function EditAccount() {
 
         if (updatedAccount) {
             Alert.alert(
-                'Malet | Éxito!',
-                'Tu cuenta ha sido actualizada correctamente!',
+                t('edit.successTitle'),
+                t('edit.successMessage'),
                 [
                     {
                         text: 'OK',
@@ -111,20 +113,20 @@ export default function EditAccount() {
 
     const handleDelete = () => {
         Alert.alert(
-            "¿Mover cuenta a la papelera?",
-            "Esta cuenta se moverá a la papelera. Podrás recuperarla desde allí o se eliminará para siempre en 30 días.",
+            t('edit.deleteTitle'),
+            t('edit.deleteMessage'),
             [
-                { text: "Cancelar", style: "cancel" },
+                { text: t('edit.deleteCancel'), style: "cancel" },
                 {
-                    text: "Mover a la papelera",
+                    text: t('edit.deleteConfirm'),
                     style: "destructive",
                     onPress: async () => {
                         if (!accountId) return;
                         const success = await deleteAccount(accountId);
                         if (success) {
                             Alert.alert(
-                                'Malet | Éxito',
-                                'Cuenta movida a la papelera correctamente.',
+                                t('edit.deleteSuccessTitle'),
+                                t('edit.deleteSuccessMessage'),
                                 [{ text: 'OK', onPress: () => router.back() }]
                             );
                         }
@@ -149,10 +151,10 @@ export default function EditAccount() {
                     <View style={styles.header}>
                         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                             <TextMalet style={styles.backText}>←</TextMalet>
-                            <TextMalet style={styles.backText}>Volver</TextMalet>
+                            <TextMalet style={styles.backText}>{t('edit.back')}</TextMalet>
                         </TouchableOpacity>
 
-                        <TextMalet style={styles.textTitle}>Editar cuenta</TextMalet>
+                        <TextMalet style={styles.textTitle}>{t('edit.title')}</TextMalet>
                     </View>
 
                     <AccountCard
@@ -162,25 +164,25 @@ export default function EditAccount() {
 
                     <View style={styles.formContainer}>
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.inputLabel}>Nombre de la cuenta</TextMalet>
+                            <TextMalet style={styles.inputLabel}>{t('edit.nameLabel')}</TextMalet>
                             <Input
                                 value={accountDetails.name}
                                 onChangeText={(text) => handleTextChange('name', text)}
-                                placeholder="Ej: Ahorros para viaje"
+                                placeholder={t('edit.namePlaceholder')}
                             />
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.inputLabel}>Tipo de Moneda</TextMalet>
+                            <TextMalet style={styles.inputLabel}>{t('edit.currencyLabel')}</TextMalet>
                             <TouchableOpacity onPress={() => setModalCurrencyOpen(true)}>
                                 <TextMalet style={styles.inputText}>
-                                    {accountDetails.currency || 'Seleccionar moneda'}
+                                    {accountDetails.currency || t('edit.currencyPlaceholder')}
                                 </TextMalet>
                             </TouchableOpacity>
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.inputLabel}>Balance actual</TextMalet>
+                            <TextMalet style={styles.inputLabel}>{t('edit.balanceLabel')}</TextMalet>
                             <Input
                                 value={balanceInput}
                                 onChangeText={handleBalanceChange}
@@ -188,14 +190,14 @@ export default function EditAccount() {
                                 keyboardType="decimal-pad"
                             />
                             <TextMalet style={styles.helperText}>
-                                Actualiza el balance solo si es necesario corregir un error.
+                                {t('edit.balanceHelper')}
                             </TextMalet>
                         </View>
 
                         <View style={styles.dangerZone}>
-                            <TextMalet style={styles.dangerTitle}>Zona de peligro</TextMalet>
+                            <TextMalet style={styles.dangerTitle}>{t('edit.dangerTitle')}</TextMalet>
                             <TouchableOpacity style={styles.deleteButton} onPress={handleDelete} disabled={loading}>
-                                <TextMalet style={styles.deleteButtonText}>Mover cuenta a la papelera</TextMalet>
+                                <TextMalet style={styles.deleteButtonText}>{t('edit.deleteButton')}</TextMalet>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -205,7 +207,7 @@ export default function EditAccount() {
                     <Button
                         loading={loading}
                         disabled={loading}
-                        text="Guardar cambios"
+                        text={t('edit.submit')}
                         style={styles.createButton}
                         onPress={submit}
                     />

@@ -12,6 +12,7 @@ import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useWalletStore } from "@/shared/stores/useWalletStore";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, Animated, AppState } from 'react-native';
 
 interface HistoryFetchParams {
@@ -22,6 +23,7 @@ interface HistoryFetchParams {
 }
 
 export function useTransactions() {
+    const { t, i18n } = useTranslation('wallet');
     const user = useAuthStore(s => s.user);
     const [firstMount, setFirstMount] = useState(true);
     const [isReady, setIsReady] = useState(false);
@@ -68,7 +70,7 @@ export function useTransactions() {
     }, [syncMaxMonth]);
 
     const monthBounds = useMemo(() => getMonthBounds(selectedMonth), [selectedMonth]);
-    const monthLabel = useMemo(() => getMonthLabel(selectedMonth), [selectedMonth]);
+    const monthLabel = useMemo(() => getMonthLabel(selectedMonth), [selectedMonth, i18n.language]);
     const isCurrentMonth = useMemo(
         () => isSameMonth(selectedMonth, maxMonth),
         [selectedMonth, maxMonth],
@@ -410,6 +412,6 @@ export function useTransactions() {
         filterDeleted,
 
         hasActiveFilters,
-        buttonText: selectedAccount ? `${selectedAccount.name} ${selectedAccount.currency}` : 'Seleccionar cuenta'
+        buttonText: selectedAccount ? `${selectedAccount.name} ${selectedAccount.currency}` : t('transactions.selectAccountShort')
     };
 }

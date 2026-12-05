@@ -1,4 +1,5 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatDateTime, formatNumber } from '@/shared/i18n/format';
 import { getCurrencyIcon } from '@/shared/services/currency/currencyService';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
 import { useWalletStore } from '@/shared/stores/useWalletStore';
@@ -12,11 +13,13 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BadgeDollarSign, RefreshCw, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Share, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useToastStore } from '@/shared/stores/useToastStore';
 import { usePrivacyStore } from '@/shared/stores/usePrivacyStore';
 
 export default function TransactionDetail() {
+  const { t } = useTranslation('wallet');
   const { transaction_id } = useLocalSearchParams();
   const router = useRouter();
   const [isCompleting, setIsCompleting] = useState(false);
@@ -36,11 +39,11 @@ export default function TransactionDetail() {
   if (!transaction) {
     return (
       <View style={[styles.container, styles.centerContent]}>
-        <Stack.Screen options={{ title: 'Detalle' }} />
+        <Stack.Screen options={{ title: t('transactions.detail.screenTitle') }} />
         <MaterialIcons name="error-outline" size={48} color={colors.text.secondary} />
-        <TextMalet style={styles.notFoundText}>Transacción no encontrada</TextMalet>
+        <TextMalet style={styles.notFoundText}>{t('transactions.detail.notFound')}</TextMalet>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <TextMalet style={styles.backButtonText}>Volver</TextMalet>
+          <TextMalet style={styles.backButtonText}>{t('transactions.detail.back')}</TextMalet>
         </TouchableOpacity>
       </View>
     );
@@ -52,76 +55,75 @@ export default function TransactionDetail() {
   let statusColor = colors.success.main;
   let statusBg = '#E8F5E9';
   let statusIcon: keyof typeof MaterialIcons.glyphMap = 'arrow-downward';
-  let statusText = 'INGRESO COMPLETADO';
+  let statusText = t('transactions.detail.statusIncome');
   let gradientColors: readonly [string, string] = ['rgba(120, 255, 165, 0.12)', 'rgba(141, 255, 184, 0)'];
 
   if (isExpense) {
     statusColor = colors.error.main;
     statusBg = '#FFEBEE';
     statusIcon = 'arrow-upward';
-    statusText = 'GASTO REALIZADO';
+    statusText = t('transactions.detail.statusExpense');
     gradientColors = ['rgba(255, 82, 82, 0.12)', 'rgba(255, 82, 82, 0)'];
   } else if (isPending) {
     statusColor = '#F5C842';
     statusBg = '#FFF8E1';
     statusIcon = 'schedule';
-    statusText = 'PAGO PENDIENTE';
+    statusText = t('transactions.detail.statusPending');
     gradientColors = ['rgba(245, 200, 66, 0.12)', 'rgba(245, 200, 66, 0)'];
   }
 
-  const amountParts = parseFloat(transaction.amount).toFixed(2).split('.');
-  const amountInteger = amountParts[0];
-  const amountDecimal = amountParts[1];
-
-  const formatDate = (dateString: Date | string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString('es-ES', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    }).replace(',', ' -');
-  };
+  const formattedAmount = formatNumber(parseFloat(transaction.amount), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const amountSeparatorIndex = Math.max(formattedAmount.lastIndexOf('.'), formattedAmount.lastIndexOf(','));
+  const amountInteger = amountSeparatorIndex >= 0 ? formattedAmount.slice(0, amountSeparatorIndex) : formattedAmount;
+  const amountDecimal = amountSeparatorIndex >= 0 ? formattedAmount.slice(amountSeparatorIndex + 1) : '';
 
   const formatAccountInfo = () => {
     if (transactionsHidden) return '••••••';
-    if (!account) return 'Desconocida';
+    if (!account) return t('transactions.detail.unknownAccount');
     const maskedId = account.id.slice(0, 4) + ' ****';
     return `${account.name} • ${maskedId}`;
   };
 
   const handleShare = async () => {
     try {
+      const amount = transactionsHidden
+        ? '$••••'
+        : `$${formatNumber(parseFloat(transaction.amount), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       await Share.share({
-        message: `Comprobante de transacción Malet\n\nMonto: ${transactionsHidden ? '$••••' : `$${transaction.amount}`}\nFecha: ${formatDate(transaction.issued_at)}\nRef: ${transaction.id}`,
+        message: t('transactions.detail.shareMessage', {
+          amount,
+          date: formatDateTime(transaction.issued_at),
+          reference: transaction.id,
+        }),
       });
     } catch (error) {
-      useToastStore.getState().add({ type: 'error', message: 'No se pudo compartir la transacción' });
+      useToastStore.getState().add({ type: 'error', message: t('transactions.detail.shareError') });
     }
   };
 
   const handleCopyId = async () => {
     await Clipboard.setStringAsync(transaction.index_id.toString());
-    useToastStore.getState().add({ type: 'success', message: 'ID de transacción copiado al portapapeles' });
+    useToastStore.getState().add({ type: 'success', message: t('transactions.detail.copySuccess') });
   };
 
 
   const handleDelete = () => {
     const toastId = useToastStore.getState().add({
       type: 'info',
-      message: '¿Eliminar esta transacción?',
+      message: t('transactions.detail.deleteConfirm'),
       duration: 0,
-      actionLabel: 'Eliminar',
+      actionLabel: t('transactions.detail.delete'),
       onAction: async () => {
-        useToastStore.getState().update(toastId, { type: 'loading', message: 'Eliminando transacción...', actionLabel: undefined, onAction: undefined, duration: 0 });
+        useToastStore.getState().update(toastId, { type: 'loading', message: t('transactions.detail.deleting'), actionLabel: undefined, onAction: undefined, duration: 0 });
         const success = await deleteTransaction(transaction.index_id.toString());
         if (!success) {
-          useToastStore.getState().update(toastId, { type: 'error', message: 'No se ha podido eliminar la transacción.', duration: 3000 });
+          useToastStore.getState().update(toastId, { type: 'error', message: t('transactions.detail.deleteError'), duration: 3000 });
           return;
         }
-        useToastStore.getState().update(toastId, { type: 'success', message: 'Transacción eliminada correctamente.', duration: 2000 });
+        useToastStore.getState().update(toastId, { type: 'success', message: t('transactions.detail.deleteSuccess'), duration: 2000 });
         getAllAccountsByUserId({ refresh: true });
         setTimeout(() => router.back(), 500);
       },
@@ -131,10 +133,10 @@ export default function TransactionDetail() {
   const handleRestore = async () => {
     const success = await restoreTransaction(transaction.index_id.toString());
     if (!success) {
-      useToastStore.getState().add({ type: 'error', message: 'No se ha podido restaurar la transacción.' });
+      useToastStore.getState().add({ type: 'error', message: t('transactions.detail.restoreError') });
       return;
     }
-    useToastStore.getState().add({ type: 'success', message: 'Transacción restaurada correctamente.' });
+    useToastStore.getState().add({ type: 'success', message: t('transactions.detail.restoreSuccess') });
     getAllAccountsByUserId({ refresh: true });
     router.back();
   };
@@ -149,9 +151,10 @@ export default function TransactionDetail() {
         type
       );
       getAllAccountsByUserId({ refresh: true });
-      useToastStore.getState().add({ type: 'success', message: `Transacción marcada como ${type === 'expense' ? 'Egreso' : 'Ingreso'}` });
+      const typeLabel = type === 'expense' ? t('transactions.detail.expense') : t('transactions.detail.income');
+      useToastStore.getState().add({ type: 'success', message: t('transactions.detail.completeSuccess', { type: typeLabel }) });
     } else {
-      useToastStore.getState().add({ type: 'error', message: 'No se ha podido procesar el cambio en el servidor.' });
+      useToastStore.getState().add({ type: 'error', message: t('transactions.detail.completeError') });
     }
     setIsCompleting(false);
   };
@@ -215,7 +218,7 @@ export default function TransactionDetail() {
             <View style={styles.securityContainer}>
               <View style={styles.securityPill}>
                 <TextMalet style={styles.securityText}>
-                  Esta transacción ha sido verificada por
+                  {t('transactions.detail.verifiedBy')}
                 </TextMalet>
                 <MaskedView
                   style={styles.maskedView}
@@ -239,14 +242,14 @@ export default function TransactionDetail() {
           {/* Details Section */}
           <View style={styles.detailsSection}>
             <View style={styles.detailRow}>
-              <TextMalet style={styles.detailLabel}>Fecha y Hora</TextMalet>
-              <TextMalet style={styles.detailValue}>{formatDate(transaction.issued_at)}</TextMalet>
+              <TextMalet style={styles.detailLabel}>{t('transactions.detail.dateTime')}</TextMalet>
+              <TextMalet style={styles.detailValue}>{formatDateTime(transaction.issued_at)}</TextMalet>
             </View>
 
             <View style={styles.separator} />
 
             <View style={styles.detailRow}>
-              <TextMalet style={styles.detailLabel}>Cuenta</TextMalet>
+              <TextMalet style={styles.detailLabel}>{t('transactions.detail.account')}</TextMalet>
               <View style={styles.accountValueContainer}>
                 <Image source={{ uri: getCurrencyIcon(transaction.currency_code) }} style={{ width: 18, height: 18 }} />
                 <TextMalet style={styles.detailValue}>{formatAccountInfo()}</TextMalet>
@@ -256,14 +259,14 @@ export default function TransactionDetail() {
             <View style={styles.separator} />
 
             <View style={styles.detailRow}>
-              <TextMalet style={styles.detailLabel}>ID de Referencia</TextMalet>
+              <TextMalet style={styles.detailLabel}>{t('transactions.detail.referenceId')}</TextMalet>
               <TextMalet style={styles.detailValue} numberOfLines={1} ellipsizeMode="middle">
                 {transaction.id}
               </TextMalet>
             </View>
 
             <View style={styles.detailRow}>
-              <TextMalet style={styles.detailLabel}>ID de Transacción</TextMalet>
+              <TextMalet style={styles.detailLabel}>{t('transactions.detail.transactionId')}</TextMalet>
 
               <View style={styles.accountValueContainer}>
                 <TouchableOpacity style={styles.copyButton} onPress={handleCopyId}>
@@ -278,14 +281,18 @@ export default function TransactionDetail() {
             <View style={styles.separator} />
 
             <View style={styles.detailRow}>
-              <TextMalet style={styles.detailLabel}>Tipo</TextMalet>
+              <TextMalet style={styles.detailLabel}>{t('transactions.detail.type')}</TextMalet>
               <TextMalet style={styles.detailValue}>
-                {isPending ? 'Pendiente' : (isExpense ? 'Gasto' : 'Ingreso')}
+                {isPending
+                  ? t('transactions.detail.typePending')
+                  : isExpense
+                    ? t('transactions.detail.typeExpense')
+                    : t('transactions.detail.typeIncome')}
               </TextMalet>
             </View>
 
             <View style={styles.detailRow}>
-              <TextMalet style={styles.detailLabel}>Etiquetas</TextMalet>
+              <TextMalet style={styles.detailLabel}>{t('transactions.detail.tags')}</TextMalet>
               <View style={styles.tagsContainer}>
                 {transactionsHidden ? (
                   <TextMalet style={styles.detailValue}>••••••</TextMalet>
@@ -303,7 +310,7 @@ export default function TransactionDetail() {
                     );
                   })
                 ) : (
-                  <TextMalet style={styles.detailValue}>Sin etiquetas</TextMalet>
+                  <TextMalet style={styles.detailValue}>{t('transactions.detail.noTags')}</TextMalet>
                 )}
               </View>
             </View>
@@ -315,28 +322,28 @@ export default function TransactionDetail() {
             <View style={styles.pendingActionsContainer}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6 }}>
                 <BadgeDollarSign size={20} />
-                <TextMalet style={styles.pendingActionsTitle}>Finalizar Transacción</TextMalet>
+                <TextMalet style={styles.pendingActionsTitle}>{t('transactions.detail.finishTitle')}</TextMalet>
               </View>
 
               <TextMalet style={styles.pendingActionsDescription}>
-                Selecciona la categoría real para cerrar este pago pendiente:
+                {t('transactions.detail.finishDescription')}
               </TextMalet>
               <View style={styles.pendingButtonsRow}>
                 {isCompleting ? (
                   <View style={{ padding: 12, width: '100%', alignItems: 'center' }}>
                     <ActivityIndicator size="small" color={colors.primary.main} />
-                    <TextMalet style={{ marginTop: 8, color: colors.text.secondary, fontSize: 13 }}>Procesando...</TextMalet>
+                    <TextMalet style={{ marginTop: 8, color: colors.text.secondary, fontSize: 13 }}>{t('transactions.detail.processing')}</TextMalet>
                   </View>
                 ) : (
                   <>
                     <TouchableOpacity style={styles.btnExpense} onPress={() => handleComplete('expense')}>
                       <MaterialIcons name="arrow-upward" size={20} color={colors.error.main} />
-                      <TextMalet style={[styles.btnActionText, { color: colors.error.main }]}>Egreso</TextMalet>
+                      <TextMalet style={[styles.btnActionText, { color: colors.error.main }]}>{t('transactions.detail.expense')}</TextMalet>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.btnIncome} onPress={() => handleComplete('saving')}>
                       <MaterialIcons name="arrow-downward" size={20} color={colors.success.main} />
-                      <TextMalet style={[styles.btnActionText, { color: colors.success.main }]}>Ingreso</TextMalet>
+                      <TextMalet style={[styles.btnActionText, { color: colors.success.main }]}>{t('transactions.detail.income')}</TextMalet>
                     </TouchableOpacity>
                   </>
                 )}
@@ -348,15 +355,25 @@ export default function TransactionDetail() {
           <View style={styles.actionsSection}>
             <TouchableOpacity style={styles.shareButton} onPress={handleShare}>
               <MaterialIcons name="share" size={20} color="#fff" />
-              <TextMalet style={styles.shareButtonText}>Compartir Recibo</TextMalet>
+              <TextMalet style={styles.shareButtonText}>{t('transactions.detail.share')}</TextMalet>
             </TouchableOpacity>
 
             {transaction.deleted_at ? (
-              <TouchableOpacity onPress={handleRestore} style={styles.restoreButton}>
+              <TouchableOpacity
+                onPress={handleRestore}
+                style={styles.restoreButton}
+                accessibilityRole="button"
+                accessibilityLabel={t('transactions.detail.restore')}
+              >
                 <RefreshCw size={20} color="#fff" />
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
+              <TouchableOpacity
+                onPress={handleDelete}
+                style={styles.deleteButton}
+                accessibilityRole="button"
+                accessibilityLabel={t('transactions.detail.delete')}
+              >
                 <Trash2 size={20} color="#fff" />
               </TouchableOpacity>
             )}

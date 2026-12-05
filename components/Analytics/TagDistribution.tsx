@@ -1,8 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, StyleSheet } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatNumber, formatPercent } from '@/shared/i18n/format';
 import { TagBreakdown } from '@/shared/services/wallet/analytics.service';
-import { colors } from '@/shared/theme/colors';
 
 interface TagDistributionProps {
   tags: TagBreakdown[];
@@ -30,7 +31,7 @@ function TagSection({ title, tags }: { title: string; tags: TagBreakdown[] }) {
                 <TextMalet style={styles.tagName} numberOfLines={1}>
                   {tag.tag_name}
                 </TextMalet>
-                <TextMalet style={styles.tagPct}>{pct.toFixed(0)}%</TextMalet>
+                <TextMalet style={styles.tagPct}>{formatPercent(pct / 100, { maximumFractionDigits: 0 })}</TextMalet>
               </View>
               <View style={styles.barTrack}>
                 <View
@@ -44,7 +45,7 @@ function TagSection({ title, tags }: { title: string; tags: TagBreakdown[] }) {
                 />
               </View>
               <TextMalet style={styles.tagAmount}>
-                ${tag.total.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ${formatNumber(tag.total, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </TextMalet>
             </View>
           );
@@ -55,10 +56,11 @@ function TagSection({ title, tags }: { title: string; tags: TagBreakdown[] }) {
 }
 
 export default function TagDistribution({ tags }: TagDistributionProps) {
+  const { t } = useTranslation('analytics');
   if (!tags.length) {
     return (
       <View style={styles.empty}>
-        <TextMalet style={styles.emptyText}>Sin etiquetas en este periodo</TextMalet>
+        <TextMalet style={styles.emptyText}>{t('tags.empty')}</TextMalet>
       </View>
     );
   }
@@ -73,8 +75,8 @@ export default function TagDistribution({ tags }: TagDistributionProps) {
 
   return (
     <View style={styles.container}>
-      <TagSection title="Egresos" tags={expenseTags} />
-      <TagSection title="Ingresos" tags={incomeTags} />
+      <TagSection title={t('tags.expenses')} tags={expenseTags} />
+      <TagSection title={t('tags.income')} tags={incomeTags} />
     </View>
   );
 }

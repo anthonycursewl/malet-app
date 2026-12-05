@@ -5,6 +5,7 @@ import { parseAccountNumber } from "@/shared/services/wallet/parseAccountNumber"
 import IconAt from "@/svgs/dashboard/IconAt";
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from 'react-native';
 
 interface AccountCardProps {
@@ -13,6 +14,7 @@ interface AccountCardProps {
 }
 
 export const AccountCard = memo(({ user, selectedAccount }: AccountCardProps) => {
+    const { t } = useTranslation('accounts');
     const parsedAccountNumber = useMemo(() => parseAccountNumber(selectedAccount?.id || '0000 0000 0000'), [selectedAccount]);
 
     return (
@@ -45,9 +47,9 @@ export const AccountCard = memo(({ user, selectedAccount }: AccountCardProps) =>
 
                 <View style={styles.cardFooter}>
                     <View>
-                        <TextMalet style={styles.cardHolder}>Malet-owner</TextMalet>
+                        <TextMalet style={styles.cardHolder}>{t('card.owner')}</TextMalet>
                         <TextMalet style={styles.cardName} numberOfLines={1}>
-                            {user?.name?.toUpperCase() || 'USUARIO'}
+                            {user?.name?.toUpperCase() || t('common:states.userFallback').toUpperCase()}
                         </TextMalet>
                     </View>
                     <IconAt width={30} height={30} fill="#343A40" />

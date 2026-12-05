@@ -1,25 +1,27 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatNumber, formatPercent } from '@/shared/i18n/format';
 import { AnalyticsSummary } from '@/shared/services/wallet/analytics.service';
 import { colors } from '@/shared/theme/colors';
 
 const TYPE_ORDER = [
-  { type: 'expense', label: 'Egresos', color: 'rgba(0,0,0,0.55)' },
-  { type: 'saving', label: 'Ingresos', color: 'rgba(0,0,0,0.88)' },
-  { type: 'pending_payment', label: 'Pendientes', color: 'rgba(0,0,0,0.3)' },
+  { type: 'expense', labelKey: 'expenses', color: 'rgba(0,0,0,0.55)' },
+  { type: 'saving', labelKey: 'income', color: 'rgba(0,0,0,0.88)' },
+  { type: 'pending_payment', labelKey: 'pending', color: 'rgba(0,0,0,0.3)' },
 ] as const;
 
 function formatCompactAmount(value: number): string {
   const safe = Number.isFinite(value) ? Math.abs(value) : 0;
-  if (safe >= 1_000_000) return `$${(safe / 1_000_000).toFixed(1)}M`;
-  if (safe >= 1_000) return `$${(safe / 1_000).toFixed(1)}K`;
-  return `$${safe.toLocaleString('en', { maximumFractionDigits: 0 })}`;
+  if (safe >= 1_000_000) return `$${formatNumber(safe / 1_000_000, { maximumFractionDigits: 1 })}M`;
+  if (safe >= 1_000) return `$${formatNumber(safe / 1_000, { maximumFractionDigits: 1 })}K`;
+  return `$${formatNumber(safe, { maximumFractionDigits: 0 })}`;
 }
 
 function formatFullAmount(value: number): string {
   const safe = Number.isFinite(value) ? Math.abs(value) : 0;
-  return `$${safe.toLocaleString('en', {
+  return `$${formatNumber(safe, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -34,12 +36,14 @@ interface TypeBreakdownProps {
  * Reutiliza `summary.by_type`; no dispara peticiones propias.
  */
 export default function TypeBreakdown({ summary }: TypeBreakdownProps) {
+  const { t } = useTranslation('analytics');
   const { rows, grandTotal } = useMemo(() => {
     const byType = Array.isArray(summary.by_type) ? summary.by_type : [];
     const nextRows = TYPE_ORDER.map((item) => {
       const match = byType.find((entry) => entry.type === item.type);
       return {
         ...item,
+        label: t(`types.${item.labelKey}`),
         total: Number(match?.total) || 0,
         count: Number(match?.count) || 0,
       };
@@ -49,13 +53,13 @@ export default function TypeBreakdown({ summary }: TypeBreakdownProps) {
       rows: nextRows,
       grandTotal: nextRows.reduce((sum, row) => sum + row.total, 0),
     };
-  }, [summary.by_type]);
+  }, [summary.by_type, t]);
 
   if (grandTotal === 0) {
     return (
       <View style={styles.empty}>
         <TextMalet style={styles.emptyText}>
-          Sin movimientos por tipo en este período.
+          {t('types.empty')}
         </TextMalet>
       </View>
     );
@@ -74,7 +78,12 @@ export default function TypeBreakdown({ summary }: TypeBreakdownProps) {
             key={row.type}
             style={styles.row}
             accessible
-            accessibilityLabel={`${row.label}: ${formatFullAmount(row.total)} en ${row.count} movimientos, ${percentage.toFixed(0)} por ciento del total`}
+            accessibilityLabel={t('types.accessibility', {
+              label: row.label,
+              amount: formatFullAmount(row.total),
+              count: row.count,
+              percent: Math.round(percentage),
+            })}
           >
             <View style={styles.rowHeader}>
               <TextMalet style={styles.label}>{row.label}</TextMalet>
@@ -89,7 +98,10 @@ export default function TypeBreakdown({ summary }: TypeBreakdownProps) {
               />
             </View>
             <TextMalet style={styles.meta}>
-              {row.count.toLocaleString('en')} mov. · {percentage.toFixed(0)}%
+              {t('types.meta', {
+                count: row.count,
+                percent: formatPercent(percentage / 100, { maximumFractionDigits: 0 }),
+              })}
             </TextMalet>
           </View>
         );

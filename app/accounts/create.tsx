@@ -8,6 +8,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, S
 import { Account } from "@/shared/entities/Account";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 // svgs
 import AccountCard from "@/components/AccountCard/AccountCard";
 import ModalCurrencies from "@/components/CardCurrencies/CardCurrencies";
@@ -16,6 +17,7 @@ import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { router } from "expo-router";
 
 export default function Create() {
+    const { t } = useTranslation('accounts');
     const user = useAuthStore(s => s.user);
     const createAccount = useAccountStore(s => s.createAccount);
     const loading = useAccountStore(s => s.loading);
@@ -66,13 +68,13 @@ export default function Create() {
 
     const submit = async () => {
         if (!accountDetails.name || !accountDetails.currency) {
-            alert("Por favor, completa el nombre y el tipo de moneda.");
+            alert(t('create.required'));
             return;
         }
         console.log("Enviando datos de la cuenta:", accountDetails);
         const account = await createAccount(accountDetails)
         if (account) {
-            Alert.alert('Malet | Éxito!', 'Tu cuenta ha sido creada correctamente!')
+            Alert.alert(t('create.successTitle'), t('create.successMessage'))
 
             if (router.canGoBack()) {
                 router.back()
@@ -94,7 +96,7 @@ export default function Create() {
                     keyboardShouldPersistTaps="handled"
                 >
                     <View style={styles.header}>
-                        <TextMalet style={styles.textTitle}>Crear cuenta de Mallet</TextMalet>
+                        <TextMalet style={styles.textTitle}>{t('create.title')}</TextMalet>
                     </View>
 
                     <AccountCard
@@ -112,16 +114,16 @@ export default function Create() {
 
                     <View style={styles.formContainer}>
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.inputLabel}>Nombre de la cuenta</TextMalet>
+                            <TextMalet style={styles.inputLabel}>{t('create.nameLabel')}</TextMalet>
                             <Input
                                 value={accountDetails.name}
                                 onChangeText={(text) => handleTextChange('name', text)}
-                                placeholder="Ej: Ahorros para viaje"
+                                placeholder={t('create.namePlaceholder')}
                             />
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.inputLabel}>Tipo de Moneda</TextMalet>
+                            <TextMalet style={styles.inputLabel}>{t('create.currencyLabel')}</TextMalet>
 
                             <TouchableOpacity
                                 style={styles.currencyButton}
@@ -131,7 +133,7 @@ export default function Create() {
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.inputLabel}>Balance inicial (opcional)</TextMalet>
+                            <TextMalet style={styles.inputLabel}>{t('create.initialBalance')}</TextMalet>
                             <Input
                                 value={balanceInput}
                                 onChangeText={handleBalanceChange}
@@ -146,7 +148,7 @@ export default function Create() {
                     {loading ?
                         <ActivityIndicator size={20} color={'#000'} /> :
                         <Button
-                            text="Crear cuenta"
+                            text={t('create.submit')}
                             style={styles.createButton}
                             onPress={submit}
                         />

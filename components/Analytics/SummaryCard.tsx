@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatNumber } from '@/shared/i18n/format';
 import { colors } from '@/shared/theme/colors';
 
 interface SummaryCardProps {
@@ -14,8 +15,8 @@ interface SummaryCardProps {
 
 export default function SummaryCard({ label, amount, color, icon, position, format = 'currency' }: SummaryCardProps) {
   const formatted = format === 'integer'
-    ? Math.round(Math.abs(amount)).toLocaleString('en')
-    : `$${Math.abs(amount).toLocaleString('en', {
+    ? formatNumber(Math.round(Math.abs(amount)), { maximumFractionDigits: 0 })
+    : `$${formatNumber(Math.abs(amount), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })}`;

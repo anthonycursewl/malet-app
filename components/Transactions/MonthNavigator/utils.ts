@@ -1,17 +1,15 @@
-export const MONTH_NAMES = [
-    'Enero',
-    'Febrero',
-    'Marzo',
-    'Abril',
-    'Mayo',
-    'Junio',
-    'Julio',
-    'Agosto',
-    'Septiembre',
-    'Octubre',
-    'Noviembre',
-    'Diciembre',
-] as const;
+import { formatDate } from '@/shared/i18n/format';
+
+/**
+ * Nombres de mes en el idioma activo, con inicial mayúscula.
+ * Se calculan al llamar para que respeten un cambio de idioma.
+ */
+export function getMonthNames(): string[] {
+    return Array.from({ length: 12 }, (_, index) => {
+        const label = formatDate(new Date(2020, index, 1), { month: 'long' });
+        return label.charAt(0).toUpperCase() + label.slice(1);
+    });
+}
 
 export interface MonthBounds {
     start: Date;
@@ -50,7 +48,9 @@ export function getMonthBounds(month: Date): MonthBounds {
 }
 
 export function getMonthLabel(month: Date): string {
-    return `${MONTH_NAMES[month.getMonth()]} ${month.getFullYear()}`;
+    const name = formatDate(month, { month: 'long' });
+    const capitalized = name.charAt(0).toUpperCase() + name.slice(1);
+    return `${capitalized} ${month.getFullYear()}`;
 }
 
 export function isSameMonth(a: Date, b: Date): boolean {

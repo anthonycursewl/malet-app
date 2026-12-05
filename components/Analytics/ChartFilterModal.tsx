@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { View, TouchableOpacity, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatDate } from '@/shared/i18n/format';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { colors } from '@/shared/theme/colors';
 
@@ -19,23 +21,24 @@ export interface ChartFilterResult {
   to?: string;
 }
 
-const FILTER_OPTIONS: ChartFilterOption[] = [
-  { key: 'daily', label: 'Diario', shortLabel: 'D' },
-  { key: 'weekly', label: 'Semanal', shortLabel: 'S' },
-  { key: 'monthly', label: 'Mensual', shortLabel: 'M' },
-  { key: 'quarterly', label: 'Trimestral', shortLabel: 'T' },
-  { key: 'semestral', label: 'Semestral', shortLabel: 'S' },
-  { key: 'yearly', label: 'Anual', shortLabel: 'A' },
+const FILTER_OPTIONS: { key: ChartFilterKey; labelKey: string; shortKey: string }[] = [
+  { key: 'daily', labelKey: 'daily', shortKey: 'shortDaily' },
+  { key: 'weekly', labelKey: 'weekly', shortKey: 'shortWeekly' },
+  { key: 'monthly', labelKey: 'monthly', shortKey: 'shortMonthly' },
+  { key: 'quarterly', labelKey: 'quarterly', shortKey: 'shortQuarterly' },
+  { key: 'semestral', labelKey: 'semestral', shortKey: 'shortSemestral' },
+  { key: 'yearly', labelKey: 'yearly', shortKey: 'shortYearly' },
 ];
-
-const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-const MONTH_NAMES_FULL = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 const YEARS = Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - i);
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CHIP_WIDTH = (SCREEN_WIDTH - 80) / 3;
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
 
 interface ChartFilterModalProps {
   visible: boolean;
@@ -54,8 +57,18 @@ export default function ChartFilterModal({
   customFrom,
   customTo,
 }: ChartFilterModalProps) {
+  const { t, i18n } = useTranslation('analytics');
   const [selected, setSelected] = useState<ChartFilterKey>(currentFilter);
   const [showCustom, setShowCustom] = useState(currentFilter === 'custom');
+
+  const monthNamesShort = useMemo(
+    () => Array.from({ length: 12 }, (_, index) => capitalize(formatDate(new Date(2020, index, 1), { month: 'short' }))),
+    [i18n.language]
+  );
+  const monthNamesFull = useMemo(
+    () => Array.from({ length: 12 }, (_, index) => capitalize(formatDate(new Date(2020, index, 1), { month: 'long' }))),
+    [i18n.language]
+  );
 
   const today = new Date();
 
@@ -68,11 +81,11 @@ export default function ChartFilterModal({
     if (selected !== 'custom') return null;
     const from = new Date(fromYear, fromMonth - 1, 1);
     const to = new Date(toYear, toMonth - 1, 1);
-    if (from > to) return 'La fecha inicio debe ser anterior a la fecha final';
+    if (from > to) return t('filters.rangeOrder');
     const diffMonths = (toYear - fromYear) * 12 + (toMonth - fromMonth);
-    if (diffMonths > 60) return 'El rango no puede superar 5 años';
+    if (diffMonths > 60) return t('filters.rangeMax');
     return null;
-  }, [selected, fromYear, fromMonth, toYear, toMonth]);
+  }, [selected, fromYear, fromMonth, toYear, toMonth, t]);
 
   const handleSelect = (key: ChartFilterKey) => {
     setSelected(key);
@@ -100,7 +113,7 @@ export default function ChartFilterModal({
       <View style={styles.inner}>
         <View style={styles.header}>
           <Calendar size={18} color={colors.common.malet} />
-          <TextMalet style={styles.title}>Período del gráfico</TextMalet>
+          <TextMalet style={styles.title}>{t('filters.title')}</TextMalet>
         </View>
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -115,10 +128,10 @@ export default function ChartFilterModal({
                   activeOpacity={0.7}
                 >
                   <TextMalet style={[styles.chipShort, isActive && styles.chipShortActive]}>
-                    {opt.shortLabel}
+                    {t(`filters.${opt.shortKey}`)}
                   </TextMalet>
                   <TextMalet style={[styles.chipLabel, isActive && styles.chipLabelActive]}>
-                    {opt.label}
+                    {t(`filters.${opt.labelKey}`)}
                   </TextMalet>
                 </TouchableOpacity>
               );
@@ -132,14 +145,14 @@ export default function ChartFilterModal({
           >
             <Calendar size={15} color={selected === 'custom' ? colors.common.white : colors.common.malet} />
             <TextMalet style={[styles.customBtnText, selected === 'custom' && styles.customBtnTextActive]}>
-              Rango personalizado
+              {t('filters.customRange')}
             </TextMalet>
           </TouchableOpacity>
 
           {showCustom && (
             <View style={styles.customSection}>
               <View style={styles.dateGroup}>
-                <TextMalet style={styles.dateLabel}>Desde</TextMalet>
+                <TextMalet style={styles.dateLabel}>{t('filters.from')}</TextMalet>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pickerContent}>
                   {YEARS.map((y) => (
                     <TouchableOpacity
@@ -161,7 +174,7 @@ export default function ChartFilterModal({
                       activeOpacity={0.7}
                     >
                       <TextMalet style={[styles.pillText, fromMonth === m && styles.pillTextActive]}>
-                        {MONTH_NAMES[m - 1]}
+                        {monthNamesShort[m - 1]}
                       </TextMalet>
                     </TouchableOpacity>
                   ))}
@@ -175,7 +188,7 @@ export default function ChartFilterModal({
               </View>
 
               <View style={styles.dateGroup}>
-                <TextMalet style={styles.dateLabel}>Hasta</TextMalet>
+                <TextMalet style={styles.dateLabel}>{t('filters.to')}</TextMalet>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pickerContent}>
                   {YEARS.map((y) => (
                     <TouchableOpacity
@@ -197,7 +210,7 @@ export default function ChartFilterModal({
                       activeOpacity={0.7}
                     >
                       <TextMalet style={[styles.pillText, toMonth === m && styles.pillTextActive]}>
-                        {MONTH_NAMES[m - 1]}
+                        {monthNamesShort[m - 1]}
                       </TextMalet>
                     </TouchableOpacity>
                   ))}
@@ -211,7 +224,7 @@ export default function ChartFilterModal({
               ) : (
                 <View style={styles.previewContainer}>
                   <TextMalet style={styles.previewText}>
-                    {MONTH_NAMES_FULL[fromMonth - 1]} {fromYear} → {MONTH_NAMES_FULL[toMonth - 1]} {toYear}
+                    {monthNamesFull[fromMonth - 1]} {fromYear} → {monthNamesFull[toMonth - 1]} {toYear}
                   </TextMalet>
                 </View>
               )}
@@ -227,7 +240,7 @@ export default function ChartFilterModal({
               disabled={!!customRangeError}
               activeOpacity={0.7}
             >
-              <TextMalet style={styles.applyBtnText}>Aplicar rango</TextMalet>
+              <TextMalet style={styles.applyBtnText}>{t('filters.apply')}</TextMalet>
             </TouchableOpacity>
           </View>
         )}

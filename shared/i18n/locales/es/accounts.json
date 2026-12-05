@@ -1,0 +1,52 @@
+{
+  "create": {
+    "title": "Crear cuenta de Malet",
+    "nameLabel": "Nombre de la cuenta",
+    "namePlaceholder": "Ej: Ahorros para viaje",
+    "currencyLabel": "Tipo de moneda",
+    "initialBalance": "Balance inicial (opcional)",
+    "submit": "Crear cuenta",
+    "required": "Por favor, completa el nombre y el tipo de moneda.",
+    "successTitle": "Malet | ¡Éxito!",
+    "successMessage": "¡Tu cuenta ha sido creada correctamente!"
+  },
+  "edit": {
+    "back": "Volver",
+    "title": "Editar cuenta",
+    "nameLabel": "Nombre de la cuenta",
+    "namePlaceholder": "Ej: Ahorros para viaje",
+    "currencyLabel": "Tipo de moneda",
+    "currencyPlaceholder": "Seleccionar moneda",
+    "balanceLabel": "Balance actual",
+    "balanceHelper": "Actualiza el balance solo si es necesario corregir un error.",
+    "dangerTitle": "Zona de peligro",
+    "deleteButton": "Mover cuenta a la papelera",
+    "submit": "Guardar cambios",
+    "required": "Por favor, completa el nombre y el tipo de moneda.",
+    "missingId": "No se encontró el ID de la cuenta.",
+    "successTitle": "Malet | ¡Éxito!",
+    "successMessage": "¡Tu cuenta ha sido actualizada correctamente!",
+    "deleteTitle": "¿Mover cuenta a la papelera?",
+    "deleteMessage": "Esta cuenta se moverá a la papelera. Podrás recuperarla desde allí o se eliminará para siempre en 30 días.",
+    "deleteCancel": "Cancelar",
+    "deleteConfirm": "Mover a la papelera",
+    "deleteSuccessTitle": "Malet | Éxito",
+    "deleteSuccessMessage": "Cuenta movida a la papelera correctamente."
+  },
+  "trash": {
+    "title": "Papelera de cuentas",
+    "back": "Volver",
+    "description": "Las cuentas aquí se eliminarán definitivamente después de 30 días de su borrado lógico.",
+    "emptyTitle": "Papelera vacía",
+    "emptyText": "No hay cuentas en la papelera.",
+    "restoreTitle": "Restaurar cuenta",
+    "restoreMessage": "¿Deseas restaurar la cuenta \"{{name}}\"?",
+    "cancel": "Cancelar",
+    "restore": "Restaurar",
+    "restoreSuccessTitle": "Malet | Éxito",
+    "restoreSuccessMessage": "Cuenta restaurada correctamente."
+  },
+  "card": {
+    "owner": "Titular Malet"
+  }
+}

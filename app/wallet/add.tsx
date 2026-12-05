@@ -5,6 +5,7 @@ import { getCurrencyIcon } from "@/shared/services/currency/currencyService";
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, FlatList, Image, KeyboardAvoidingView, Platform, StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -55,6 +56,7 @@ const accountChipStyles = StyleSheet.create({
 });
 
 export default function AddWallet() {
+  const { t } = useTranslation('wallet');
   const {
     step, formData, errors, isPending, loading, tagLoading, isModalVisible, isTagModalVisible,
     tagStoreTags, selectedAccount, newTagName, newTagColor, newTagPalette,
@@ -119,7 +121,7 @@ export default function AddWallet() {
               </Animated.View>
               {step === 1 && (
                 <View style={[footerStyles.centerChip, { marginTop: 30 }]}>
-                  <Button text="Siguiente" onPress={handleNextStep1} loading={false} style={footerStyles.chipButton} labelStyle={footerStyles.chipLabel} />
+                  <Button text={t('add.next')} onPress={handleNextStep1} loading={false} style={footerStyles.chipButton} labelStyle={footerStyles.chipLabel} />
                 </View>
               )}
 
@@ -127,8 +129,8 @@ export default function AddWallet() {
               <Animated.View style={{ opacity: step2Opacity, transform: [{ translateY: step2TranslateY }], display: step === 2 ? 'flex' : 'none' }}>
                 <View style={fieldStyles.formGroup}>
                   <InputField
-                    label="Cuenta"
-                    placeholder="Seleccionar..."
+                    label={t('add.account.label')}
+                    placeholder={t('add.account.placeholder')}
                     value={selectedAccount ? `${selectedAccount.name} • ****${selectedAccount.id.slice(-4)}` : ''}
                     onPress={() => setIsModalVisible(true)}
                     error={errors.account_id}
@@ -143,7 +145,7 @@ export default function AddWallet() {
               </Animated.View>
               {step === 2 && (
                 <View style={[footerStyles.centerChip, { marginTop: 30 }]}>
-                  <Button text="Siguiente" onPress={handleNextStep2} loading={false} style={footerStyles.chipButton} labelStyle={footerStyles.chipLabel} />
+                  <Button text={t('add.next')} onPress={handleNextStep2} loading={false} style={footerStyles.chipButton} labelStyle={footerStyles.chipLabel} />
                 </View>
               )}
 
@@ -151,8 +153,8 @@ export default function AddWallet() {
               <Animated.View style={{ opacity: step3Opacity, transform: [{ translateY: step3TranslateY }], display: step === 3 ? 'flex' : 'none' }}>
                 <View style={fieldStyles.formGroup}>
                   <InputField
-                    label="Descripción"
-                    placeholder="Ej. Supermercado"
+                    label={t('add.description.label')}
+                    placeholder={t('add.description.placeholder')}
                     value={formData.name}
                     onChangeText={(v) => handleInputChange('name', v)}
                     error={errors.name}
@@ -162,7 +164,7 @@ export default function AddWallet() {
 
                 {/* Tags */}
                 <View style={{ marginTop: 10 }}>
-                  <TextMalet style={[amountStyles.labelSmall, { marginLeft: 24, marginBottom: 8 }]}>ETIQUETAS</TextMalet>
+                  <TextMalet style={[amountStyles.labelSmall, { marginLeft: 24, marginBottom: 8 }]}>{t('add.tags.label')}</TextMalet>
                   <View style={tagStyles.tagsRow}>
                     <FlatList
                       data={tagStoreTags}
@@ -170,7 +172,7 @@ export default function AddWallet() {
                       showsHorizontalScrollIndicator={false}
                       contentContainerStyle={{ gap: 8, paddingLeft: 24, paddingRight: 8 }}
                       style={{ flex: 1 }}
-                      ListEmptyComponent={<TextMalet style={{ color: '#94a3b8', fontSize: 13, paddingVertical: 4 }}>Sin etiquetas aún</TextMalet>}
+                      ListEmptyComponent={<TextMalet style={{ color: '#94a3b8', fontSize: 13, paddingVertical: 4 }}>{t('add.tags.empty')}</TextMalet>}
                       renderItem={({ item: t }) => {
                         const displayName = t.name.startsWith('#') ? t.name.toLowerCase() : '#' + t.name.toLowerCase();
                         return (
@@ -189,6 +191,8 @@ export default function AddWallet() {
                     <TouchableOpacity
                       onPress={() => setIsTagModalVisible(true)}
                       style={[tagStyles.tagChip, { borderWidth: 1, borderColor: '#e9e9e9', paddingHorizontal: 10, marginRight: 15, marginLeft: 8 }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('add.tags.add')}
                     >
                       <MaterialIcons name="add" size={18} color="#818181" />
                     </TouchableOpacity>

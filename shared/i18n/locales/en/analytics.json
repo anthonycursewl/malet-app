@@ -1,0 +1,66 @@
+{
+  "title": "Analytics",
+  "allAccounts": "All accounts",
+  "summary": {
+    "expense": "Expense",
+    "income": "Income",
+    "netFlow": "Net flow",
+    "transactions": "Transactions"
+  },
+  "trend": "Trend",
+  "chart": {
+    "empty": "No data"
+  },
+  "highlights": {
+    "title": "Highlights",
+    "subtitle": "Best day and best month in the range.",
+    "bestDay": "Best day",
+    "bestMonth": "Best month",
+    "average": "Average per active day",
+    "totalMeta": "Total {{total}} · {{count}} {{unit}} with activity",
+    "activeDay_one": "day",
+    "activeDay_other": "days",
+    "movements": "txn.",
+    "empty": "Not enough activity to highlight days or months.",
+    "accessibility": "{{kind}}: {{label}}, {{amount}} across {{count}} transactions"
+  },
+  "types": {
+    "title": "By type",
+    "subtitle": "Expenses, income, and pending items for {{month}}.",
+    "expenses": "Expenses",
+    "income": "Income",
+    "pending": "Pending",
+    "empty": "No transactions by type in this period.",
+    "unavailable": "Summary unavailable.",
+    "meta": "{{count}} txn. · {{percent}}",
+    "accessibility": "{{label}}: {{amount}} across {{count}} transactions, {{percent}} percent of the total"
+  },
+  "tags": {
+    "title": "By category",
+    "empty": "No tags in this period",
+    "expenses": "Expenses",
+    "income": "Income"
+  },
+  "filters": {
+    "title": "Chart period",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "semestral": "Semiannual",
+    "yearly": "Yearly",
+    "custom": "Range",
+    "shortDaily": "D",
+    "shortWeekly": "W",
+    "shortMonthly": "M",
+    "shortQuarterly": "Q",
+    "shortSemestral": "H",
+    "shortYearly": "Y",
+    "customRange": "Custom range",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply range",
+    "rangeOrder": "The start date must be before the end date",
+    "rangeMax": "The range cannot exceed 5 years"
+  }
+}

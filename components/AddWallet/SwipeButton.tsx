@@ -1,6 +1,7 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { MaterialIcons } from '@expo/vector-icons';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, PanResponder, View } from 'react-native';
 import { swipeStyles as styles } from './add.styles';
 
@@ -13,6 +14,7 @@ const THUMB_SIZE = 50;
 const TRACK_PADDING = 4;
 
 export const SwipeButton = ({ onSwipeComplete, loading }: SwipeButtonProps) => {
+  const { t } = useTranslation('wallet');
   const pan = useRef(new Animated.Value(0)).current;
   const widthRef = useRef(0);
   const onSwipeCompleteRef = useRef(onSwipeComplete);
@@ -107,7 +109,7 @@ export const SwipeButton = ({ onSwipeComplete, loading }: SwipeButtonProps) => {
     <View style={styles.track} onLayout={handleLayout}>
       <Animated.View style={[styles.labelContainer, { opacity: labelOpacity }]}>
         <TextMalet style={styles.label}>
-          {loading ? 'PROCESANDO...' : 'DESLIZA PARA GUARDAR'}
+          {loading ? t('add.swipe.processing') : t('add.swipe.save')}
         </TextMalet>
       </Animated.View>
       <Animated.View

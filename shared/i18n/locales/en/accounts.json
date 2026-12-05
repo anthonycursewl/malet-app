@@ -1,0 +1,52 @@
+{
+  "create": {
+    "title": "Create Malet account",
+    "nameLabel": "Account name",
+    "namePlaceholder": "E.g. Travel savings",
+    "currencyLabel": "Currency type",
+    "initialBalance": "Initial balance (optional)",
+    "submit": "Create account",
+    "required": "Please complete the name and currency type.",
+    "successTitle": "Malet | Success!",
+    "successMessage": "Your account has been created successfully!"
+  },
+  "edit": {
+    "back": "Back",
+    "title": "Edit account",
+    "nameLabel": "Account name",
+    "namePlaceholder": "E.g. Travel savings",
+    "currencyLabel": "Currency type",
+    "currencyPlaceholder": "Select currency",
+    "balanceLabel": "Current balance",
+    "balanceHelper": "Only update the balance if you need to correct an error.",
+    "dangerTitle": "Danger zone",
+    "deleteButton": "Move account to trash",
+    "submit": "Save changes",
+    "required": "Please complete the name and currency type.",
+    "missingId": "The account ID could not be found.",
+    "successTitle": "Malet | Success!",
+    "successMessage": "Your account has been updated successfully!",
+    "deleteTitle": "Move account to trash?",
+    "deleteMessage": "This account will be moved to the trash. You can restore it from there or it will be permanently deleted in 30 days.",
+    "deleteCancel": "Cancel",
+    "deleteConfirm": "Move to trash",
+    "deleteSuccessTitle": "Malet | Success",
+    "deleteSuccessMessage": "Account moved to trash successfully."
+  },
+  "trash": {
+    "title": "Account trash",
+    "back": "Back",
+    "description": "Accounts here will be permanently deleted 30 days after being soft-deleted.",
+    "emptyTitle": "Trash is empty",
+    "emptyText": "There are no accounts in the trash.",
+    "restoreTitle": "Restore account",
+    "restoreMessage": "Do you want to restore the account \"{{name}}\"?",
+    "cancel": "Cancel",
+    "restore": "Restore",
+    "restoreSuccessTitle": "Malet | Success",
+    "restoreSuccessMessage": "Account restored successfully."
+  },
+  "card": {
+    "owner": "Malet owner"
+  }
+}

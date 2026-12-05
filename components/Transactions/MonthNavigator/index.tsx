@@ -2,14 +2,15 @@ import ModalOptions from "@/components/shared/ModalOptions";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { ChevronLeft, ChevronRight, X } from "lucide-react-native";
 import React, { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { TouchableOpacity, View } from 'react-native';
 import { styles } from './styles';
 import {
     addMonths,
     getMonthLabel,
+    getMonthNames,
     isFutureMonth,
     isSameMonth,
-    MONTH_NAMES,
 } from './utils';
 
 interface MonthNavigatorProps {
@@ -29,10 +30,12 @@ export const MonthNavigator = ({
     onChangeMonth,
     onSelectCurrentMonth,
 }: MonthNavigatorProps) => {
+    const { t, i18n } = useTranslation('wallet');
     const [pickerVisible, setPickerVisible] = useState(false);
     const [pickerYear, setPickerYear] = useState(month.getFullYear());
 
-    const monthLabel = useMemo(() => getMonthLabel(month), [month]);
+    const monthLabel = useMemo(() => getMonthLabel(month), [month, i18n.language]);
+    const monthNames = useMemo(() => getMonthNames(), [i18n.language]);
     const selectedYear = month.getFullYear();
     const selectedMonthIndex = month.getMonth();
     const maxYear = maxMonth.getFullYear();
@@ -94,7 +97,7 @@ export const MonthNavigator = ({
                     style={styles.arrowButton}
                     hitSlop={HIT_SLOP}
                     accessibilityRole="button"
-                    accessibilityLabel="Mes anterior"
+                    accessibilityLabel={t('transactions.month.previous')}
                 >
                     <ChevronLeft size={20} color="rgba(0,0,0,0.6)" />
                 </TouchableOpacity>
@@ -103,7 +106,7 @@ export const MonthNavigator = ({
                     onPress={openPicker}
                     style={styles.labelButton}
                     accessibilityRole="button"
-                    accessibilityLabel={`Mes seleccionado: ${monthLabel}. Toca para elegir otro mes`}
+                    accessibilityLabel={t('transactions.month.selected', { month: monthLabel })}
                 >
                     <TextMalet style={styles.label}>{monthLabel}</TextMalet>
                 </TouchableOpacity>
@@ -114,7 +117,7 @@ export const MonthNavigator = ({
                     style={[styles.arrowButton, !canGoNext && styles.arrowDisabled]}
                     hitSlop={HIT_SLOP}
                     accessibilityRole="button"
-                    accessibilityLabel="Mes siguiente"
+                    accessibilityLabel={t('transactions.month.next')}
                     accessibilityState={{ disabled: !canGoNext }}
                 >
                     <ChevronRight
@@ -129,10 +132,10 @@ export const MonthNavigator = ({
                     style={[styles.todayButton, isCurrentMonth && styles.todayButtonDisabled]}
                     hitSlop={HIT_SLOP}
                     accessibilityRole="button"
-                    accessibilityLabel="Ir al mes actual"
+                    accessibilityLabel={t('transactions.month.goCurrent')}
                     accessibilityState={{ disabled: isCurrentMonth }}
                 >
-                    <TextMalet style={styles.todayText}>Hoy</TextMalet>
+                    <TextMalet style={styles.todayText}>{t('transactions.month.today')}</TextMalet>
                 </TouchableOpacity>
             </View>
 
@@ -143,12 +146,12 @@ export const MonthNavigator = ({
             >
                 <View style={styles.pickerContainer}>
                     <View style={styles.pickerHeader}>
-                        <TextMalet style={styles.pickerTitle}>Seleccionar mes</TextMalet>
+                        <TextMalet style={styles.pickerTitle}>{t('transactions.month.pickerTitle')}</TextMalet>
                         <TouchableOpacity
                             onPress={closePicker}
                             style={styles.closeButton}
                             accessibilityRole="button"
-                            accessibilityLabel="Cerrar selector de mes"
+                            accessibilityLabel={t('transactions.month.closePicker')}
                         >
                             <X size={18} color="rgba(0,0,0,0.5)" />
                         </TouchableOpacity>
@@ -160,7 +163,7 @@ export const MonthNavigator = ({
                             style={styles.arrowButton}
                             hitSlop={HIT_SLOP}
                             accessibilityRole="button"
-                            accessibilityLabel="Año anterior"
+                            accessibilityLabel={t('transactions.month.previousYear')}
                         >
                             <ChevronLeft size={20} color="rgba(0,0,0,0.6)" />
                         </TouchableOpacity>
@@ -173,7 +176,7 @@ export const MonthNavigator = ({
                             style={[styles.arrowButton, !canGoNextYear && styles.arrowDisabled]}
                             hitSlop={HIT_SLOP}
                             accessibilityRole="button"
-                            accessibilityLabel="Año siguiente"
+                            accessibilityLabel={t('transactions.month.nextYear')}
                             accessibilityState={{ disabled: !canGoNextYear }}
                         >
                             <ChevronRight
@@ -184,13 +187,13 @@ export const MonthNavigator = ({
                     </View>
 
                     <View style={styles.monthGrid}>
-                        {MONTH_NAMES.map((name, index) => {
+                        {monthNames.map((name, index) => {
                             const isSelected = pickerYear === selectedYear && index === selectedMonthIndex;
                             const isDisabled = pickerYear > maxYear || (pickerYear === maxYear && index > maxMonthIndex);
 
                             return (
                                 <TouchableOpacity
-                                    key={name}
+                                    key={`${name}-${index}`}
                                     onPress={() => selectMonth(index)}
                                     disabled={isDisabled}
                                     style={[
@@ -199,7 +202,7 @@ export const MonthNavigator = ({
                                         isDisabled && styles.monthCellDisabled,
                                     ]}
                                     accessibilityRole="button"
-                                    accessibilityLabel={`${name} ${pickerYear}`}
+                                    accessibilityLabel={t('transactions.month.option', { month: name, year: pickerYear })}
                                     accessibilityState={{ disabled: isDisabled, selected: isSelected }}
                                 >
                                     <TextMalet
