@@ -1,0 +1,23 @@
+{
+  "header": {
+    "title": "Comunidades"
+  },
+  "discover": "Descubre",
+  "subtitle": "Encuentra tu tribu digital.",
+  "tabs": {
+    "home": "Inicio",
+    "messages": "Mensajes",
+    "options": "Opciones"
+  },
+  "members_one": "{{count}} miembro",
+  "members_other": "{{count}} miembros",
+  "recommendations": {
+    "1": "Para ti",
+    "2": "Tecnología",
+    "3": "Cripto",
+    "4": "Arte Digital",
+    "5": "Negocios",
+    "6": "Educación",
+    "7": "Eventos"
+  }
+}

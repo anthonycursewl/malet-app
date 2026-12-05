@@ -5,6 +5,7 @@ import IconVerified from "@/svgs/common/IconVerified";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { memo, useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Dimensions, FlatList, Image, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import Button from "../Button/Button";
 import ModalOptions from "../shared/ModalOptions";
@@ -104,6 +105,7 @@ const DashboardHeader = memo(({
     transactionsHidden = false,
     onToggleTransactionsHidden,
 }: DashboardHeaderProps) => {
+    const { t } = useTranslation('dashboard');
     const { width } = Dimensions.get('window');
     const user = useAuthStore(s => s.user);
     const [showVerificationModal, setShowVerificationModal] = useState(false);
@@ -147,7 +149,7 @@ const DashboardHeader = memo(({
                 <View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
                         <TextMalet style={styles.headerText} numberOfLines={1}>
-                            Bienvenido,{" "}
+                            {t('header.welcome')}
                         </TextMalet>
 
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
@@ -227,7 +229,7 @@ const DashboardHeader = memo(({
 
                     </ScrollView>
 
-                    <Button text="Obtener verificación" onPress={handleOpenVerificationModal} />
+                    <Button text={t('header.getVerified')} onPress={handleOpenVerificationModal} />
                 </ModalOptions>
             )}
 
@@ -246,8 +248,7 @@ const DashboardHeader = memo(({
                             <View style={{ gap: 10, marginBottom: 20 }}>
                                 <View>
                                     <TextMalet style={{ marginBottom: 10, color: '#313131' }}>
-                                        Si eres una empresa registrada en Malet, puedes obtener una insignia de verificación para dar confianza a tus clientes y
-                                        ser priorizado en los resultados de búsqueda, recomendaciones a usuarios y en las listas de empresas.
+                                        {t('header.verificationIntro')}
                                     </TextMalet>
 
                                     <TextMalet style={{
@@ -255,7 +256,7 @@ const DashboardHeader = memo(({
                                         borderLeftColor: '#fa5f5fff',
                                         borderLeftWidth: 2,
                                         paddingLeft: 10, fontSize: 13
-                                    }}>Para obtener la verificación necesitas cumplir los requisitos para cada tipo de verificación.</TextMalet>
+                                    }}>{t('header.verificationNote')}</TextMalet>
                                 </View>
                             </View>
                         }

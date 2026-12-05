@@ -1,6 +1,7 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface CommunityCardProps {
@@ -13,6 +14,7 @@ interface CommunityCardProps {
 }
 
 const CommunityCard = memo(({ title, description, imageUrl, membersCount, onPress, height = 200 }: CommunityCardProps) => {
+    const { t } = useTranslation('communities');
     return (
         <TouchableOpacity onPress={onPress} activeOpacity={0.9} style={[styles.container, { height }]}>
             {imageUrl ? (
@@ -27,7 +29,7 @@ const CommunityCard = memo(({ title, description, imageUrl, membersCount, onPres
             >
                 <View style={styles.content}>
                     <TextMalet style={styles.title} numberOfLines={2}>{title}</TextMalet>
-                    <TextMalet style={styles.members} numberOfLines={1}>{membersCount} miembros</TextMalet>
+                    <TextMalet style={styles.members} numberOfLines={1}>{t('members', { count: membersCount })}</TextMalet>
                     {description && (
                         <TextMalet style={styles.description} numberOfLines={2}>{description}</TextMalet>
                     )}

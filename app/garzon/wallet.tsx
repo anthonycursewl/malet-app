@@ -10,6 +10,8 @@ import { useGarzonStore } from '@/shared/stores/useGarzonStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '@/shared/i18n/format';
 import {
     ActivityIndicator,
     Alert,
@@ -108,7 +110,7 @@ interface TokenResponse {
 }
 
 const formatCurrency = (value: number) =>
-    value.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const SimpleBarcode = memo(({ value, width = 280, height = 80 }: { value: string; width?: number; height?: number }) => {
     const bars = (() => {
@@ -188,6 +190,7 @@ const LoadingSkeleton = memo(() => (
 ));
 
 const WalletCard = memo(({ wallet, onGenerate }: { wallet: WalletItem; onGenerate?: (id: number) => void }) => {
+    const { t } = useTranslation('garzon');
     const flagUrl = CURRENCY_FLAGS[wallet.currencyCode];
     const isActive = wallet.status === 'active';
 
@@ -207,8 +210,8 @@ const WalletCard = memo(({ wallet, onGenerate }: { wallet: WalletItem; onGenerat
             </View>
 
             <View style={{ flexDirection: 'row', marginTop: 8, gap: 20 }}>
-                <TextMalet style={s.metaCompact}>Disp: {formatCurrency(wallet.available)}</TextMalet>
-                <TextMalet style={s.metaCompact}>Pend: {formatCurrency(wallet.pending)}</TextMalet>
+                <TextMalet style={s.metaCompact}>{t('wallet.available', { value: formatCurrency(wallet.available) })}</TextMalet>
+                <TextMalet style={s.metaCompact}>{t('wallet.pending', { value: formatCurrency(wallet.pending) })}</TextMalet>
                 <TextMalet style={s.walletIdCompact}>#{wallet.walletId}</TextMalet>
             </View>
 
@@ -216,7 +219,7 @@ const WalletCard = memo(({ wallet, onGenerate }: { wallet: WalletItem; onGenerat
                 <Button
                     style={s.generateBtn}
                     onPress={() => onGenerate(wallet.walletId)}
-                    text={"Generar Token"}
+                    text={t('wallet.generate')}
                 />
             )}
         </View>
@@ -224,6 +227,7 @@ const WalletCard = memo(({ wallet, onGenerate }: { wallet: WalletItem; onGenerat
 });
 
 export default function GarzonWalletScreen() {
+    const { t } = useTranslation('garzon');
     const garzonIsAuthenticated = useGarzonStore(s => s.isAuthenticated);
     const garzonLogout = useGarzonStore(s => s.logout);
     const [walletId, setWalletId] = useState('V');
@@ -256,7 +260,7 @@ export default function GarzonWalletScreen() {
     };
 
     const fetchWallet = async (id: string) => {
-        if (!id.trim()) { setError('Ingresa un ID válido'); return; }
+        if (!id.trim()) { setError(t('wallet.errors.invalidId')); return; }
         setIsLoading(true);
         setError(null);
         try {
@@ -264,10 +268,10 @@ export default function GarzonWalletScreen() {
                 url: `${MALET_API_URL}/garzon/wallet/${id}`,
                 method: 'GET',
             });
-            if (error) throw new Error(error || 'Error al consultar wallet');
+            if (error) throw new Error(error || t('wallet.errors.walletFetch'));
             setWalletData(response);
         } catch (err: any) {
-            setError(err.message || 'Error de conexión');
+            setError(err.message || t('wallet.errors.connection'));
             setWalletData(null);
         } finally {
             setIsLoading(false);
@@ -281,7 +285,7 @@ export default function GarzonWalletScreen() {
     }, [savedId]);
 
     const handleKeypadConfirm = useCallback(async () => {
-        if (!keypadDigits.trim()) { Alert.alert('Error', 'Ingresa un número de cédula'); return; }
+        if (!keypadDigits.trim()) { Alert.alert(t('common.error'), t('wallet.errors.idRequired')); return; }
         const fullId = 'V' + keypadDigits;
         try {
             await AsyncStorage.setItem(STORAGE_KEY_WALLET_ID, fullId);
@@ -290,8 +294,8 @@ export default function GarzonWalletScreen() {
             setShowIDModal(false);
             setError(null);
             fetchWallet(fullId);
-        } catch { Alert.alert('Error', 'No se pudo guardar el ID'); }
-    }, [keypadDigits]);
+        } catch { Alert.alert(t('common.error'), t('wallet.errors.idSave')); }
+    }, [keypadDigits, t]);
 
     const onRefresh = useCallback(() => {
         if (walletId.trim()) { setRefreshing(true); fetchWallet(walletId); }
@@ -304,32 +308,32 @@ export default function GarzonWalletScreen() {
         setIsGeneratingToken(true);
         try {
             const wallet = walletData.wallets.find(w => w.walletId === selectedWalletId);
-            if (!wallet) { setShowQRModal(false); Alert.alert('Error', 'Wallet no encontrada'); return; }
+            if (!wallet) { setShowQRModal(false); Alert.alert(t('common.error'), t('wallet.errors.walletNotFound')); return; }
             const { response, error } = await secureFetch<TokenResponse>({
                 url: `${MALET_API_URL}/garzon/wallet/token`,
                 method: 'POST',
                 body: [{ id: wallet.walletId, moneda: wallet.moneda, client_id: walletData.client.id }],
             });
-            if (error) { setShowQRModal(false); throw new Error(error || 'Error al generar token'); }
+            if (error) { setShowQRModal(false); throw new Error(error || t('wallet.errors.tokenGenerate')); }
             if (!response?.success || !response?.data?.[0]?.wallet?.token) {
                 setShowQRModal(false);
-                throw new Error(response?.message || 'No se recibió un token válido');
+                throw new Error(response?.message || t('wallet.errors.invalidToken'));
             }
             setTokenData(response.data[0].wallet.token.toUpperCase());
             if (savedId) fetchWallet(savedId);
         } catch (err: any) {
-            Alert.alert('Error', err.message || 'No se pudo generar el token');
+            Alert.alert(t('common.error'), err.message || t('wallet.errors.tokenSave'));
         } finally {
             setIsGeneratingToken(false);
         }
-    }, [walletData, savedId]);
+    }, [walletData, savedId, t]);
 
     const copyToClipboard = useCallback(async () => {
         if (tokenData) {
             await Clipboard.setStringAsync(tokenData);
-            Alert.alert('Copiado', 'Código copiado al portapapeles');
+            Alert.alert(t('wallet.copiedTitle'), t('wallet.copiedMessage'));
         }
-    }, [tokenData]);
+    }, [tokenData, t]);
 
     const closeModal = useCallback(() => {
         if (!isGeneratingToken) {
@@ -379,8 +383,8 @@ export default function GarzonWalletScreen() {
                     <View style={{ marginHorizontal: 16, marginTop: 16, marginBottom: 12 }}>
                         <Switch
                             options={[
-                                { value: 'wallets', label: 'Wallets' },
-                                { value: 'token', label: 'Token' },
+                                { value: 'wallets', label: t('wallet.wallets') },
+                                { value: 'token', label: t('wallet.token') },
                             ]}
                             selected={mode}
                             onSelect={(v) => setMode(v as ModeType)}
@@ -389,45 +393,45 @@ export default function GarzonWalletScreen() {
                 )}
             </View>
         );
-    }, [error, walletData, mode]);
+    }, [error, walletData, mode, t]);
 
     const renderWalletsTitle = useCallback(() => {
         if (!walletData || walletData.wallets.length === 0) return null;
         return (
             <View style={{ marginBottom: 12 }}>
-                <TextMalet style={s.sectionTitle}>Mis Wallets</TextMalet>
+                <TextMalet style={s.sectionTitle}>{t('wallet.myWallets')}</TextMalet>
                 <TextMalet style={s.sectionSub}>
-                    {walletData.wallets.length} {walletData.wallets.length === 1 ? 'wallet' : 'wallets'} disponibles
+                    {t('wallet.walletCount', { count: walletData.wallets.length })}
                 </TextMalet>
             </View>
         );
-    }, [walletData]);
+    }, [walletData, t]);
 
     const renderTokenPrompt = useCallback(() => (
-        <TextMalet style={s.tokenSectionTitle}>Toca una wallet para generar su token</TextMalet>
-    ), []);
+        <TextMalet style={s.tokenSectionTitle}>{t('wallet.generateHint')}</TextMalet>
+    ), [t]);
 
     const renderEmpty = useCallback(() => {
         if (isLoading || error || !walletData) return null;
         return (
             <View style={{ alignItems: 'center', paddingVertical: 60 }}>
-                <TextMalet style={{ fontSize: 14, color: '#999' }}>No tienes wallets registradas</TextMalet>
+                <TextMalet style={{ fontSize: 14, color: '#999' }}>{t('wallet.noWallets')}</TextMalet>
             </View>
         );
-    }, [isLoading, error, walletData]);
+    }, [isLoading, error, walletData, t]);
 
     const renderInitialFooter = useCallback(() => {
         if (!walletData && !isLoading && !error) {
             return (
                 <View style={{ alignItems: 'center', paddingVertical: 60 }}>
                     <TextMalet style={{ fontSize: 14, color: '#999', textAlign: 'center' }}>
-                        Ingresa tu cédula para consultar tus wallets
+                        {t('wallet.enterId')}
                     </TextMalet>
                 </View>
             );
         }
         return null;
-    }, [walletData, isLoading, error]);
+    }, [walletData, isLoading, error, t]);
 
     const renderQRContent = useCallback(() => {
         if (isGeneratingToken || !tokenData) return null;
@@ -436,8 +440,8 @@ export default function GarzonWalletScreen() {
             <View style={{ width: '100%' }}>
                 <Switch
                     options={[
-                        { value: 'qr', label: 'QR' },
-                        { value: 'barcode', label: 'Barras' },
+                        { value: 'qr', label: t('wallet.qr') },
+                        { value: 'barcode', label: t('wallet.barcode') },
                     ]}
                     selected={modalCodeTab}
                     onSelect={(v) => setModalCodeTab(v as 'qr' | 'barcode')}
@@ -464,16 +468,16 @@ export default function GarzonWalletScreen() {
                 )}
             </View>
         );
-    }, [isGeneratingToken, tokenData, modalCodeTab, copyToClipboard, closeModal]);
+    }, [isGeneratingToken, tokenData, modalCodeTab, copyToClipboard, closeModal, t]);
 
     const handleLogout = useCallback(() => {
         Alert.alert(
-            'Cerrar sesión',
-            '¿Estás seguro de que deseas cerrar la sesión de Garzón?',
+            t('wallet.logoutTitle'),
+            t('wallet.logoutMessage'),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Cerrar sesión',
+                    text: t('wallet.logoutTitle'),
                     style: 'destructive',
                     onPress: async () => {
                         await garzonLogout();
@@ -482,7 +486,7 @@ export default function GarzonWalletScreen() {
                 },
             ]
         );
-    }, [garzonLogout]);
+    }, [garzonLogout, t]);
 
     return (
         <SafeAreaView style={s.screen} edges={['top']}>
@@ -495,12 +499,12 @@ export default function GarzonWalletScreen() {
 
             <View style={s.idBar}>
                 <View style={{ flex: 1 }}>
-                    <TextMalet style={s.idLabel}>Cédula</TextMalet>
-                    <TextMalet style={s.idValue}>{savedId || 'No ingresada'}</TextMalet>
+                    <TextMalet style={s.idLabel}>{t('wallet.cedula')}</TextMalet>
+                    <TextMalet style={s.idValue}>{savedId || t('wallet.notEntered')}</TextMalet>
                 </View>
                 <Button 
                     onPress={openIDModal}
-                    text="Cambiar" 
+                    text={t('wallet.change')} 
                 />
             </View>
 
@@ -541,8 +545,8 @@ export default function GarzonWalletScreen() {
                     {isGeneratingToken ? (
                         <View style={{ alignItems: 'center', paddingVertical: 40 }}>
                             <ActivityIndicator size="large" color="#000" />
-                            <TextMalet style={s.modalTitle}>Generando Token</TextMalet>
-                            <TextMalet style={s.modalSub}>Por favor espera</TextMalet>
+                            <TextMalet style={s.modalTitle}>{t('wallet.generating')}</TextMalet>
+                            <TextMalet style={s.modalSub}>{t('wallet.wait')}</TextMalet>
                         </View>
                     ) : (
                         <>
@@ -554,11 +558,11 @@ export default function GarzonWalletScreen() {
 
             <ModalOptions visible={showIDModal} onClose={() => setShowIDModal(false)} isOnTop heightRatio={0.3}>
                 <View style={{ alignItems: 'center', width: '100%', maxWidth: 320, gap: 16 }}>
-                    <TextMalet style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>Cambiar Cédula</TextMalet>
+                    <TextMalet style={{ fontSize: 18, fontWeight: '700', color: '#000' }}>{t('wallet.changeId')}</TextMalet>
 
                     <InputField
-                        label="Número de cédula"
-                        placeholder="Ej: 12345678"
+                        label={t('wallet.idNumber')}
+                        placeholder={t('wallet.idPlaceholder')}
                         value={keypadDigits}
                         onChangeText={(t) => setKeypadDigits(t.replace(/[^0-9]/g, ''))}
                         keyboardType="phone-pad"
@@ -567,7 +571,7 @@ export default function GarzonWalletScreen() {
                     <Button
                         onPress={handleKeypadConfirm}
                         disabled={!keypadDigits || isLoading}
-                        text={isLoading ? 'Guardando...' : 'Guardar'}
+                        text={isLoading ? t('common:states.saving') : t('common:actions.save')}
                     />
                     
                 </View>

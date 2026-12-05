@@ -1,6 +1,7 @@
 import TextMalet from "@/components/TextMalet/TextMalet";
 import IconAt from "@/svgs/dashboard/IconAt";
 import React, { memo } from "react";
+import { useTranslation } from "react-i18next";
 import { DimensionValue, View } from "react-native";
 import { styles } from "./styles";
 
@@ -9,6 +10,7 @@ interface RateLimitBannerProps {
 }
 
 export const RateLimitBanner = memo(({ countdown }: RateLimitBannerProps) => {
+    const { t } = useTranslation('ai');
     const formattedTime = countdown > 60
         ? `${Math.floor(countdown / 60)}:${(countdown % 60).toString().padStart(2, '0')}`
         : `${countdown}s`;
@@ -22,9 +24,9 @@ export const RateLimitBanner = memo(({ countdown }: RateLimitBannerProps) => {
                     <IconAt width={18} height={18} fill={"rgba(207, 134, 38, 0.9)"} />
                 </View>
                 <View style={styles.rateLimitTextContainer}>
-                    <TextMalet style={styles.rateLimitTitle}>Límite alcanzado</TextMalet>
+                    <TextMalet style={styles.rateLimitTitle}>{t('rateLimit.title')}</TextMalet>
                     <TextMalet style={styles.rateLimitMessage}>
-                        Podrás enviar mensajes en{' '}
+                        {t('rateLimit.messagePrefix')}{' '}
                         <TextMalet style={styles.rateLimitCountdown}>
                             {formattedTime}
                         </TextMalet>

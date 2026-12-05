@@ -1,6 +1,8 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { TopPago } from '@/shared/interfaces/garzon.interfaces';
+import { formatNumber, getFormatLocale } from '@/shared/i18n/format';
 import { memo, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 interface TopPagosCardProps {
@@ -19,8 +21,10 @@ const PAYMENT_COLORS = [
 
 // Componente para mostrar montos con decimales en gris
 const FormattedAmount = memo(({ value, size = 'normal' }: { value: number; size?: 'normal' | 'large' }) => {
-    const formatted = value.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const [intPart, decPart] = formatted.split(',');
+    const { i18n } = useTranslation('garzon');
+    const formatted = formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const decimalSeparator = getFormatLocale(i18n.language).startsWith('es') ? ',' : '.';
+    const [intPart, decPart] = formatted.split(decimalSeparator);
 
     const isLarge = size === 'large';
 
@@ -30,7 +34,7 @@ const FormattedAmount = memo(({ value, size = 'normal' }: { value: number; size?
                 Bs {intPart}
             </TextMalet>
             <TextMalet style={isLarge ? styles.amountDecLarge : styles.amountDec}>
-                ,{decPart}
+                {decimalSeparator}{decPart}
             </TextMalet>
         </View>
     );
@@ -78,7 +82,7 @@ const PaymentItem = memo(({
                     />
                 </View>
                 <TextMalet style={styles.paymentAmount} numberOfLines={1}>
-                    Bs {parseFloat(item.total).toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                    Bs {formatNumber(parseFloat(item.total), { minimumFractionDigits: 2 })}
                 </TextMalet>
             </View>
         </View>
@@ -86,6 +90,7 @@ const PaymentItem = memo(({
 });
 
 const TopPagosCard = memo(({ data }: TopPagosCardProps) => {
+    const { t } = useTranslation('garzon');
     // Memoizar cálculos
     const { sortedData, totalGeneral, maxPercentage } = useMemo(() => {
         // Ordenar de mayor a menor
@@ -109,8 +114,8 @@ const TopPagosCard = memo(({ data }: TopPagosCardProps) => {
             {/* Header */}
             <View style={styles.header}>
                 <View>
-                    <TextMalet style={styles.title}>Métodos de Pago</TextMalet>
-                    <TextMalet style={styles.subtitle}>{data.length} métodos activos</TextMalet>
+                    <TextMalet style={styles.title}>{t('payments.title')}</TextMalet>
+                    <TextMalet style={styles.subtitle}>{t('payments.activeMethods', { count: data.length })}</TextMalet>
                 </View>
             </View>
 
@@ -152,7 +157,7 @@ const TopPagosCard = memo(({ data }: TopPagosCardProps) => {
 
             {/* Total recaudado */}
             <View style={styles.totalRow}>
-                <TextMalet style={styles.totalLabel}>Total recaudado</TextMalet>
+                <TextMalet style={styles.totalLabel}>{t('payments.totalCollected')}</TextMalet>
                 <FormattedAmount value={totalGeneral} size="large" />
             </View>
         </View>

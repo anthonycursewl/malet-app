@@ -3,6 +3,7 @@ import TextMalet from "@/components/TextMalet/TextMalet";
 import MessageBubble from "@/components/chat/MessageBubble";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FlatList, KeyboardAvoidingView, Platform, StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 
 // Mock Messages
@@ -14,6 +15,7 @@ const MOCK_MESSAGES = [
 ];
 
 export default function ChatRoomScreen() {
+    const { t } = useTranslation('chat');
     const { id } = useLocalSearchParams();
     const [messages, setMessages] = useState(MOCK_MESSAGES);
     const [inputText, setInputText] = useState('');
@@ -39,7 +41,7 @@ export default function ChatRoomScreen() {
                     <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                         <TextMalet style={styles.backText}>‹</TextMalet>
                     </TouchableOpacity>
-                    <TextMalet style={styles.headerTitle}>Chat {id}</TextMalet>
+                    <TextMalet style={styles.headerTitle}>{t('roomTitle', { id })}</TextMalet>
                 </View>
 
                 <FlatList
@@ -58,12 +60,12 @@ export default function ChatRoomScreen() {
                     <View style={styles.inputContainer}>
                         <TextInput
                             style={styles.input}
-                            placeholder="Escribe un mensaje..."
+                            placeholder={t('messagePlaceholder')}
                             value={inputText}
                             onChangeText={setInputText}
                         />
                         <TouchableOpacity onPress={handleSend} style={styles.sendButton}>
-                            <TextMalet style={styles.sendButtonText}>Enviar</TextMalet>
+                            <TextMalet style={styles.sendButtonText}>{t('send')}</TextMalet>
                         </TouchableOpacity>
                     </View>
                 </KeyboardAvoidingView>

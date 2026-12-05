@@ -1,6 +1,7 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { memo, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 // Componente base del shimmer con animación
@@ -150,6 +151,7 @@ const ProductoSkeleton = memo(({ delay = 0 }: { delay?: number }) => {
 
 // Header animado con mensaje de carga
 const LoadingHeader = memo(() => {
+    const { t } = useTranslation('garzon');
     const pulseAnim = useRef(new Animated.Value(1)).current;
     const dotAnim1 = useRef(new Animated.Value(0)).current;
     const dotAnim2 = useRef(new Animated.Value(0)).current;
@@ -197,14 +199,14 @@ const LoadingHeader = memo(() => {
                     </View>
                     <View>
                         <View style={styles.loadingTextRow}>
-                            <TextMalet style={styles.loadingTitle}>Sincronizando datos</TextMalet>
+                            <TextMalet style={styles.loadingTitle}>{t('loading.title')}</TextMalet>
                             <View style={styles.dotsContainer}>
                                 <Animated.View style={[styles.dot, { opacity: dotAnim1 }]} />
                                 <Animated.View style={[styles.dot, { opacity: dotAnim2 }]} />
                                 <Animated.View style={[styles.dot, { opacity: dotAnim3 }]} />
                             </View>
                         </View>
-                        <TextMalet style={styles.loadingSubtitle}>Obteniendo información del servidor</TextMalet>
+                        <TextMalet style={styles.loadingSubtitle}>{t('loading.subtitle')}</TextMalet>
                     </View>
                 </Animated.View>
             </LinearGradient>

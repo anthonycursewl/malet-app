@@ -1,18 +1,20 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const RECOMMENDATIONS = [
-    { id: '1', label: 'Para ti' },
-    { id: '2', label: 'Tecnología' },
-    { id: '3', label: 'Cripto' },
-    { id: '4', label: 'Arte Digital' },
-    { id: '5', label: 'Negocios' },
-    { id: '6', label: 'Educación' },
-    { id: '7', label: 'Eventos' },
+    { id: '1' },
+    { id: '2' },
+    { id: '3' },
+    { id: '4' },
+    { id: '5' },
+    { id: '6' },
+    { id: '7' },
 ];
 
 const RecommendationChips = memo(() => {
+    const { t } = useTranslation('communities');
     return (
         <View style={styles.container}>
             <ScrollView
@@ -23,7 +25,7 @@ const RecommendationChips = memo(() => {
                 {RECOMMENDATIONS.map((item, index) => (
                     <TouchableOpacity key={item.id} style={[styles.chip, index === 0 && styles.activeChip]}>
                         <TextMalet style={[styles.chipText, index === 0 && styles.activeChipText]}>
-                            {item.label}
+                            {t(`recommendations.${item.id}`)}
                         </TextMalet>
                     </TouchableOpacity>
                 ))}

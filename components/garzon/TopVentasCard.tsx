@@ -1,6 +1,8 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { VentasTienda } from '@/shared/interfaces/garzon.interfaces';
+import { formatNumber, getFormatLocale } from '@/shared/i18n/format';
 import { memo, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 // URLs de banderas
@@ -17,13 +19,15 @@ interface TopVentasCardProps {
 
 // Componente para mostrar montos con decimales en gris
 const FormattedAmount = memo(({ value, currency = '' }: { value: number; currency?: string }) => {
-    const formatted = value.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const [intPart, decPart] = formatted.split(',');
+    const { i18n } = useTranslation('garzon');
+    const formatted = formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const decimalSeparator = getFormatLocale(i18n.language).startsWith('es') ? ',' : '.';
+    const [intPart, decPart] = formatted.split(decimalSeparator);
 
     return (
         <View style={styles.amountContainer}>
             <TextMalet style={styles.amountInt}>{currency}{intPart}</TextMalet>
-            <TextMalet style={styles.amountDec}>,{decPart}</TextMalet>
+            <TextMalet style={styles.amountDec}>{decimalSeparator}{decPart}</TextMalet>
         </View>
     );
 });
@@ -38,6 +42,7 @@ const TiendaItem = memo(({
     index: number;
     maxSubtotal: number;
 }) => {
+    const { t } = useTranslation('garzon');
     const subtotal = parseFloat(tienda.subtotal);
     const progressWidth = (subtotal / maxSubtotal) * 100;
 
@@ -55,11 +60,11 @@ const TiendaItem = memo(({
                     </View>
                     <View>
                         <TextMalet style={styles.tiendaName}>{tienda.tienda}</TextMalet>
-                        <TextMalet style={styles.tiendaCode}>Cód: {tienda.codigo}</TextMalet>
+                        <TextMalet style={styles.tiendaCode}>{t('sales.code', { code: tienda.codigo })}</TextMalet>
                     </View>
                 </View>
                 <View style={styles.tiendaStats}>
-                    <TextMalet style={styles.facturas}>{tienda.canfac} fact.</TextMalet>
+                    <TextMalet style={styles.facturas}>{t('sales.invoiceShort', { count: tienda.canfac })}</TextMalet>
                 </View>
             </View>
 
@@ -73,7 +78,7 @@ const TiendaItem = memo(({
                     />
                 </View>
                 <TextMalet style={styles.tiendaAmount}>
-                    Bs {subtotal.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                    Bs {formatNumber(subtotal, { minimumFractionDigits: 2 })}
                 </TextMalet>
             </View>
         </View>
@@ -81,6 +86,7 @@ const TiendaItem = memo(({
 });
 
 const TopVentasCard = memo(({ data }: TopVentasCardProps) => {
+    const { t } = useTranslation('garzon');
     const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
 
     // Memoizar todos los cálculos para evitar recálculos innecesarios
@@ -124,12 +130,12 @@ const TopVentasCard = memo(({ data }: TopVentasCardProps) => {
             {/* Header con filtro */}
             <View style={styles.headerRow}>
                 <View>
-                    <TextMalet style={styles.title}>Ventas por Tienda</TextMalet>
-                    <TextMalet style={styles.subtitle}>{totalFacturas} facturas</TextMalet>
+                    <TextMalet style={styles.title}>{t('sales.title')}</TextMalet>
+                    <TextMalet style={styles.subtitle}>{t('sales.invoices', { count: totalFacturas })}</TextMalet>
                 </View>
                 <TouchableOpacity style={styles.sortButton} onPress={toggleSort} activeOpacity={0.7}>
                     <TextMalet style={styles.sortButtonText}>
-                        {sortOrder === 'desc' ? '↓ Mayor' : '↑ Menor'}
+                        {sortOrder === 'desc' ? t('sales.sortHighest') : t('sales.sortLowest')}
                     </TextMalet>
                 </TouchableOpacity>
             </View>

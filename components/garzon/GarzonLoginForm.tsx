@@ -2,6 +2,7 @@ import TextMalet from '@/components/TextMalet/TextMalet';
 import { GarzonCredentials } from '@/shared/interfaces/garzon.interfaces';
 import IconAt from '@/svgs/dashboard/IconAt';
 import { memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Image,
     KeyboardAvoidingView,
@@ -19,6 +20,7 @@ interface GarzonLoginFormProps {
 }
 
 const GarzonLoginForm = memo(({ onLogin, isLoading, error }: GarzonLoginFormProps) => {
+    const { t } = useTranslation('garzon');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
@@ -45,10 +47,10 @@ const GarzonLoginForm = memo(({ onLogin, isLoading, error }: GarzonLoginFormProp
                 {/* Form */}
                 <View style={styles.form}>
                     <View style={styles.inputContainer}>
-                        <TextMalet style={styles.label}>Nombre de usuario</TextMalet>
+                        <TextMalet style={styles.label}>{t('login.username')}</TextMalet>
                         <InputField
-                            label="Nombre de usuario"
-                            placeholder="tu nombre de usuario..."
+                            label={t('login.username')}
+                            placeholder={t('login.usernamePlaceholder')}
                             value={username}
                             onChangeText={setUsername}
                             editable={!isLoading}
@@ -56,9 +58,9 @@ const GarzonLoginForm = memo(({ onLogin, isLoading, error }: GarzonLoginFormProp
                     </View>
 
                     <View style={styles.inputContainer}>
-                        <TextMalet style={styles.label}>Contraseña</TextMalet>
+                        <TextMalet style={styles.label}>{t('login.password')}</TextMalet>
                         <InputField
-                            label="Contraseña"
+                            label={t('login.password')}
                             placeholder="••••••••"
                             value={password}
                             onChangeText={setPassword}
@@ -74,7 +76,7 @@ const GarzonLoginForm = memo(({ onLogin, isLoading, error }: GarzonLoginFormProp
                     )}
 
                     <Button
-                        text='Iniciar sesión'
+                        text={t('login.submit')}
                         onPress={handleSubmit}
                         disabled={isLoading || !username.trim() || !password.trim()}
                     />
@@ -83,7 +85,7 @@ const GarzonLoginForm = memo(({ onLogin, isLoading, error }: GarzonLoginFormProp
                 {/* Footer */}
                 <View style={styles.footer}>
                     <TextMalet style={styles.footerText}>
-                        Al iniciar sesión, aceptas que tus datos serán consultados del sistema Garzón.
+                        {t('login.disclaimer')}
                     </TextMalet>
                 </View>
             </View>

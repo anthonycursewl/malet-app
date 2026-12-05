@@ -12,6 +12,7 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 
 type GlassModule = typeof import('expo-glass-effect');
@@ -35,7 +36,6 @@ if (Platform.OS === 'ios') {
 
 interface NavItem {
     key: string;
-    accessibilityLabel: string;
     route: string;
     icon?: typeof ArrowLeftRight;
 }
@@ -43,31 +43,26 @@ interface NavItem {
 const ITEMS: NavItem[] = [
     {
         key: 'transactions',
-        accessibilityLabel: 'Ver listado de transacciones',
         route: '/wallet/transactions/getAllTransaction',
         icon: ArrowLeftRight,
     },
     {
         key: 'notes',
-        accessibilityLabel: 'Abrir notas',
         route: '/notes',
         icon: FileText,
     },
     {
         key: 'create',
-        accessibilityLabel: 'Crear nueva transacción',
         route: '/wallet/add',
         icon: Plus,
     },
     {
         key: 'sales',
-        accessibilityLabel: 'Abrir Malet Sales',
         route: '/cuaderno',
         icon: ShoppingCart,
     },
     {
         key: 'profile',
-        accessibilityLabel: 'Abrir perfil',
         route: '/profile',
     },
 ];
@@ -84,6 +79,7 @@ interface DashboardNavbarProps {
 const DashboardNavbar = memo(function DashboardNavbar({
     blurTarget,
 }: DashboardNavbarProps) {
+    const { t } = useTranslation('dashboard');
     const insets = useSafeAreaInsets();
     const user = useAuthStore((s) => s.user);
     const NativeGlassView =
@@ -174,7 +170,7 @@ const DashboardNavbar = memo(function DashboardNavbar({
                                     style={styles.item}
                                     activeOpacity={0.66}
                                     accessibilityLabel={
-                                        item.accessibilityLabel
+                                        t(`nav.${item.key}`)
                                     }
                                     accessibilityRole="button"
                                     onPress={() =>

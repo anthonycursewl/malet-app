@@ -1,0 +1,5 @@
+{
+  "messagePlaceholder": "Escribe un mensaje...",
+  "send": "Enviar",
+  "roomTitle": "Chat {{id}}"
+}

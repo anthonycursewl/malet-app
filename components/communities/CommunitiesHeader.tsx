@@ -5,11 +5,13 @@ import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const PLACEHOLDER_AVATAR_URL = require('@/assets/images/placeholders/placeholder_avatar.png');
 
 const CommunitiesHeader = memo((): React.ReactElement => {
+    const { t } = useTranslation('communities');
     const user = useAuthStore(s => s.user);
 
     return (
@@ -24,7 +26,7 @@ const CommunitiesHeader = memo((): React.ReactElement => {
                 style={{ height: 24, width: 120 }}
                 maskElement={
                     <View style={{ backgroundColor: 'transparent', flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                        <TextMalet style={styles.title}>Comunidades</TextMalet>
+                        <TextMalet style={styles.title}>{t('header.title')}</TextMalet>
                     </View>
                 }
             >

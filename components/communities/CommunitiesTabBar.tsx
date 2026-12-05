@@ -3,6 +3,7 @@ import IconSettings from '@/svgs/common/IconSettings';
 import IconCommunities from '@/svgs/dashboard/IconCommunities';
 import IconNotes from '@/svgs/dashboard/IconNotes';
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface CommunitiesTabBarProps {
@@ -11,6 +12,7 @@ interface CommunitiesTabBarProps {
 }
 
 const CommunitiesTabBar = memo(({ activeTab = 'home', onTabPress }: CommunitiesTabBarProps) => {
+    const { t } = useTranslation('communities');
     return (
         <View style={styles.container}>
             <TouchableOpacity
@@ -24,7 +26,7 @@ const CommunitiesTabBar = memo(({ activeTab = 'home', onTabPress }: CommunitiesT
                     fill={activeTab === 'home' ? '#1a1a1a' : '#9ca3af'}
                 />
                 <TextMalet style={[styles.label, activeTab === 'home' && styles.activeLabel]}>
-                    Inicio
+                    {t('tabs.home')}
                 </TextMalet>
             </TouchableOpacity>
 
@@ -39,7 +41,7 @@ const CommunitiesTabBar = memo(({ activeTab = 'home', onTabPress }: CommunitiesT
                     fill={activeTab === 'messages' ? '#1a1a1a' : '#9ca3af'}
                 />
                 <TextMalet style={[styles.label, activeTab === 'messages' && styles.activeLabel]}>
-                    Mensajes
+                    {t('tabs.messages')}
                 </TextMalet>
             </TouchableOpacity>
 
@@ -54,7 +56,7 @@ const CommunitiesTabBar = memo(({ activeTab = 'home', onTabPress }: CommunitiesT
                     fill={activeTab === 'options' ? '#1a1a1a' : '#9ca3af'}
                 />
                 <TextMalet style={[styles.label, activeTab === 'options' && styles.activeLabel]}>
-                    Opciones
+                    {t('tabs.options')}
                 </TextMalet>
             </TouchableOpacity>
         </View>

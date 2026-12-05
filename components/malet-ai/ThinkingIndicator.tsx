@@ -2,10 +2,12 @@ import TextMalet from "@/components/TextMalet/TextMalet";
 import IconAt from "@/svgs/dashboard/IconAt";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { memo, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import { styles } from "./styles";
 
 export const ThinkingIndicator = memo(() => {
+    const { t } = useTranslation('ai');
     const shimmerAnim = useRef(new Animated.Value(0)).current;
     const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -73,7 +75,7 @@ export const ThinkingIndicator = memo(() => {
             </Animated.View>
             {/* Text with shimmer effect */}
             <View style={styles.thinkingTextContainer}>
-                <TextMalet style={styles.thinkingText}>Pensando...</TextMalet>
+                <TextMalet style={styles.thinkingText}>{t('thinking')}</TextMalet>
                 <Animated.View style={[styles.thinkingTextShimmer, { transform: [{ translateX: textTranslateX }] }]}>
                     <LinearGradient
                         colors={['transparent', 'rgba(79, 70, 229, 0.3)', 'transparent']}

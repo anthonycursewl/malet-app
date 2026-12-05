@@ -1,6 +1,8 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { TopProducto } from '@/shared/interfaces/garzon.interfaces';
+import { formatNumber, getFormatLocale } from '@/shared/i18n/format';
 import React, { memo, useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import ModalOptions from '../shared/ModalOptions';
 
@@ -30,13 +32,15 @@ const FormattedAmount = memo(({ value, prefix = 'Bs', color = '#374151' }: {
     prefix?: string;
     color?: string;
 }) => {
-    const formatted = value.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const [intPart, decPart] = formatted.split(',');
+    const { i18n } = useTranslation('garzon');
+    const formatted = formatNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const decimalSeparator = getFormatLocale(i18n.language).startsWith('es') ? ',' : '.';
+    const [intPart, decPart] = formatted.split(decimalSeparator);
 
     return (
         <View style={styles.amountRow}>
             <TextMalet style={[styles.amountInt, { color }]}>{prefix} {intPart}</TextMalet>
-            <TextMalet style={styles.amountDec}>,{decPart}</TextMalet>
+            <TextMalet style={styles.amountDec}>{decimalSeparator}{decPart}</TextMalet>
         </View>
     );
 });
@@ -47,6 +51,7 @@ const ProductItem = memo(({ producto, index, maxTotal, onPress }: {
     maxTotal: number;
     onPress: (producto: TopProducto, index: number) => void;
 }) => {
+    const { t } = useTranslation('garzon');
     const { total, costo, cantidad, ganancia, margenPct, progressWidth, totalUSD, costoUSD, gananciaUSD } = useMemo(() => {
         const t = parseFloat(producto.total);
         const c = parseFloat(producto.costo);
@@ -104,7 +109,7 @@ const ProductItem = memo(({ producto, index, maxTotal, onPress }: {
                 </View>
                 <View style={styles.quantityBadge}>
                     <TextMalet style={styles.quantityText}>{cantidad}</TextMalet>
-                    <TextMalet style={styles.quantityLabel}>UNDS</TextMalet>
+                    <TextMalet style={styles.quantityLabel}>{t('products.units')}</TextMalet>
                 </View>
             </View>
 
@@ -125,29 +130,29 @@ const ProductItem = memo(({ producto, index, maxTotal, onPress }: {
 
             <View style={styles.statsRow}>
                 <View style={styles.statItem}>
-                    <TextMalet style={styles.statLabel}>Costo</TextMalet>
+                    <TextMalet style={styles.statLabel}>{t('products.cost')}</TextMalet>
                     <TextMalet style={styles.statValue}>
-                        Bs {costo.toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        Bs {formatNumber(costo, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                     </TextMalet>
                     <TextMalet style={styles.statValueUSD}>
-                        ${costoUSD.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        ${formatNumber(costoUSD, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </TextMalet>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statItem}>
-                    <TextMalet style={styles.statLabel}>Margen</TextMalet>
+                    <TextMalet style={styles.statLabel}>{t('products.margin')}</TextMalet>
                     <TextMalet style={[styles.statValue, margenPct >= 30 ? styles.statValueGood : styles.statValueWarn]}>
                         {margenPct.toFixed(1)}%
                     </TextMalet>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statItem}>
-                    <TextMalet style={styles.statLabel}>Ganancia</TextMalet>
+                    <TextMalet style={styles.statLabel}>{t('products.profit')}</TextMalet>
                     <TextMalet style={[styles.statValue, styles.statValueGood]}>
-                        Bs {ganancia.toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                        Bs {formatNumber(ganancia, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                     </TextMalet>
                     <TextMalet style={styles.statValueUSD}>
-                        ${gananciaUSD.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        ${formatNumber(gananciaUSD, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </TextMalet>
                 </View>
             </View>
@@ -166,6 +171,7 @@ const ProductDetailModal = memo(({
     producto: TopProducto | null;
     index: number;
 }) => {
+    const { t } = useTranslation('garzon');
     const lastProductRef = React.useRef<{ producto: TopProducto; index: number } | null>(null);
 
     if (producto) {
@@ -220,82 +226,82 @@ const ProductDetailModal = memo(({
                 <View style={styles.modalQuickStats}>
                     <View style={styles.modalQuickStatItem}>
                         <TextMalet style={styles.modalQuickStatValue}>{cantidad}</TextMalet>
-                        <TextMalet style={styles.modalQuickStatLabel}>Unds. vendidas</TextMalet>
+                        <TextMalet style={styles.modalQuickStatLabel}>{t('products.detail.unitsSold')}</TextMalet>
                     </View>
                     <View style={styles.modalQuickStatDivider} />
                     <View style={styles.modalQuickStatItem}>
                         <View style={styles.modalAmountRow}>
                             <Image source={{ uri: FLAG_VE }} style={styles.modalFlagIcon} />
                             <TextMalet style={[styles.modalQuickStatValue, { color: '#505050' }]}>
-                                {total.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                {formatNumber(total, { minimumFractionDigits: 2 })}
                             </TextMalet>
                         </View>
                         <TextMalet style={[styles.modalQuickStatValue, { fontSize: 11, color: '#9CA3AF' }]}>
-                            ${totalUSD.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                            ${formatNumber(totalUSD, { minimumFractionDigits: 2 })}
                         </TextMalet>
-                        <TextMalet style={styles.modalQuickStatLabel}>Total vendido</TextMalet>
+                        <TextMalet style={styles.modalQuickStatLabel}>{t('products.detail.totalSold')}</TextMalet>
                     </View>
                 </View>
 
                 <View style={styles.modalSection}>
-                    <TextMalet style={styles.modalSectionTitle}>Desglose Financiero</TextMalet>
+                    <TextMalet style={styles.modalSectionTitle}>{t('products.detail.financialBreakdown')}</TextMalet>
                     <View style={styles.modalInfoRow}>
-                        <TextMalet style={styles.modalInfoLabel}>Costo total</TextMalet>
+                        <TextMalet style={styles.modalInfoLabel}>{t('products.detail.totalCost')}</TextMalet>
                         <View style={{ alignItems: 'flex-end' }}>
                             <TextMalet style={styles.modalInfoValue}>
-                                Bs {costo.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                Bs {formatNumber(costo, { minimumFractionDigits: 2 })}
                             </TextMalet>
                             <TextMalet style={styles.modalInfoValueUSD}>
-                                ${costoUSD.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                ${formatNumber(costoUSD, { minimumFractionDigits: 2 })}
                             </TextMalet>
                         </View>
                     </View>
                     <View style={styles.modalInfoRow}>
-                        <TextMalet style={styles.modalInfoLabel}>Ganancia bruta</TextMalet>
+                        <TextMalet style={styles.modalInfoLabel}>{t('products.detail.grossProfit')}</TextMalet>
                         <View style={{ alignItems: 'flex-end' }}>
                             <TextMalet style={[styles.modalInfoValue, { color: '#059669' }]}>
-                                Bs {ganancia.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                Bs {formatNumber(ganancia, { minimumFractionDigits: 2 })}
                             </TextMalet>
                             <TextMalet style={styles.modalInfoValueUSD}>
-                                ${gananciaUSD.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                ${formatNumber(gananciaUSD, { minimumFractionDigits: 2 })}
                             </TextMalet>
                         </View>
                     </View>
                     <View style={styles.modalInfoRow}>
-                        <TextMalet style={styles.modalInfoLabel}>Margen de ganancia</TextMalet>
+                        <TextMalet style={styles.modalInfoLabel}>{t('products.detail.profitMargin')}</TextMalet>
                         <TextMalet style={[styles.modalInfoValue, margenPct >= 30 ? { color: '#059669' } : { color: '#D97706' }]}>
                             {margenPct.toFixed(2)}%
                         </TextMalet>
                     </View>
                     <View style={styles.modalInfoRow}>
-                        <TextMalet style={styles.modalInfoLabel}>Ganancia por unidad</TextMalet>
+                        <TextMalet style={styles.modalInfoLabel}>{t('products.detail.profitPerUnit')}</TextMalet>
                         <View style={{ alignItems: 'flex-end' }}>
                             <TextMalet style={styles.modalInfoValue}>
-                                Bs {gananciaPorUnidad.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                Bs {formatNumber(gananciaPorUnidad, { minimumFractionDigits: 2 })}
                             </TextMalet>
                             <TextMalet style={styles.modalInfoValueUSD}>
-                                ${gananciaPorUnidadUSD.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
+                                ${formatNumber(gananciaPorUnidadUSD, { minimumFractionDigits: 2 })}
                             </TextMalet>
                         </View>
                     </View>
                 </View>
 
                 <View style={styles.modalSection}>
-                    <TextMalet style={styles.modalSectionTitle}>Información del Artículo</TextMalet>
+                    <TextMalet style={styles.modalSectionTitle}>{t('products.detail.itemInfo')}</TextMalet>
                     <View style={styles.modalDescriptionContainer}>
-                        <TextMalet style={styles.modalDescriptionLabel}>Descripción</TextMalet>
+                        <TextMalet style={styles.modalDescriptionLabel}>{t('products.detail.description')}</TextMalet>
                         <TextMalet style={styles.modalDescriptionText}>
                             {articulo.descripcion}
                         </TextMalet>
                     </View>
                     <View style={styles.modalInfoRow}>
-                        <TextMalet style={styles.modalInfoLabel}>Peso</TextMalet>
+                        <TextMalet style={styles.modalInfoLabel}>{t('products.detail.weight')}</TextMalet>
                         <TextMalet style={styles.modalInfoValue}>{articulo.peso}</TextMalet>
                     </View>
                     <View style={styles.modalInfoRow}>
-                        <TextMalet style={styles.modalInfoLabel}>Estado</TextMalet>
+                        <TextMalet style={styles.modalInfoLabel}>{t('products.detail.status')}</TextMalet>
                         <TextMalet style={[styles.modalInfoValue, { color: articulo.activo ? '#059669' : '#DC2626' }]}>
-                            {articulo.activo ? 'Activo' : 'Inactivo'}
+                            {articulo.activo ? t('products.detail.active') : t('products.detail.inactive')}
                         </TextMalet>
                     </View>
                 </View>
@@ -305,6 +311,7 @@ const ProductDetailModal = memo(({
 });
 
 const TopProductosCard = memo(({ data }: TopProductosCardProps) => {
+    const { t } = useTranslation('garzon');
     const [showAll, setShowAll] = useState(false);
 
     const [selectedProduct, setSelectedProduct] = useState<{ producto: TopProducto; index: number } | null>(null);
@@ -362,8 +369,8 @@ const TopProductosCard = memo(({ data }: TopProductosCardProps) => {
         <View style={styles.container}>
             <View style={styles.header}>
                 <View>
-                    <TextMalet style={styles.title}>Top Productos</TextMalet>
-                    <TextMalet style={styles.subtitle}>{data.length} productos más vendidos</TextMalet>
+                    <TextMalet style={styles.title}>{t('products.title')}</TextMalet>
+                    <TextMalet style={styles.subtitle}>{t('products.subtitle', { count: data.length })}</TextMalet>
                 </View>
             </View>
 
@@ -391,14 +398,16 @@ const TopProductosCard = memo(({ data }: TopProductosCardProps) => {
                     activeOpacity={0.7}
                 >
                     <TextMalet style={styles.showMoreText}>
-                        {showAll ? 'Ver menos' : `Ver ${remainingCount} más`}
+                        {showAll
+                            ? t('products.showLess')
+                            : t('products.showMore', { count: remainingCount })}
                     </TextMalet>
                 </TouchableOpacity>
             )}
 
             <View style={styles.summaryRow}>
                 <View style={styles.summaryItem}>
-                    <TextMalet style={styles.summaryLabel}>Total vendido</TextMalet>
+                    <TextMalet style={styles.summaryLabel}>{t('products.totalSold')}</TextMalet>
                     <View style={{ alignItems: 'center' }}>
                         <FormattedAmount value={totalVendido} color="#10B981" />
                         <FormattedAmount value={totalVendidoUSD} prefix="$" color="#9CA3AF" />
@@ -406,7 +415,7 @@ const TopProductosCard = memo(({ data }: TopProductosCardProps) => {
                 </View>
                 <View style={styles.summaryDivider} />
                 <View style={styles.summaryItem}>
-                    <TextMalet style={styles.summaryLabel}>Ganancia neta</TextMalet>
+                    <TextMalet style={styles.summaryLabel}>{t('products.netProfit')}</TextMalet>
                     <View style={{ alignItems: 'center' }}>
                         <FormattedAmount value={totalGanancia} color="#059669" />
                         <FormattedAmount value={totalGananciaUSD} prefix="$" color="#9CA3AF" />

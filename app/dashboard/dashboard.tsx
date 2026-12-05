@@ -2,7 +2,6 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
 import PrivacyToggle from "@/components/dashboard/PrivacyToggle";
 import LastTransactions from "@/components/dashboard/LastTransactions";
-import GymEntryCard from "@/components/gym/GymEntryCard";
 import NotesEntryCard from "@/components/notes/NotesEntryCard";
 import ModalAccounts from "@/components/Modals/ModalAccounts/ModalAccounts";
 import UpdatesModal from "@/components/Modals/UpdatesModal/UpdatesModal";
@@ -24,6 +23,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BlurTargetView, BlurView } from "expo-blur";
 import { router } from "expo-router";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Animated, Easing, Image, ScrollView, StyleProp, StyleSheet, TextStyle, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Line, Path, Pattern, Rect, Stop, LinearGradient as SvgLinearGradient, Text } from 'react-native-svg';
@@ -564,6 +564,7 @@ const BalanceSection = memo((({
 }));
 
 export default function Dashboard() {
+    const { t } = useTranslation('dashboard');
     const insets = useSafeAreaInsets();
     const blurTargetRef = useRef<View | null>(null);
     const hiddenPreference = usePrivacyStore(
@@ -681,11 +682,11 @@ export default function Dashboard() {
         useToastStore.getState().add({
             type: 'info',
             message: next
-                ? 'Datos de transacciones ocultos.'
-                : 'Datos de transacciones visibles.',
+                ? t('toasts.transactionsHidden')
+                : t('toasts.transactionsVisible'),
             duration: 1800,
         });
-    }, [transactionsHidden, toggleTransactionsHidden]);
+    }, [transactionsHidden, toggleTransactionsHidden, t]);
 
     const formattedBalance = useMemo(() => {
         return selectedAccount
@@ -731,7 +732,7 @@ export default function Dashboard() {
         const sync = async () => {
             useToastStore.getState().add({
                 type: 'info',
-                message: 'Sincronizando datos...',
+                message: t('toasts.syncing'),
                 duration: 2000,
             });
             await Promise.allSettled([
@@ -740,7 +741,7 @@ export default function Dashboard() {
             ]);
         };
         sync();
-    }, [getAllAccountsByUserId, loadTags]);
+    }, [getAllAccountsByUserId, loadTags, t]);
 
     // Carousel effect: change displayed tasa every 3 seconds
     useEffect(() => {
@@ -769,9 +770,9 @@ export default function Dashboard() {
 
     useEffect(() => {
         if (error) {
-            Alert.alert('Malet | Error', error);
+            Alert.alert(t('error.title'), error);
         }
-    }, [error]);
+    }, [error, t]);
 
     const HEADER_SHOW_THRESHOLD = 80;
     const [showStickyHeader, setShowStickyHeader] = useState(false);
@@ -913,7 +914,7 @@ export default function Dashboard() {
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                                                 <TrendingUp size={14} color="#64748b" />
                                                 <TextMalet style={{ fontSize: 12, color: '#64748b', fontWeight: '500' }}>
-                                                    Tasa {tasas[currentTasaIndex]?.nombre}
+                                                    {t('rates.rate', { name: tasas[currentTasaIndex]?.nombre })}
                                                 </TextMalet>
                                             </View>
 
@@ -940,15 +941,15 @@ export default function Dashboard() {
                             <DashboardTicket
                                 onPress={() => router.push('/calculator' as any)}
                                 icon={<IconAt width={18} height={18} fill="#64748b" />}
-                                title="Calculadora"
-                                subtitle="Conversor"
+                                title={t('tickets.calculatorTitle')}
+                                subtitle={t('tickets.calculatorSubtitle')}
                             />
 
                             <DashboardTicket
                                 onPress={() => router.push('/s-accounts/main')}
                                 icon={<Wallet size={18} color="#1a1a2e" fill="#f5f4fa" />}
-                                title="S-Accounts"
-                                subtitle="Shared"
+                                title={t('tickets.sharedTitle')}
+                                subtitle={t('tickets.sharedSubtitle')}
                             >
                                 {/* Hex pattern texture */}
                                 <View style={[StyleSheet.absoluteFill, { opacity: 0.12 }]}>
@@ -966,20 +967,18 @@ export default function Dashboard() {
                             <DashboardTicket
                                 onPress={() => router.push('/analytics')}
                                 icon={<TrendingUp size={18} color="#1e88e5" />}
-                                title="Analíticas"
-                                subtitle="Stats"
+                                title={t('tickets.analyticsTitle')}
+                                subtitle={t('tickets.analyticsSubtitle')}
                             />
 
                             <DashboardTicket
                                 onPress={() => router.push('/cuaderno' as any)}
                                 icon={<PackagePlus size={18} color="#6b7280" />}
-                                title="Malet Sales"
-                                subtitle="Ventas"
+                                title={t('tickets.salesTitle')}
+                                subtitle={t('tickets.salesSubtitle')}
                             />
 
                             <GoldenTicket onPress={() => router.push('/communities' as any)} />
-
-                            <GymEntryCard />
 
                             <NotesEntryCard />
 
@@ -999,7 +998,7 @@ export default function Dashboard() {
                             !loading && (
                                 <View style={styles.emptyContainer}>
                                     <TextMalet style={styles.emptyListText}>
-                                        No hay movimientos aún.
+                                        {t('transactions.empty')}
                                     </TextMalet>
                                     <TouchableOpacity
                                         style={styles.emptyCta}
@@ -1007,7 +1006,7 @@ export default function Dashboard() {
                                         activeOpacity={0.7}
                                     >
                                         <Plus size={14} color="#fff" />
-                                        <TextMalet style={styles.emptyCtaText}>Crear movimiento</TextMalet>
+                                        <TextMalet style={styles.emptyCtaText}>{t('transactions.create')}</TextMalet>
                                     </TouchableOpacity>
                                 </View>
                             )
@@ -1023,7 +1022,7 @@ export default function Dashboard() {
                                 style={styles.viewAllGradient}
                             />
                             <TouchableOpacity onPress={handleViewAllTransactions} style={styles.viewAllChip}>
-                                <TextMalet style={styles.viewAllChipText}>Ver todas</TextMalet>
+                                <TextMalet style={styles.viewAllChipText}>{t('transactions.viewAll')}</TextMalet>
                                 <ArrowRight size={14} color="#fff" />
                             </TouchableOpacity>
                         </View>
@@ -1039,7 +1038,7 @@ export default function Dashboard() {
                     <View style={styles.analyticsWidgetHeader}>
                         <View style={styles.analyticsWidgetTitleRow}>
                             <TrendingUp size={14} color="rgba(0,0,0,0.55)" />
-                            <TextMalet style={styles.analyticsWidgetTitle}>Resumen mensual</TextMalet>
+                            <TextMalet style={styles.analyticsWidgetTitle}>{t('analytics.monthlySummary')}</TextMalet>
                         </View>
                         <ArrowRight size={14} color="rgba(0,0,0,0.3)" />
                     </View>
@@ -1060,7 +1059,7 @@ export default function Dashboard() {
                         <>
                             <View style={styles.analyticsWidgetMetrics}>
                                 <View style={styles.analyticsMetric}>
-                                    <TextMalet style={[styles.analyticsMetricLabel, { color: '#ef4444' }]}>Egreso</TextMalet>
+                                    <TextMalet style={[styles.analyticsMetricLabel, { color: '#ef4444' }]}>{t('analytics.expense')}</TextMalet>
                                     <TextMalet style={[styles.analyticsMetricValue, { color: '#ef4444' }]}>
                                         {transactionsHidden
                                             ? '$••••'
@@ -1069,7 +1068,7 @@ export default function Dashboard() {
                                 </View>
                                 <View style={styles.analyticsDivider} />
                                 <View style={styles.analyticsMetric}>
-                                    <TextMalet style={[styles.analyticsMetricLabel, { color: '#22c55e' }]}>Ingreso</TextMalet>
+                                    <TextMalet style={[styles.analyticsMetricLabel, { color: '#22c55e' }]}>{t('analytics.income')}</TextMalet>
                                     <TextMalet style={[styles.analyticsMetricValue, { color: '#22c55e' }]}>
                                         {transactionsHidden
                                             ? '$••••'
@@ -1118,7 +1117,7 @@ export default function Dashboard() {
                     ) : (
                         <View style={styles.analyticsWidgetMetrics}>
                             <View style={styles.analyticsMetric}>
-                                <TextMalet style={styles.analyticsMetricLabel}>Sin datos este mes</TextMalet>
+                                <TextMalet style={styles.analyticsMetricLabel}>{t('analytics.noData')}</TextMalet>
                             </View>
                         </View>
                     )}
@@ -1134,8 +1133,8 @@ export default function Dashboard() {
                             <ShoppingCart size={18} color="#000" />
                         </View>
                         <View>
-                            <TextMalet style={styles.shoppingEntryTitle}>Lista de Compras</TextMalet>
-                            <TextMalet style={styles.shoppingEntrySubtitle}>Organiza tus compras</TextMalet>
+                            <TextMalet style={styles.shoppingEntryTitle}>{t('shopping.title')}</TextMalet>
+                            <TextMalet style={styles.shoppingEntrySubtitle}>{t('shopping.subtitle')}</TextMalet>
                         </View>
                     </View>
                     <ArrowRight size={16} color="rgba(0,0,0,0.38)" />
@@ -1181,7 +1180,7 @@ export default function Dashboard() {
 
                         {sharedAccounts.length > 3 && (
                             <TextMalet style={styles.sAccountsMore}>
-                                +{sharedAccounts.length - 3} más
+                                {t('sAccounts.more', { count: sharedAccounts.length - 3 })}
                             </TextMalet>
                         )}
                     </TouchableOpacity>
@@ -1193,7 +1192,7 @@ export default function Dashboard() {
                         <View style={styles.tasasWidgetHeader}>
                             <View style={styles.tasasWidgetTitleRow}>
                                 <Layers size={14} color="rgba(0,0,0,0.55)" />
-                                <TextMalet style={styles.tasasWidgetTitle}>Tasas de Cambio</TextMalet>
+                                <TextMalet style={styles.tasasWidgetTitle}>{t('rates.title')}</TextMalet>
                             </View>
                             <View style={styles.tasasWidgetDots}>
                                 {tasas.map((_, i) => (

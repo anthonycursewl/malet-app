@@ -5,6 +5,7 @@ import IconAt from '@/svgs/dashboard/IconAt';
 import IconReload from '@/svgs/dashboard/IconReload';
 import { router } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Animated,
@@ -101,6 +102,7 @@ const GarzonHeader = memo(({
     autoRefreshInterval = DEFAULT_INTERVAL,
     onAutoRefreshChange,
 }: GarzonHeaderProps) => {
+    const { t } = useTranslation('garzon');
     const [showModal, setShowModal] = useState(false);
     const [localEnabled, setLocalEnabled] = useState(autoRefreshEnabled);
     const [localInterval, setLocalInterval] = useState(autoRefreshInterval.toString());
@@ -188,24 +190,24 @@ const GarzonHeader = memo(({
 
         const value = parseInt(numericText, 10);
         if (numericText && (isNaN(value) || value < MIN_INTERVAL || value > MAX_INTERVAL)) {
-            setInputError(`Debe ser entre ${MIN_INTERVAL} y ${MAX_INTERVAL} segundos`);
+            setInputError(t('header.rangeError', { min: MIN_INTERVAL, max: MAX_INTERVAL }));
         } else {
             setInputError(null);
         }
-    }, []);
+    }, [t]);
 
     const handleSave = useCallback(() => {
         const intervalValue = parseInt(localInterval, 10);
 
         if (localEnabled && (isNaN(intervalValue) || intervalValue < MIN_INTERVAL || intervalValue > MAX_INTERVAL)) {
-            setInputError(`Debe ser entre ${MIN_INTERVAL} y ${MAX_INTERVAL} segundos`);
+            setInputError(t('header.rangeError', { min: MIN_INTERVAL, max: MAX_INTERVAL }));
             return;
         }
 
         const finalInterval = isNaN(intervalValue) ? DEFAULT_INTERVAL : intervalValue;
         onAutoRefreshChange?.(localEnabled, finalInterval);
         setShowModal(false);
-    }, [localEnabled, localInterval, onAutoRefreshChange]);
+    }, [localEnabled, localInterval, onAutoRefreshChange, t]);
 
     const handleQuickSelect = useCallback((seconds: number) => {
         setLocalInterval(seconds.toString());
@@ -244,7 +246,7 @@ const GarzonHeader = memo(({
                         </TouchableOpacity>
 
                         <TouchableOpacity onPress={onLogout} style={styles.logoutButton}>
-                            <TextMalet style={styles.logoutText}>Salir</TextMalet>
+                            <TextMalet style={styles.logoutText}>{t('header.exit')}</TextMalet>
                         </TouchableOpacity>
                     </>
                 )}
@@ -258,9 +260,9 @@ const GarzonHeader = memo(({
                 gesturesEnabled={true}
             >
                 <View style={styles.modalContainer}>
-                    <TextMalet style={styles.modalTitle}>Auto-actualización</TextMalet>
+                    <TextMalet style={styles.modalTitle}>{t('header.autoRefreshTitle')}</TextMalet>
                     <TextMalet style={styles.modalSubtitle}>
-                        Configura la actualización automática del dashboard.
+                        {t('header.autoRefreshSubtitle')}
                     </TextMalet>
 
                     {/* Toggle */}
@@ -271,12 +273,12 @@ const GarzonHeader = memo(({
                     >
                         <View style={styles.toggleInfo}>
                             <TextMalet style={styles.toggleLabel}>
-                                Actualizar automáticamente
+                                {t('header.autoRefreshToggle')}
                             </TextMalet>
                             <TextMalet style={styles.toggleDescription}>
                                 {localEnabled
-                                    ? `Cada ${localInterval} segundos`
-                                    : 'Desactivado'}
+                                    ? t('header.every', { seconds: localInterval })
+                                    : t('header.disabled')}
                             </TextMalet>
                         </View>
                         <View style={[
@@ -294,7 +296,7 @@ const GarzonHeader = memo(({
                     {localEnabled && (
                         <View style={styles.intervalSection}>
                             <TextMalet style={styles.intervalLabel}>
-                                Intervalo de actualización
+                                {t('header.intervalLabel')}
                             </TextMalet>
 
                             <View style={styles.intervalInputContainer}>
@@ -310,7 +312,7 @@ const GarzonHeader = memo(({
                                     placeholder="30"
                                     placeholderTextColor="#9CA3AF"
                                 />
-                                <TextMalet style={styles.intervalUnit}>segundos</TextMalet>
+                                <TextMalet style={styles.intervalUnit}>{t('header.seconds')}</TextMalet>
                             </View>
 
                             {inputError && (
@@ -319,7 +321,7 @@ const GarzonHeader = memo(({
 
                             {/* Quick select buttons */}
                             <View style={styles.quickSelectContainer}>
-                                <TextMalet style={styles.quickSelectLabel}>Selección rápida</TextMalet>
+                                <TextMalet style={styles.quickSelectLabel}>{t('header.quickSelect')}</TextMalet>
                                 <View style={styles.quickSelectRow}>
                                     {[
                                         { value: 30, label: '30s' },
@@ -354,7 +356,7 @@ const GarzonHeader = memo(({
                             style={styles.cancelButton}
                             onPress={handleCloseModal}
                         >
-                            <TextMalet style={styles.cancelButtonText}>Cancelar</TextMalet>
+                            <TextMalet style={styles.cancelButtonText}>{t('common:actions.cancel')}</TextMalet>
                         </TouchableOpacity>
                         <TouchableOpacity
                             style={[
@@ -364,7 +366,7 @@ const GarzonHeader = memo(({
                             onPress={handleSave}
                             disabled={!!inputError}
                         >
-                            <TextMalet style={styles.saveButtonText}>Guardar</TextMalet>
+                            <TextMalet style={styles.saveButtonText}>{t('common:actions.save')}</TextMalet>
                         </TouchableOpacity>
                     </View>
                 </View>

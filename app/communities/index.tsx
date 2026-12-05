@@ -5,6 +5,7 @@ import RecommendationChips from '@/components/communities/RecommendationChips';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -69,6 +70,7 @@ const COMMUNITIES = [
 ];
 
 export default function CommunitiesScreen() {
+    const { t } = useTranslation('communities');
     const user = useAuthStore(s => s.user);
     const [activeTab, setActiveTab] = useState<'home' | 'messages' | 'options'>('home');
 
@@ -86,8 +88,8 @@ export default function CommunitiesScreen() {
                     showsVerticalScrollIndicator={false}
                 >
                     <View style={styles.titleContainer}>
-                        <TextMalet style={styles.pageTitle}>Descubre</TextMalet>
-                        <TextMalet style={styles.pageSubtitle}>Encuentra tu tribu digital.</TextMalet>
+                        <TextMalet style={styles.pageTitle}>{t('discover')}</TextMalet>
+                        <TextMalet style={styles.pageSubtitle}>{t('subtitle')}</TextMalet>
                     </View>
 
                     <RecommendationChips />

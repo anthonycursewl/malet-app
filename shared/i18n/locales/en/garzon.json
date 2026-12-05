@@ -1,0 +1,124 @@
+{
+  "common": {
+    "error": "Error",
+    "copied": "Copied",
+    "notAvailable": "N/A"
+  },
+  "login": {
+    "username": "Username",
+    "usernamePlaceholder": "your username...",
+    "password": "Password",
+    "submit": "Sign in",
+    "disclaimer": "By signing in, you accept that your data will be retrieved from the Garzón system."
+  },
+  "header": {
+    "exit": "Exit",
+    "autoRefreshTitle": "Auto-refresh",
+    "autoRefreshSubtitle": "Set up automatic dashboard refresh.",
+    "autoRefreshToggle": "Refresh automatically",
+    "every": "Every {{seconds}} seconds",
+    "disabled": "Disabled",
+    "intervalLabel": "Refresh interval",
+    "seconds": "seconds",
+    "rangeError": "Must be between {{min}} and {{max}} seconds",
+    "quickSelect": "Quick select"
+  },
+  "dashboard": {
+    "tabs": {
+      "sales": "Sales",
+      "payments": "Payments",
+      "products": "Products"
+    },
+    "updating": "Updating...",
+    "lastUpdated": "Last updated:",
+    "stores": "Stores",
+    "payments": "Payments",
+    "products": "Products",
+    "departments": "Depts"
+  },
+  "loading": {
+    "title": "Syncing data",
+    "subtitle": "Fetching information from the server"
+  },
+  "sales": {
+    "title": "Sales by Store",
+    "invoices_one": "{{count}} invoice",
+    "invoices_other": "{{count}} invoices",
+    "code": "Code: {{code}}",
+    "invoiceShort": "{{count}} inv.",
+    "sortHighest": "↓ Highest",
+    "sortLowest": "↑ Lowest"
+  },
+  "payments": {
+    "title": "Payment Methods",
+    "activeMethods_one": "{{count}} active method",
+    "activeMethods_other": "{{count}} active methods",
+    "totalCollected": "Total collected"
+  },
+  "products": {
+    "title": "Top Products",
+    "subtitle_one": "{{count}} best-selling product",
+    "subtitle_other": "{{count}} best-selling products",
+    "units": "UNITS",
+    "cost": "Cost",
+    "margin": "Margin",
+    "profit": "Profit",
+    "showLess": "Show less",
+    "showMore": "Show {{count}} more",
+    "totalSold": "Total sold",
+    "netProfit": "Net profit",
+    "detail": {
+      "unitsSold": "Units sold",
+      "totalSold": "Total sold",
+      "financialBreakdown": "Financial Breakdown",
+      "totalCost": "Total cost",
+      "grossProfit": "Gross profit",
+      "profitMargin": "Profit margin",
+      "profitPerUnit": "Profit per unit",
+      "itemInfo": "Item Information",
+      "description": "Description",
+      "weight": "Weight",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "wallet": {
+    "cedula": "ID number",
+    "notEntered": "Not entered",
+    "change": "Change",
+    "wallets": "Wallets",
+    "token": "Token",
+    "myWallets": "My Wallets",
+    "walletCount_one": "{{count}} wallet available",
+    "walletCount_other": "{{count}} wallets available",
+    "generateHint": "Tap a wallet to generate its token",
+    "noWallets": "You have no registered wallets",
+    "enterId": "Enter your ID number to view your wallets",
+    "generate": "Generate Token",
+    "generating": "Generating Token",
+    "wait": "Please wait",
+    "changeId": "Change ID Number",
+    "idNumber": "ID number",
+    "idPlaceholder": "E.g. 12345678",
+    "available": "Avail: {{value}}",
+    "pending": "Pend: {{value}}",
+    "qr": "QR",
+    "barcode": "Bars",
+    "logoutTitle": "Sign out",
+    "logoutMessage": "Are you sure you want to sign out of Garzón?",
+    "copiedTitle": "Copied",
+    "copiedMessage": "Code copied to clipboard",
+    "errors": {
+      "invalidId": "Enter a valid ID",
+      "idRequired": "Enter an ID number",
+      "idSave": "Could not save the ID",
+      "walletFetch": "Error fetching wallet",
+      "connection": "Connection error",
+      "walletNotFound": "Wallet not found",
+      "tokenGenerate": "Error generating token",
+      "invalidToken": "No valid token received",
+      "tokenSave": "Could not generate the token"
+    }
+  }
+}

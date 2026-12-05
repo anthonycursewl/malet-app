@@ -1,0 +1,124 @@
+{
+  "common": {
+    "error": "Error",
+    "copied": "Copiado",
+    "notAvailable": "N/A"
+  },
+  "login": {
+    "username": "Nombre de usuario",
+    "usernamePlaceholder": "tu nombre de usuario...",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "disclaimer": "Al iniciar sesión, aceptas que tus datos serán consultados del sistema Garzón."
+  },
+  "header": {
+    "exit": "Salir",
+    "autoRefreshTitle": "Auto-actualización",
+    "autoRefreshSubtitle": "Configura la actualización automática del dashboard.",
+    "autoRefreshToggle": "Actualizar automáticamente",
+    "every": "Cada {{seconds}} segundos",
+    "disabled": "Desactivado",
+    "intervalLabel": "Intervalo de actualización",
+    "seconds": "segundos",
+    "rangeError": "Debe ser entre {{min}} y {{max}} segundos",
+    "quickSelect": "Selección rápida"
+  },
+  "dashboard": {
+    "tabs": {
+      "sales": "Ventas",
+      "payments": "Pagos",
+      "products": "Productos"
+    },
+    "updating": "Actualizando...",
+    "lastUpdated": "Última actualización:",
+    "stores": "Tiendas",
+    "payments": "Pagos",
+    "products": "Productos",
+    "departments": "Deptos"
+  },
+  "loading": {
+    "title": "Sincronizando datos",
+    "subtitle": "Obteniendo información del servidor"
+  },
+  "sales": {
+    "title": "Ventas por Tienda",
+    "invoices_one": "{{count}} factura",
+    "invoices_other": "{{count}} facturas",
+    "code": "Cód: {{code}}",
+    "invoiceShort": "{{count}} fact.",
+    "sortHighest": "↓ Mayor",
+    "sortLowest": "↑ Menor"
+  },
+  "payments": {
+    "title": "Métodos de Pago",
+    "activeMethods_one": "{{count}} método activo",
+    "activeMethods_other": "{{count}} métodos activos",
+    "totalCollected": "Total recaudado"
+  },
+  "products": {
+    "title": "Top Productos",
+    "subtitle_one": "{{count}} producto más vendido",
+    "subtitle_other": "{{count}} productos más vendidos",
+    "units": "UNDS",
+    "cost": "Costo",
+    "margin": "Margen",
+    "profit": "Ganancia",
+    "showLess": "Ver menos",
+    "showMore": "Ver {{count}} más",
+    "totalSold": "Total vendido",
+    "netProfit": "Ganancia neta",
+    "detail": {
+      "unitsSold": "Unds. vendidas",
+      "totalSold": "Total vendido",
+      "financialBreakdown": "Desglose Financiero",
+      "totalCost": "Costo total",
+      "grossProfit": "Ganancia bruta",
+      "profitMargin": "Margen de ganancia",
+      "profitPerUnit": "Ganancia por unidad",
+      "itemInfo": "Información del Artículo",
+      "description": "Descripción",
+      "weight": "Peso",
+      "status": "Estado",
+      "active": "Activo",
+      "inactive": "Inactivo"
+    }
+  },
+  "wallet": {
+    "cedula": "Cédula",
+    "notEntered": "No ingresada",
+    "change": "Cambiar",
+    "wallets": "Wallets",
+    "token": "Token",
+    "myWallets": "Mis Wallets",
+    "walletCount_one": "{{count}} wallet disponible",
+    "walletCount_other": "{{count}} wallets disponibles",
+    "generateHint": "Toca una wallet para generar su token",
+    "noWallets": "No tienes wallets registradas",
+    "enterId": "Ingresa tu cédula para consultar tus wallets",
+    "generate": "Generar Token",
+    "generating": "Generando Token",
+    "wait": "Por favor espera",
+    "changeId": "Cambiar Cédula",
+    "idNumber": "Número de cédula",
+    "idPlaceholder": "Ej: 12345678",
+    "available": "Disp: {{value}}",
+    "pending": "Pend: {{value}}",
+    "qr": "QR",
+    "barcode": "Barras",
+    "logoutTitle": "Cerrar sesión",
+    "logoutMessage": "¿Estás seguro de que deseas cerrar la sesión de Garzón?",
+    "copiedTitle": "Copiado",
+    "copiedMessage": "Código copiado al portapapeles",
+    "errors": {
+      "invalidId": "Ingresa un ID válido",
+      "idRequired": "Ingresa un número de cédula",
+      "idSave": "No se pudo guardar el ID",
+      "walletFetch": "Error al consultar wallet",
+      "connection": "Error de conexión",
+      "walletNotFound": "Wallet no encontrada",
+      "tokenGenerate": "Error al generar token",
+      "invalidToken": "No se recibió un token válido",
+      "tokenSave": "No se pudo generar el token"
+    }
+  }
+}

@@ -6,6 +6,8 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useRouter } from "expo-router";
 import { memo, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { formatDate } from "@/shared/i18n/format";
 import { Image, StyleSheet, TextStyle, TouchableOpacity, View } from "react-native";
 import TextMalet from "../TextMalet/TextMalet";
 
@@ -42,6 +44,7 @@ TransactionIcon.displayName = 'TransactionIcon';
 
 const LastTransactions = memo(({ item }: LastTransactionsProps) => {
   const router = useRouter();
+  const { t } = useTranslation('dashboard');
   const hiddenPreference = usePrivacyStore((s) => s.transactionsHidden);
   const privacyHydrated = usePrivacyStore((s) => s.hydrated);
   const transactionsHidden = !privacyHydrated || hiddenPreference;
@@ -70,9 +73,11 @@ const LastTransactions = memo(({ item }: LastTransactionsProps) => {
     return getCurrencyIcon(item.currency_code);
   }, [item.currency_code]);
 
-  const formattedDate = useMemo(() => {
-    return new Date(item.issued_at).toLocaleDateString();
-  }, [item.issued_at]);
+  const formattedDate = formatDate(item.issued_at, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 
   const transactionName = useMemo(
     () => (transactionsHidden ? '••••••' : returnName(item.name)),
@@ -124,7 +129,7 @@ const LastTransactions = memo(({ item }: LastTransactionsProps) => {
       onPress={handlePress}
       activeOpacity={0.9}
       accessibilityLabel={
-        transactionsHidden ? 'Transacción oculta' : undefined
+        transactionsHidden ? t('transactions.hiddenAccessibility') : undefined
       }
     >
       {transactionsHidden && (

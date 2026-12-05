@@ -2,6 +2,8 @@ import Switch from '@/components/Switch/Switch';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { DashboardData } from '@/shared/interfaces/garzon.interfaces';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '@/shared/i18n/format';
 import { Animated, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import GarzonLoadingSkeleton from './GarzonLoadingSkeleton';
 import TopPagosCard from './TopPagosCard';
@@ -17,13 +19,8 @@ interface GarzonDashboardProps {
 
 type TabType = 'ventas' | 'pagos' | 'productos';
 
-const TAB_OPTIONS = [
-    { value: 'ventas' as TabType, label: 'Ventas' },
-    { value: 'pagos' as TabType, label: 'Pagos' },
-    { value: 'productos' as TabType, label: 'Productos' },
-];
-
 const GarzonDashboard = memo(({ data, fetchedAt, onRefresh, isLoading }: GarzonDashboardProps) => {
+    const { t } = useTranslation('garzon');
     const [activeTab, setActiveTab] = useState<TabType>('ventas');
     const [refreshing, setRefreshing] = useState(false);
     const [showSkeleton, setShowSkeleton] = useState(true);
@@ -112,16 +109,18 @@ const GarzonDashboard = memo(({ data, fetchedAt, onRefresh, isLoading }: GarzonD
     }, []);
 
     const formatDate = (dateString: string | null) => {
-        if (!dateString) return 'N/A';
-        const date = new Date(dateString);
-        return date.toLocaleString('es-VE', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        });
+        if (!dateString) return t('common.notAvailable');
+        return formatDateTime(dateString);
     };
+
+    const tabOptions = useMemo(
+        () => [
+            { value: 'ventas' as TabType, label: t('dashboard.tabs.sales') },
+            { value: 'pagos' as TabType, label: t('dashboard.tabs.payments') },
+            { value: 'productos' as TabType, label: t('dashboard.tabs.products') },
+        ],
+        [t]
+    );
 
     // Memoized tab content to prevent unnecessary re-renders
     const tabContent = useMemo(() => {
@@ -144,7 +143,7 @@ const GarzonDashboard = memo(({ data, fetchedAt, onRefresh, isLoading }: GarzonD
             {/* Tab Navigation with Switch */}
             <View style={styles.tabWrapper}>
                 <Switch
-                    options={TAB_OPTIONS}
+                    options={tabOptions}
                     selected={activeTab}
                     onSelect={setActiveTab}
                     height={40}
@@ -161,7 +160,7 @@ const GarzonDashboard = memo(({ data, fetchedAt, onRefresh, isLoading }: GarzonD
             >
                 <View style={[styles.statusDot, isLoadingState && styles.statusDotLoading]} />
                 <TextMalet style={styles.lastUpdatedLabel}>
-                    {isLoadingState ? 'Actualizando...' : 'Última actualización:'}
+                    {isLoadingState ? t('dashboard.updating') : t('dashboard.lastUpdated')}
                 </TextMalet>
                 {!isLoadingState && (
                     <TextMalet style={styles.lastUpdatedValue}>{formatDate(fetchedAt)}</TextMalet>
@@ -193,25 +192,25 @@ const GarzonDashboard = memo(({ data, fetchedAt, onRefresh, isLoading }: GarzonD
                         <View style={styles.statItem}>
                             <View style={[styles.statDot, { backgroundColor: '#444444' }]} />
                             <TextMalet style={styles.statValue}>{data.ventasPorTienda.length}</TextMalet>
-                            <TextMalet style={styles.statLabel}>Tiendas</TextMalet>
+                            <TextMalet style={styles.statLabel}>{t('dashboard.stores')}</TextMalet>
                         </View>
                         <View style={styles.statDivider} />
                         <View style={styles.statItem}>
                             <View style={[styles.statDot, { backgroundColor: '#686868' }]} />
                             <TextMalet style={styles.statValue}>{data.topPagos.length}</TextMalet>
-                            <TextMalet style={styles.statLabel}>Pagos</TextMalet>
+                            <TextMalet style={styles.statLabel}>{t('dashboard.payments')}</TextMalet>
                         </View>
                         <View style={styles.statDivider} />
                         <View style={styles.statItem}>
                             <View style={[styles.statDot, { backgroundColor: '#bebebe' }]} />
                             <TextMalet style={styles.statValue}>{data.topProductos.length}</TextMalet>
-                            <TextMalet style={styles.statLabel}>Productos</TextMalet>
+                            <TextMalet style={styles.statLabel}>{t('dashboard.products')}</TextMalet>
                         </View>
                         <View style={styles.statDivider} />
                         <View style={styles.statItem}>
                             <View style={[styles.statDot, { backgroundColor: '#b7a3f0' }]} />
                             <TextMalet style={styles.statValue}>{data.ventasPorDepartamento.length}</TextMalet>
-                            <TextMalet style={styles.statLabel}>Deptos</TextMalet>
+                            <TextMalet style={styles.statLabel}>{t('dashboard.departments')}</TextMalet>
                         </View>
                     </View>
                 </Animated.View>

@@ -1,6 +1,7 @@
 import TextMalet from "@/components/TextMalet/TextMalet";
 import IconAt from "@/svgs/dashboard/IconAt";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, Easing, TouchableOpacity, View } from "react-native";
 import Markdown from 'react-native-markdown-display';
 import { getMarkdownStyles, styles } from "./styles";
@@ -29,6 +30,7 @@ export const MessageBubble = memo(({
     onEdit,
     onFeedback,
 }: MessageBubbleProps) => {
+    const { t } = useTranslation('ai');
     const fadeAnim = useRef(new Animated.Value(hasAnimated ? 1 : 0)).current;
     const slideAnim = useRef(new Animated.Value(hasAnimated ? 0 : 20)).current;
     const [displayedText, setDisplayedText] = useState(hasAnimated ? message.text : '');
@@ -153,7 +155,7 @@ export const MessageBubble = memo(({
                                 activeOpacity={0.7}
                             >
                                 <TextMalet style={styles.actionButtonIcon}>↻</TextMalet>
-                                <TextMalet style={styles.actionButtonText}>Reintentar</TextMalet>
+                                <TextMalet style={styles.actionButtonText}>{t('common:actions.retry')}</TextMalet>
                             </TouchableOpacity>
                         )}
                         {onEdit && (
@@ -163,7 +165,7 @@ export const MessageBubble = memo(({
                                 activeOpacity={0.7}
                             >
                                 <TextMalet style={styles.actionButtonIcon}>✎</TextMalet>
-                                <TextMalet style={styles.actionButtonText}>Editar</TextMalet>
+                                <TextMalet style={styles.actionButtonText}>{t('message.edit')}</TextMalet>
                             </TouchableOpacity>
                         )}
                     </View>

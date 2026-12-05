@@ -1,0 +1,63 @@
+{
+  "header": {
+    "welcome": "Welcome, ",
+    "getVerified": "Get verified",
+    "verificationIntro": "If you are a business registered on Malet, you can get a verification badge to build trust with your customers and be prioritized in search results, user recommendations, and business lists.",
+    "verificationNote": "To get verified you need to meet the requirements for each verification type."
+  },
+  "privacy": {
+    "show": "Show transaction data",
+    "hide": "Hide transaction data"
+  },
+  "nav": {
+    "transactions": "View transaction list",
+    "notes": "Open notes",
+    "create": "Create new transaction",
+    "sales": "Open Malet Sales",
+    "profile": "Open profile"
+  },
+  "balance": {
+    "general": "General"
+  },
+  "rates": {
+    "title": "Exchange Rates",
+    "rate": "Rate {{name}}"
+  },
+  "tickets": {
+    "calculatorTitle": "Calculator",
+    "calculatorSubtitle": "Converter",
+    "sharedTitle": "S-Accounts",
+    "sharedSubtitle": "Shared",
+    "analyticsTitle": "Analytics",
+    "analyticsSubtitle": "Stats",
+    "salesTitle": "Malet Sales",
+    "salesSubtitle": "Sales"
+  },
+  "toasts": {
+    "transactionsHidden": "Transaction data hidden.",
+    "transactionsVisible": "Transaction data visible.",
+    "syncing": "Syncing data..."
+  },
+  "transactions": {
+    "empty": "No movements yet.",
+    "create": "Create movement",
+    "viewAll": "View all",
+    "hiddenAccessibility": "Hidden transaction"
+  },
+  "analytics": {
+    "monthlySummary": "Monthly summary",
+    "expense": "Expense",
+    "income": "Income",
+    "noData": "No data this month"
+  },
+  "shopping": {
+    "title": "Shopping List",
+    "subtitle": "Organize your shopping"
+  },
+  "sAccounts": {
+    "more": "+{{count}} more"
+  },
+  "error": {
+    "title": "Malet | Error"
+  }
+}

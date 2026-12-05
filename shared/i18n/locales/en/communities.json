@@ -1,0 +1,23 @@
+{
+  "header": {
+    "title": "Communities"
+  },
+  "discover": "Discover",
+  "subtitle": "Find your digital tribe.",
+  "tabs": {
+    "home": "Home",
+    "messages": "Messages",
+    "options": "Options"
+  },
+  "members_one": "{{count}} member",
+  "members_other": "{{count}} members",
+  "recommendations": {
+    "1": "For you",
+    "2": "Technology",
+    "3": "Crypto",
+    "4": "Digital Art",
+    "5": "Business",
+    "6": "Education",
+    "7": "Events"
+  }
+}

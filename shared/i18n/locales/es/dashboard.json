@@ -1,0 +1,63 @@
+{
+  "header": {
+    "welcome": "Bienvenido, ",
+    "getVerified": "Obtener verificación",
+    "verificationIntro": "Si eres una empresa registrada en Malet, puedes obtener una insignia de verificación para dar confianza a tus clientes y ser priorizado en los resultados de búsqueda, recomendaciones a usuarios y en las listas de empresas.",
+    "verificationNote": "Para obtener la verificación necesitas cumplir los requisitos para cada tipo de verificación."
+  },
+  "privacy": {
+    "show": "Mostrar datos de transacciones",
+    "hide": "Ocultar datos de transacciones"
+  },
+  "nav": {
+    "transactions": "Ver listado de transacciones",
+    "notes": "Abrir notas",
+    "create": "Crear nueva transacción",
+    "sales": "Abrir Malet Sales",
+    "profile": "Abrir perfil"
+  },
+  "balance": {
+    "general": "General"
+  },
+  "rates": {
+    "title": "Tasas de Cambio",
+    "rate": "Tasa {{name}}"
+  },
+  "tickets": {
+    "calculatorTitle": "Calculadora",
+    "calculatorSubtitle": "Conversor",
+    "sharedTitle": "S-Accounts",
+    "sharedSubtitle": "Compartidas",
+    "analyticsTitle": "Analíticas",
+    "analyticsSubtitle": "Stats",
+    "salesTitle": "Malet Sales",
+    "salesSubtitle": "Ventas"
+  },
+  "toasts": {
+    "transactionsHidden": "Datos de transacciones ocultos.",
+    "transactionsVisible": "Datos de transacciones visibles.",
+    "syncing": "Sincronizando datos..."
+  },
+  "transactions": {
+    "empty": "No hay movimientos aún.",
+    "create": "Crear movimiento",
+    "viewAll": "Ver todas",
+    "hiddenAccessibility": "Transacción oculta"
+  },
+  "analytics": {
+    "monthlySummary": "Resumen mensual",
+    "expense": "Egreso",
+    "income": "Ingreso",
+    "noData": "Sin datos este mes"
+  },
+  "shopping": {
+    "title": "Lista de Compras",
+    "subtitle": "Organiza tus compras"
+  },
+  "sAccounts": {
+    "more": "+{{count}} más"
+  },
+  "error": {
+    "title": "Malet | Error"
+  }
+}

@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 
 interface PrivacyToggleProps {
@@ -11,6 +12,7 @@ export default function PrivacyToggle({
     hidden,
     onPress,
 }: PrivacyToggleProps) {
+    const { t } = useTranslation('dashboard');
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -19,8 +21,8 @@ export default function PrivacyToggle({
             accessibilityRole="button"
             accessibilityLabel={
                 hidden
-                    ? 'Mostrar datos de transacciones'
-                    : 'Ocultar datos de transacciones'
+                    ? t('privacy.show')
+                    : t('privacy.hide')
             }
         >
             {hidden ? (

@@ -21,6 +21,7 @@ import IconAt from "@/svgs/dashboard/IconAt";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     Animated,
@@ -37,6 +38,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AIAgentScreen() {
+    const { t } = useTranslation('ai');
     const [inputText, setInputText] = useState('');
     const [isReady, setIsReady] = useState(false);
     const [showWelcome, setShowWelcome] = useState(true);
@@ -72,8 +74,8 @@ Sé conciso pero útil en tus respuestas.`,
         onError: (error) => {
             if (error.code === 'UNAUTHORIZED' || error.code === 'AI_AUTH_FAILED') {
                 Alert.alert(
-                    'Sesión expirada',
-                    'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.',
+                    t('errors.sessionExpiredTitle'),
+                    t('errors.sessionExpiredMessage'),
                     [{ text: 'OK', onPress: () => router.back() }]
                 );
             }
@@ -93,7 +95,15 @@ Sé conciso pero útil en tus respuestas.`,
         }));
     }, [aiMessages]);
 
-    const randomTip = useMemo(() => TIPS[Math.floor(Math.random() * TIPS.length)], []);
+    const tips = useMemo(
+        () => TIPS.map((_, index) => t(`tips.${index}`)),
+        [t]
+    );
+
+    const randomTip = useMemo(
+        () => tips[Math.floor(Math.random() * tips.length)],
+        [tips]
+    );
 
     useEffect(() => {
         const keyboardDidShowListener = Keyboard.addListener(
@@ -171,18 +181,18 @@ Sé conciso pero útil en tus respuestas.`,
             await sendFeedback(messageId, type);
             addToast({
                 type: 'success',
-                message: type === 'like' ? 'Gracias por tu valoración' : 'Gracias por tu reporte',
+                message: type === 'like' ? t('feedback.thanksLike') : t('feedback.thanksReport'),
                 duration: 2500,
             });
         } catch (error) {
             console.error('Error sending feedback:', error);
             addToast({
                 type: 'error',
-                message: 'No se pudo enviar tu valoración',
+                message: t('feedback.error'),
                 duration: 2500,
             });
         }
-    }, [addToast]);
+    }, [addToast, t]);
 
     const renderMessage = useCallback(({ item, index }: { item: Message; index: number }) => (
         <MessageBubble
@@ -248,11 +258,11 @@ Sé conciso pero útil en tus respuestas.`,
                             </View>
                             <View style={styles.headerTextContainer}>
                                 <TextMalet style={styles.headerTitle}>Malet AI</TextMalet>
-                                <TextMalet style={styles.headerSubtitle}>Tu asistente financiero</TextMalet>
+                                <TextMalet style={styles.headerSubtitle}>{t('header.subtitle')}</TextMalet>
                             </View>
                         </View>
                         <View style={styles.headerBadge}>
-                            <TextMalet style={styles.headerBadgeText}>Beta</TextMalet>
+                            <TextMalet style={styles.headerBadgeText}>{t('header.beta')}</TextMalet>
                         </View>
                     </View>
 
@@ -271,20 +281,20 @@ Sé conciso pero útil en tus respuestas.`,
                                             {/* AI Avatar */}
                                             <AIAvatar />
 
-                                            <TextMalet style={styles.greeting}>¡Hola! Soy Malet AI</TextMalet>
+                                            <TextMalet style={styles.greeting}>{t('welcome.greeting')}</TextMalet>
                                             <TextMalet style={styles.subGreeting}>
-                                                Tu asistente personal de finanzas. Pregúntame sobre ahorro, inversiones, o cómo mejorar tu situación financiera.
+                                                {t('welcome.subGreeting')}
                                             </TextMalet>
 
                                             {/* Suggestions */}
                                             <View style={styles.suggestionsContainer}>
-                                                <TextMalet style={styles.suggestionsTitle}>Sugerencias para comenzar</TextMalet>
+                                                <TextMalet style={styles.suggestionsTitle}>{t('welcome.suggestionsTitle')}</TextMalet>
                                                 <View style={styles.suggestionsGrid}>
                                                     {SUGGESTIONS.map((suggestion, index) => (
                                                         <SuggestionChip
                                                             key={suggestion.id}
-                                                            suggestion={suggestion}
-                                                            onPress={() => handleSuggestionPress(suggestion.text)}
+                                                            suggestion={{ ...suggestion, text: t(`suggestions.${suggestion.id}`) }}
+                                                            onPress={() => handleSuggestionPress(t(`suggestions.${suggestion.id}`))}
                                                             delay={index * 100}
                                                         />
                                                     ))}
@@ -327,7 +337,7 @@ Sé conciso pero útil en tus respuestas.`,
                             <View style={styles.inputFieldContainer}>
                                 <Input
                                     style={styles.inputField}
-                                    placeholder={isRateLimited ? `Espera ${rateLimitCountdown}s...` : "Escribe tu consulta..."}
+                                    placeholder={isRateLimited ? t('input.wait', { seconds: rateLimitCountdown }) : t('input.placeholder')}
                                     value={inputText}
                                     onChangeText={setInputText}
                                     editable={!isRateLimited}
@@ -357,7 +367,7 @@ Sé conciso pero útil en tus respuestas.`,
                             </TouchableOpacity>
                         </View>
                         <TextMalet style={styles.disclaimer}>
-                            Malet AI puede cometer errores. Verifica la información importante.
+                            {t('disclaimer')}
                         </TextMalet>
                     </View>
                 </KeyboardAvoidingView>

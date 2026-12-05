@@ -1,0 +1,45 @@
+{
+  "header": {
+    "subtitle": "Tu asistente financiero",
+    "beta": "Beta"
+  },
+  "errors": {
+    "sessionExpiredTitle": "Sesión expirada",
+    "sessionExpiredMessage": "Tu sesión ha expirado. Por favor, inicia sesión nuevamente."
+  },
+  "feedback": {
+    "thanksLike": "Gracias por tu valoración",
+    "thanksReport": "Gracias por tu reporte",
+    "error": "No se pudo enviar tu valoración"
+  },
+  "welcome": {
+    "greeting": "¡Hola! Soy Malet AI",
+    "subGreeting": "Tu asistente personal de finanzas. Pregúntame sobre ahorro, inversiones, o cómo mejorar tu situación financiera.",
+    "suggestionsTitle": "Sugerencias para comenzar"
+  },
+  "suggestions": {
+    "1": "Plan de ahorro",
+    "2": "Analizar gastos",
+    "3": "Inversiones",
+    "4": "Reducir deudas"
+  },
+  "tips": {
+    "0": "Basado en tus gastos recientes, podrías ahorrar un 15% si reduces las comidas fuera de casa esta semana.",
+    "1": "Tu balance ha mejorado un 8% este mes. ¡Sigue así!",
+    "2": "Considera destinar el 20% de tus ingresos al ahorro."
+  },
+  "input": {
+    "placeholder": "Escribe tu consulta...",
+    "wait": "Espera {{seconds}}s..."
+  },
+  "disclaimer": "Malet AI puede cometer errores. Verifica la información importante.",
+  "rateLimit": {
+    "title": "Límite alcanzado",
+    "messagePrefix": "Podrás enviar mensajes en"
+  },
+  "message": {
+    "edit": "Editar"
+  },
+  "thinking": "Pensando...",
+  "tipOfDay": "Tip del día"
+}
