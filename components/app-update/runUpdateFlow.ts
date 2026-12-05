@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import i18n from '@/shared/i18n';
 import {
   openInstallPermissionSettings,
 } from '@/shared/services/app-update';
@@ -19,18 +20,18 @@ export async function runUpdateFlow(): Promise<StartUpdateResult> {
 
   if (result === 'needs-permission') {
     Alert.alert(
-      'Permiso para instalar apps',
-      'Para actualizar Malet desde fuera de Google Play, activa «Instalar apps desconocidas» para Malet y vuelve a la app.',
+      i18n.t('updates:flow.permissionTitle'),
+      i18n.t('updates:flow.permissionMessage'),
       [
         {
-          text: 'Ahora no',
+          text: i18n.t('updates:flow.notNow'),
           style: 'cancel',
           onPress: () => {
             useAppUpdateStore.setState({ awaitingInstallPermission: false });
           },
         },
         {
-          text: 'Abrir ajustes',
+          text: i18n.t('updates:flow.openSettings'),
           onPress: () => {
             try {
               openInstallPermissionSettings();
@@ -48,7 +49,7 @@ export async function runUpdateFlow(): Promise<StartUpdateResult> {
   if (result === 'failed') {
     const message = useAppUpdateStore.getState().error;
     if (message) {
-      Alert.alert('No se pudo actualizar', message);
+      Alert.alert(i18n.t('updates:flow.failedTitle'), message);
     }
   }
 

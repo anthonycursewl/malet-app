@@ -3,6 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { Linking, Platform } from 'react-native';
 import MaletUpdater from '@/modules/malet-updater';
 import { MALET_API_URL } from '@/shared/config/malet.config';
+import i18n from '@/shared/i18n';
 import { fetchWithConfig, parseResponse } from '@/shared/http';
 import type {
   AndroidUpdateManifest,
@@ -209,7 +210,7 @@ export async function fetchAndroidUpdateManifest(): Promise<AndroidUpdateManifes
   const manifest = normalizeManifest(raw);
 
   if (!manifest) {
-    throw new AppUpdateError('El servidor devolvió un manifest inválido.');
+    throw new AppUpdateError(i18n.t('updates:errors.serverManifest'));
   }
 
   return applyLocalPolicy(manifest);
@@ -295,22 +296,22 @@ export async function downloadAndVerifyApk(
 ): Promise<ApkDownloadResult> {
   if (getLocalUpdateMode() === 'playstore') {
     throw new AppUpdateError(
-      'Esta build se actualiza desde Google Play; no se descargan APKs.'
+      i18n.t('updates:errors.playStoreNoDownload')
     );
   }
   if (!manifest.enabled || manifest.mode !== 'sideload') {
-    throw new AppUpdateError('El servidor no ofrece una descarga directa del APK.');
+    throw new AppUpdateError(i18n.t('updates:errors.downloadUnavailable'));
   }
   if (!isHttpsUrl(manifest.apkUrl)) {
-    throw new AppUpdateError('La URL del APK debe usar HTTPS.');
+    throw new AppUpdateError(i18n.t('updates:errors.apkHttps'));
   }
   if (manifest.sizeBytes !== null && manifest.sizeBytes > MAX_APK_SIZE_BYTES) {
-    throw new AppUpdateError('El APK supera el tamaño máximo permitido.');
+    throw new AppUpdateError(i18n.t('updates:errors.apkTooLarge'));
   }
 
   const cacheDirectory = FileSystem.cacheDirectory;
   if (!cacheDirectory) {
-    throw new AppUpdateError('La caché de la app no está disponible.');
+    throw new AppUpdateError(i18n.t('updates:errors.cacheUnavailable'));
   }
 
   const safeVersion = manifest.latestVersion.replace(/[^0-9A-Za-z._-]/g, '_');
@@ -344,34 +345,36 @@ export async function downloadAndVerifyApk(
   } catch {
     await removeQuietly(fileUri);
     throw new AppUpdateError(
-      'No se pudo descargar la actualización. Revisa tu conexión e inténtalo de nuevo.'
+      i18n.t('updates:errors.downloadFailed')
     );
   }
 
   if (!downloadResult?.uri) {
     await removeQuietly(fileUri);
-    throw new AppUpdateError('La descarga no devolvió un archivo válido.');
+    throw new AppUpdateError(i18n.t('updates:errors.downloadInvalid'));
   }
   if (downloadResult.status < 200 || downloadResult.status >= 300) {
     await removeQuietly(fileUri);
     throw new AppUpdateError(
-      `El servidor respondió ${downloadResult.status} al descargar el APK.`
+      i18n.t('updates:errors.downloadStatus', {
+        status: downloadResult.status,
+      })
     );
   }
 
   const info = await FileSystem.getInfoAsync(fileUri);
   if (!info.exists || !info.size || info.size <= 0) {
     await removeQuietly(fileUri);
-    throw new AppUpdateError('El APK descargado está vacío o corrupto.');
+    throw new AppUpdateError(i18n.t('updates:errors.apkEmpty'));
   }
   if (info.size > MAX_APK_SIZE_BYTES) {
     await removeQuietly(fileUri);
-    throw new AppUpdateError('El APK supera el tamaño máximo permitido.');
+    throw new AppUpdateError(i18n.t('updates:errors.apkTooLarge'));
   }
   if (manifest.sizeBytes !== null && info.size !== manifest.sizeBytes) {
     await removeQuietly(fileUri);
     throw new AppUpdateError(
-      'El tamaño del APK no coincide con el publicado por el servidor.'
+      i18n.t('updates:errors.sizeMismatch')
     );
   }
 
@@ -379,7 +382,7 @@ export async function downloadAndVerifyApk(
     if (!MaletUpdater) {
       await removeQuietly(fileUri);
       throw new AppUpdateError(
-        'No se pudo verificar el APK: esta build no incluye el verificador nativo.'
+        i18n.t('updates:errors.verifierMissing')
       );
     }
 
@@ -392,13 +395,13 @@ export async function downloadAndVerifyApk(
       ).toLowerCase();
     } catch {
       await removeQuietly(fileUri);
-      throw new AppUpdateError('No se pudo calcular el SHA-256 del APK.');
+      throw new AppUpdateError(i18n.t('updates:errors.shaFailed'));
     }
 
     if (actualSha !== manifest.sha256.toLowerCase()) {
       await removeQuietly(fileUri);
       throw new AppUpdateError(
-        'La firma SHA-256 del APK no coincide. Instalación cancelada.'
+        i18n.t('updates:errors.signatureMismatch')
       );
     }
   }

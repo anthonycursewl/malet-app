@@ -1,0 +1,123 @@
+{
+  "index": {
+    "back": "Back",
+    "optionsTitle": "Options",
+    "defaultName": "User",
+    "defaultUsername": "user",
+    "version": "Version {{version}}",
+    "options": {
+      "edit": {
+        "title": "Edit profile",
+        "subtitle": "Personal details"
+      },
+      "ai": {
+        "title": "Malet AI",
+        "subtitle": "Financial assistant"
+      },
+      "calculator": {
+        "title": "Calculator",
+        "subtitle": "USD / VES converter"
+      },
+      "garzon": {
+        "title": "Garzón",
+        "subtitle": "Sales dashboard"
+      },
+      "garzonWallet": {
+        "title": "Wallet Garzón",
+        "subtitle": "Your wallets and tokens"
+      },
+      "sales": {
+        "title": "Malet Sales",
+        "subtitle": "Stores, products, and sales"
+      },
+      "notes": {
+        "title": "Notes",
+        "subtitle": "Notion-style Markdown"
+      },
+      "updates": {
+        "title": "What's new",
+        "subtitle": "Latest updates"
+      },
+      "settings": {
+        "title": "Settings",
+        "subtitle": "Account and preferences"
+      },
+      "logout": {
+        "title": "Log out",
+        "titleBusy": "Logging out",
+        "subtitle": "Sign out of your account"
+      }
+    },
+    "logoutAlert": {
+      "title": "Log out",
+      "message": "Are you sure you want to log out?",
+      "cancel": "Cancel",
+      "confirm": "Log out"
+    }
+  },
+  "edit": {
+    "bannerEdit": "Edit banner",
+    "avatarEdit": "Edit",
+    "changePhoto": "Tap to change photo",
+    "fields": {
+      "name": {
+        "label": "Full name",
+        "placeholder": "Your name"
+      },
+      "username": {
+        "label": "Username",
+        "placeholder": "username"
+      },
+      "email": {
+        "label": "Email",
+        "placeholder": "email@example.com",
+        "helper": "Email cannot be edited here."
+      }
+    },
+    "usernameStatus": {
+      "checking": "Checking availability...",
+      "taken": "Username is not available.",
+      "available": "Username is available."
+    },
+    "save": "Save Changes",
+    "alerts": {
+      "errorTitle": "Error",
+      "permissionMessage": "You must grant permission to access your gallery.",
+      "nameRequired": "Name and username cannot be empty.",
+      "successTitle": "Success",
+      "successMessage": "Profile updated successfully.",
+      "updateErrorMessage": "Could not update the profile."
+    }
+  },
+  "verification": {
+    "title": "Email verification",
+    "statusVerified": "Email verified",
+    "statusPending": "Email not verified",
+    "badgePending": "Unverified",
+    "verified": "Your email is verified.",
+    "verifiedAt": "Verified on {{date}}.",
+    "description": "We will send a 6-digit code to {{email}}.",
+    "resend": "Resend code",
+    "resending": "Sending...",
+    "resendCooldown": "Resend in {{seconds}}s",
+    "resendAccessibilityCooldown": "You can resend the code in {{seconds}} seconds",
+    "resendAccessibility": "Resend verification code",
+    "codePlaceholder": "6-digit code",
+    "codeAccessibility": "6-digit email verification code",
+    "verify": "Verify",
+    "verifying": "Verifying...",
+    "verifyAccessibility": "Verify email code",
+    "errors": {
+      "codeLength": "Enter the 6-digit code.",
+      "generic": "We could not complete verification. Try again.",
+      "rateLimited": "Too many attempts. Wait a moment before trying again.",
+      "invalidCode": "The code is invalid or has expired.",
+      "server": "The server could not process the request. Try again later.",
+      "notVerified": "Could not verify the email."
+    },
+    "messages": {
+      "sent": "We sent you a new verification code.",
+      "verified": "Email verified successfully."
+    }
+  }
+}

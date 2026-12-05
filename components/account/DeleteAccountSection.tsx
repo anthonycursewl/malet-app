@@ -21,6 +21,7 @@
  */
 import { Feather } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -44,6 +45,7 @@ export default function DeleteAccountSection({
     onDeleted,
     style,
 }: DeleteAccountSectionProps) {
+    const { t } = useTranslation('settings');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -54,10 +56,7 @@ export default function DeleteAccountSection({
             const result = await deleteMyAccount();
 
             if (result.error || !result.response?.success) {
-                setError(
-                    result.error ??
-                        'No se pudo eliminar la cuenta. Inténtalo de nuevo.'
-                );
+                setError(result.error ?? t('deleteAccount.error'));
                 return;
             }
 
@@ -71,29 +70,29 @@ export default function DeleteAccountSection({
                 setLoading(false);
             }
         } catch {
-            setError('No se pudo eliminar la cuenta. Inténtalo de nuevo.');
+            setError(t('deleteAccount.error'));
         } finally {
             setLoading(false);
         }
-    }, [onDeleted]);
+    }, [onDeleted, t]);
 
     const confirmDelete = useCallback(() => {
         Alert.alert(
-            'Eliminar cuenta',
-            'Se borrarán tu perfil, notas, datos de gimnasio y tareas. Los registros de ventas y contabilidad podrán conservarse por obligación legal. Esta acción no se puede deshacer.',
+            t('deleteAccount.alerts.title'),
+            t('deleteAccount.alerts.message'),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('deleteAccount.alerts.cancel'), style: 'cancel' },
                 {
-                    text: 'Continuar',
+                    text: t('deleteAccount.alerts.continue'),
                     style: 'destructive',
                     onPress: () => {
                         Alert.alert(
-                            '¿Eliminar definitivamente?',
-                            'Tu cuenta dejará de ser accesible y se cerrarán todas las sesiones activas.',
+                            t('deleteAccount.alerts.confirmTitle'),
+                            t('deleteAccount.alerts.confirmMessage'),
                             [
-                                { text: 'Cancelar', style: 'cancel' },
+                                { text: t('deleteAccount.alerts.cancel'), style: 'cancel' },
                                 {
-                                    text: 'Eliminar cuenta',
+                                    text: t('deleteAccount.alerts.confirmButton'),
                                     style: 'destructive',
                                     onPress: () => {
                                         void performDelete();
@@ -105,7 +104,7 @@ export default function DeleteAccountSection({
                 },
             ]
         );
-    }, [performDelete]);
+    }, [performDelete, t]);
 
     return (
         <View style={[styles.wrapper, style]}>
@@ -115,25 +114,21 @@ export default function DeleteAccountSection({
                         <Feather name="trash-2" size={17} color="#b91c1c" />
                     </View>
                     <View style={styles.headerText}>
-                        <TextMalet style={styles.title}>Eliminar cuenta</TextMalet>
+                        <TextMalet style={styles.title}>{t('deleteAccount.title')}</TextMalet>
                         <TextMalet style={styles.subtitle}>
-                            Borra tu perfil y tu contenido personal.
+                            {t('deleteAccount.subtitle')}
                         </TextMalet>
                     </View>
                 </View>
 
                 <TextMalet style={styles.description}>
-                    Se eliminarán tus notas, rutinas y medidas de gimnasio, tareas y
-                    datos personales. Los registros de ventas, facturas y contabilidad
-                    podrán conservarse sin datos de contacto directos por obligación
-                    legal.
+                    {t('deleteAccount.description')}
                 </TextMalet>
 
                 <View style={styles.notice}>
                     <Feather name="alert-triangle" size={14} color="#92400e" />
                     <TextMalet style={styles.noticeText}>
-                        Esta acción no se puede deshacer y cerrará tu sesión en todos
-                        los dispositivos.
+                        {t('deleteAccount.notice')}
                     </TextMalet>
                 </View>
 
@@ -149,8 +144,8 @@ export default function DeleteAccountSection({
                     disabled={loading}
                     activeOpacity={0.82}
                     accessibilityRole="button"
-                    accessibilityLabel="Eliminar mi cuenta"
-                    accessibilityHint="Pide una doble confirmación antes de borrar la cuenta"
+                    accessibilityLabel={t('deleteAccount.accessibilityButton')}
+                    accessibilityHint={t('deleteAccount.accessibilityHint')}
                     accessibilityState={{ disabled: loading, busy: loading }}
                 >
                     {loading ? (
@@ -159,7 +154,9 @@ export default function DeleteAccountSection({
                         <Feather name="trash-2" size={16} color="#b91c1c" />
                     )}
                     <TextMalet style={styles.buttonText}>
-                        {loading ? 'Eliminando cuenta' : 'Eliminar mi cuenta'}
+                        {loading
+                            ? t('deleteAccount.buttonBusy')
+                            : t('deleteAccount.button')}
                     </TextMalet>
                 </TouchableOpacity>
             </View>

@@ -1,9 +1,11 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatPercent } from '@/shared/i18n/format';
 import { formatBytes } from '@/shared/services/app-update';
 import { useAppUpdateStore } from '@/shared/stores/useAppUpdateStore';
 import { spacing } from '@/shared/theme';
 import { Feather } from '@expo/vector-icons';
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Modal,
@@ -17,6 +19,7 @@ import { runUpdateFlow } from './runUpdateFlow';
 import UpdateProgress from './UpdateProgress';
 
 export default function UpdateAvailableModal() {
+  const { t } = useTranslation('updates');
   const visible = useAppUpdateStore((s) => s.modalVisible);
   const manifest = useAppUpdateStore((s) => s.manifest);
   const decision = useAppUpdateStore((s) => s.decision);
@@ -45,12 +48,14 @@ export default function UpdateAvailableModal() {
 
   const primaryLabel = (() => {
     if (status === 'downloading') {
-      return `Descargando ${Math.round(progress.ratio * 100)}%`;
+      return t('modal.primary.downloading', {
+        percent: formatPercent(progress.ratio),
+      });
     }
-    if (status === 'installing') return 'Abriendo instalador…';
-    if (status === 'ready') return 'Instalar actualización';
-    if (status === 'error') return 'Reintentar';
-    return isPlayStore ? 'Actualizar en Google Play' : 'Descargar e instalar';
+    if (status === 'installing') return t('modal.primary.installing');
+    if (status === 'ready') return t('modal.primary.ready');
+    if (status === 'error') return t('modal.primary.retry');
+    return isPlayStore ? t('modal.primary.playStore') : t('modal.primary.download');
   })();
 
   return (
@@ -77,13 +82,13 @@ export default function UpdateAvailableModal() {
               <View style={styles.headerText}>
                 <TextMalet style={styles.title}>
                   {isForced
-                    ? 'Actualización requerida'
-                    : 'Actualización disponible'}
+                    ? t('modal.forcedTitle')
+                    : t('modal.optionalTitle')}
                 </TextMalet>
                 <TextMalet style={styles.subtitle}>
-                  Malet {manifest.latestVersion}
+                  {t('modal.version', { version: manifest.latestVersion })}
                   {manifest.latestVersionCode > 0
-                    ? ` · build ${manifest.latestVersionCode}`
+                    ? t('modal.build', { code: manifest.latestVersionCode })
                     : ''}
                 </TextMalet>
               </View>
@@ -91,8 +96,7 @@ export default function UpdateAvailableModal() {
 
             {isForced ? (
               <TextMalet style={styles.forcedText}>
-                Tu versión actual ya no es compatible. Actualiza para seguir
-                usando Malet con normalidad.
+                {t('modal.forcedText')}
               </TextMalet>
             ) : null}
 
@@ -109,8 +113,10 @@ export default function UpdateAvailableModal() {
             {manifest.sizeBytes ? (
               <TextMalet style={styles.meta}>
                 {isPlayStore
-                  ? 'La actualización se gestiona desde Google Play.'
-                  : `Descarga directa · ${formatBytes(manifest.sizeBytes)}`}
+                  ? t('modal.playStoreManaged')
+                  : t('modal.directDownload', {
+                      size: formatBytes(manifest.sizeBytes),
+                    })}
               </TextMalet>
             ) : null}
 
@@ -120,14 +126,13 @@ export default function UpdateAvailableModal() {
 
             {status === 'downloading' ? (
               <TextMalet style={styles.meta}>
-                No cierres la app mientras se descarga la actualización.
+                {t('modal.downloadWarning')}
               </TextMalet>
             ) : null}
 
             {awaitingInstallPermission ? (
               <TextMalet style={styles.meta}>
-                Activa «Instalar apps desconocidas» para Malet y vuelve a la
-                app; reintentaremos la instalación automáticamente.
+                {t('modal.permissionText')}
               </TextMalet>
             ) : null}
 
@@ -163,11 +168,13 @@ export default function UpdateAvailableModal() {
                 activeOpacity={0.82}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  isForced ? 'Recordármelo después' : 'Más tarde'
+                  isForced ? t('modal.secondary.forced') : t('modal.secondary.optional')
                 }
               >
                 <TextMalet style={styles.secondaryText}>
-                  {isForced ? 'Recordármelo después' : 'Más tarde'}
+                  {isForced
+                    ? t('modal.secondary.forced')
+                    : t('modal.secondary.optional')}
                 </TextMalet>
               </TouchableOpacity>
             </View>

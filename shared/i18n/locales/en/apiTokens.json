@@ -1,0 +1,84 @@
+{
+  "header": {
+    "title": "API access",
+    "back": "Back"
+  },
+  "intro": "Tokens to connect the Malet MCP or your own integrations. Each token can only access the entities you grant it.",
+  "create": "Create token",
+  "createAccessibility": "Create API token",
+  "loading": "Loading tokens…",
+  "loadError": "We could not load your tokens.",
+  "scopesLoadError": "We could not load the available permissions.",
+  "retry": "Try again",
+  "empty": {
+    "title": "You don't have any tokens yet",
+    "text": "Create one to connect the Malet MCP or your own integration.",
+    "button": "Create my first token"
+  },
+  "badges": {
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "revokeAccessibility": "Revoke token {{name}}",
+  "meta": {
+    "created": "Created on {{date}}",
+    "expires": "Expires: {{date}}",
+    "lastUsed": "Last used: {{date}}"
+  },
+  "modal": {
+    "title": "Create API token",
+    "subtitle": "Give it a name, choose permissions, and set an expiration date."
+  },
+  "form": {
+    "nameLabel": "Name",
+    "namePlaceholder": "My desktop MCP",
+    "permissions": "Permissions",
+    "selectedCount": "{{count}} selected",
+    "removeAll": "Remove all",
+    "all": "All",
+    "loadingScopes": "Loading permissions…",
+    "noScopes": "No permissions are available to grant.",
+    "groupRemoveAccessibility": "Remove all permissions from {{group}}",
+    "groupSelectAccessibility": "Select all permissions from {{group}}",
+    "groupRemove": "Remove",
+    "groupAll": "All",
+    "expiration": "Expiration",
+    "days": "{{count}} days",
+    "never": "No expiration",
+    "custom": "Choose date",
+    "creating": "Creating…",
+    "expiresIn_one": "Expires in {{count}} day",
+    "expiresIn_other": "Expires in {{count}} days",
+    "pickDateAccessibility": "Choose expiration date",
+    "done": "Done"
+  },
+  "validation": {
+    "nameRequired": "Give the token a name.",
+    "nameTooLong": "The name cannot exceed 120 characters.",
+    "scopesRequired": "Select at least one permission.",
+    "createError": "We could not create the token. Try again."
+  },
+  "alerts": {
+    "revealTitle": "The token will not be shown again",
+    "revealMessage": "If you close without copying it, you will have to revoke it and create a new one.",
+    "keepViewing": "Keep viewing",
+    "closeAnyway": "Close anyway",
+    "revokeTitle": "Revoke token",
+    "revokeMessage": "\"{{name}}\" will stop working immediately. Integrations using it will need to configure a new one.",
+    "revokeConfirmTitle": "Revoke permanently?",
+    "revokeConfirmMessage": "This action cannot be undone and you will not be able to recover the token.",
+    "revokeConfirm": "Yes, revoke"
+  },
+  "notifications": {
+    "revokeSuccess": "Token revoked.",
+    "copyError": "Could not copy the token."
+  },
+  "reveal": {
+    "title": "Token created",
+    "description": "This is your token for <name>{{name}}</name>. Copy it now: for security it will not be shown again.",
+    "copy": "Copy token",
+    "copied": "Copied",
+    "warning": "Store it in a safe place. If you lose it, you will have to revoke it and create a new one.",
+    "done": "Done, I saved it"
+  }
+}

@@ -1,6 +1,7 @@
 import Button from '@/components/Button/Button';
 import Input from '@/components/Input/Input';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatDate } from '@/shared/i18n/format';
 import { CACHE_KEYS, dataCache } from '@/shared/offline/dataCache';
 import {
     getEmailVerificationErrorMessage,
@@ -10,25 +11,13 @@ import {
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { colors } from '@/shared/theme/colors';
 import { Mail, MailCheck } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 const RESEND_COOLDOWN_SECONDS = 60;
-const MONTHS = [
-    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-    'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-];
 
 type EmailAction = 'resend' | 'verify' | null;
-
-function formatVerifiedAt(value?: string | null): string | null {
-    if (!value) return null;
-
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-
-    return `${date.getDate()} de ${MONTHS[date.getMonth()]} de ${date.getFullYear()}`;
-}
 
 /**
  * Bloque de verificación de correo del perfil.
@@ -37,6 +26,7 @@ function formatVerifiedAt(value?: string | null): string | null {
  * muestra en línea y nunca cierra la sesión.
  */
 export default function EmailVerificationCard() {
+    const { t } = useTranslation('profile');
     const user = useAuthStore((state) => state.user);
     const setUser = useAuthStore((state) => state.setUser);
 
@@ -47,10 +37,13 @@ export default function EmailVerificationCard() {
     const [message, setMessage] = useState<string | null>(null);
 
     const isVerified = user.email_verified === true;
-    const verifiedAt = useMemo(
-        () => formatVerifiedAt(user.email_verified_at),
-        [user.email_verified_at]
-    );
+    const verifiedAt = user.email_verified_at
+        ? formatDate(user.email_verified_at, {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+          })
+        : null;
 
     useEffect(() => {
         if (cooldown <= 0) return;
@@ -88,10 +81,10 @@ export default function EmailVerificationCard() {
             return;
         }
 
-        setMessage(response.message || 'Te enviamos un nuevo código de verificación.');
+        setMessage(response.message || t('verification.messages.sent'));
         setCooldown(RESEND_COOLDOWN_SECONDS);
         setBusy(null);
-    }, [busy, cooldown, user.email]);
+    }, [busy, cooldown, user.email, t]);
 
     const handleVerify = useCallback(async () => {
         if (busy !== null) return;
@@ -99,7 +92,7 @@ export default function EmailVerificationCard() {
         const normalizedCode = code.trim();
         if (!/^\d{6}$/.test(normalizedCode)) {
             setMessage(null);
-            setError('Ingresa el código de 6 dígitos.');
+            setError(t('verification.errors.codeLength'));
             return;
         }
 
@@ -116,16 +109,16 @@ export default function EmailVerificationCard() {
         }
 
         if (!response.verified) {
-            setError(response.message || 'No se pudo verificar el correo.');
+            setError(response.message || t('verification.errors.notVerified'));
             setBusy(null);
             return;
         }
 
         await markAsVerified();
         setCode('');
-        setMessage('Correo verificado correctamente.');
+        setMessage(t('verification.messages.verified'));
         setBusy(null);
-    }, [busy, code, markAsVerified, user.email]);
+    }, [busy, code, markAsVerified, user.email, t]);
 
     const handleCodeChange = useCallback((value: string) => {
         setCode(value.replace(/\D/g, '').slice(0, 6));
@@ -135,11 +128,15 @@ export default function EmailVerificationCard() {
     return (
         <View style={styles.card}>
             <View style={styles.header}>
-                <TextMalet style={styles.title}>Verificación de correo</TextMalet>
+                <TextMalet style={styles.title}>{t('verification.title')}</TextMalet>
                 <View
                     style={[styles.badge, isVerified ? styles.badgeVerified : styles.badgePending]}
                     accessible
-                    accessibilityLabel={isVerified ? 'Correo verificado' : 'Correo sin verificar'}
+                    accessibilityLabel={
+                        isVerified
+                            ? t('verification.statusVerified')
+                            : t('verification.statusPending')
+                    }
                 >
                     {isVerified ? (
                         <MailCheck size={13} color={colors.common.white} />
@@ -152,7 +149,7 @@ export default function EmailVerificationCard() {
                             isVerified ? styles.badgeTextVerified : styles.badgeTextPending,
                         ]}
                     >
-                        {isVerified ? 'Correo verificado' : 'Sin verificar'}
+                        {isVerified ? t('verification.statusVerified') : t('verification.badgePending')}
                     </TextMalet>
                 </View>
             </View>
@@ -162,8 +159,10 @@ export default function EmailVerificationCard() {
                     <View style={styles.statusRow}>
                         <MailCheck size={15} color="rgba(0,0,0,0.55)" />
                         <TextMalet style={styles.statusText}>
-                            Tu correo está verificado.
-                            {verifiedAt ? ` Verificado el ${verifiedAt}.` : ''}
+                            {t('verification.verified')}
+                            {verifiedAt
+                                ? ` ${t('verification.verifiedAt', { date: verifiedAt })}`
+                                : ''}
                         </TextMalet>
                     </View>
                     {message ? (
@@ -175,17 +174,17 @@ export default function EmailVerificationCard() {
             ) : (
                 <>
                     <TextMalet style={styles.description}>
-                        Te enviaremos un código de 6 dígitos a {user.email}.
+                        {t('verification.description', { email: user.email })}
                     </TextMalet>
 
                     <View style={styles.resendRow}>
                         <Button
                             text={
                                 busy === 'resend'
-                                    ? 'Enviando...'
+                                    ? t('verification.resending')
                                     : cooldown > 0
-                                        ? `Reenviar en ${cooldown}s`
-                                        : 'Reenviar código'
+                                        ? t('verification.resendCooldown', { seconds: cooldown })
+                                        : t('verification.resend')
                             }
                             onPress={handleResend}
                             loading={busy === 'resend'}
@@ -194,8 +193,8 @@ export default function EmailVerificationCard() {
                             style={styles.actionButton}
                             accessibilityLabel={
                                 cooldown > 0
-                                    ? `Podrás reenviar el código en ${cooldown} segundos`
-                                    : 'Reenviar código de verificación'
+                                    ? t('verification.resendAccessibilityCooldown', { seconds: cooldown })
+                                    : t('verification.resendAccessibility')
                             }
                         />
                     </View>
@@ -204,21 +203,21 @@ export default function EmailVerificationCard() {
                         <Input
                             value={code}
                             onChangeText={handleCodeChange}
-                            placeholder="Código de 6 dígitos"
+                            placeholder={t('verification.codePlaceholder')}
                             keyboardType="number-pad"
                             autoComplete="one-time-code"
                             maxLength={6}
                             style={styles.codeInput}
-                            accessibilityLabel="Código de verificación de 6 dígitos"
+                            accessibilityLabel={t('verification.codeAccessibility')}
                         />
                         <Button
-                            text={busy === 'verify' ? 'Verificando...' : 'Verificar'}
+                            text={busy === 'verify' ? t('verification.verifying') : t('verification.verify')}
                             onPress={handleVerify}
                             loading={busy === 'verify'}
                             disabled={busy !== null || code.length !== 6}
                             labelStyle={styles.actionLabel}
                             style={styles.verifyButton}
-                            accessibilityLabel="Verificar código de correo"
+                            accessibilityLabel={t('verification.verifyAccessibility')}
                         />
                     </View>
 

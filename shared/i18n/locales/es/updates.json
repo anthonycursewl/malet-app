@@ -1,0 +1,95 @@
+{
+  "modal": {
+    "optionalTitle": "Actualización disponible",
+    "forcedTitle": "Actualización requerida",
+    "version": "Malet {{version}}",
+    "build": " · build {{code}}",
+    "forcedText": "Tu versión actual ya no es compatible. Actualiza para seguir usando Malet con normalidad.",
+    "playStoreManaged": "La actualización se gestiona desde Google Play.",
+    "directDownload": "Descarga directa · {{size}}",
+    "downloadWarning": "No cierres la app mientras se descarga la actualización.",
+    "permissionText": "Activa «Instalar apps desconocidas» para Malet y vuelve a la app; reintentaremos la instalación automáticamente.",
+    "primary": {
+      "downloading": "Descargando {{percent}}",
+      "installing": "Abriendo instalador…",
+      "ready": "Instalar actualización",
+      "retry": "Reintentar",
+      "playStore": "Actualizar en Google Play",
+      "download": "Descargar e instalar"
+    },
+    "secondary": {
+      "forced": "Recordármelo después",
+      "optional": "Más tarde"
+    }
+  },
+  "settings": {
+    "status": {
+      "checking": "Buscando actualizaciones…",
+      "downloading": "Descargando actualización… {{percent}}",
+      "ready": "Actualización lista para instalar.",
+      "installing": "Abriendo el instalador del sistema…",
+      "error": "No se pudo completar la actualización.",
+      "available": "Versión {{version}} disponible.",
+      "availableGeneric": "Hay una actualización disponible.",
+      "upToDate": "Estás al día."
+    },
+    "installed": "Versión instalada",
+    "mode": {
+      "playStore": "Actualizaciones desde Google Play",
+      "sideload": "Actualizaciones directas (APK)",
+      "off": "Actualizaciones deshabilitadas"
+    },
+    "badge": {
+      "new": "Nueva",
+      "upToDate": "Al día"
+    },
+    "size": "Peso aproximado: {{size}}",
+    "notPublished": "El servidor no tiene publicada una actualización para esta build.",
+    "checkHint": "Pulsa «Buscar actualización» para comprobar ahora.",
+    "primary": {
+      "downloading": "Descargando…",
+      "installing": "Instalando…",
+      "ready": "Instalar actualización",
+      "retry": "Reintentar",
+      "playStoreUpdate": "Actualizar en Google Play",
+      "playStoreView": "Ver en Google Play",
+      "download": "Descargar e instalar"
+    },
+    "buttons": {
+      "viewStore": "Ver en Google Play",
+      "check": "Buscar actualización"
+    }
+  },
+  "progress": {
+    "accessibility": "Descargando actualización: {{percent}}"
+  },
+  "flow": {
+    "permissionTitle": "Permiso para instalar apps",
+    "permissionMessage": "Para actualizar Malet desde fuera de Google Play, activa «Instalar apps desconocidas» para Malet y vuelve a la app.",
+    "notNow": "Ahora no",
+    "openSettings": "Abrir ajustes",
+    "failedTitle": "No se pudo actualizar"
+  },
+  "errors": {
+    "unexpected": "Ocurrió un error inesperado al actualizar la app.",
+    "playStoreOpen": "No se pudo abrir la ficha de Google Play.",
+    "apkNotSupported": "Esta build no admite la instalación directa de APKs.",
+    "playStoreBuild": "Esta build se actualiza desde Google Play.",
+    "installerMissing": "Esta build no incluye el instalador de APKs. Genera una build sideload para actualizar desde la app.",
+    "updateServer": "No se pudo consultar el servidor de actualizaciones. Se muestra el modo configurado en esta build.",
+    "serverManifest": "El servidor devolvió un manifest inválido.",
+    "playStoreNoDownload": "Esta build se actualiza desde Google Play; no se descargan APKs.",
+    "downloadUnavailable": "El servidor no ofrece una descarga directa del APK.",
+    "apkHttps": "La URL del APK debe usar HTTPS.",
+    "apkTooLarge": "El APK supera el tamaño máximo permitido.",
+    "cacheUnavailable": "La caché de la app no está disponible.",
+    "downloadFailed": "No se pudo descargar la actualización. Revisa tu conexión e inténtalo de nuevo.",
+    "downloadInvalid": "La descarga no devolvió un archivo válido.",
+    "downloadStatus": "El servidor respondió {{status}} al descargar el APK.",
+    "apkEmpty": "El APK descargado está vacío o corrupto.",
+    "sizeMismatch": "El tamaño del APK no coincide con el publicado por el servidor.",
+    "verifierMissing": "No se pudo verificar el APK: esta build no incluye el verificador nativo.",
+    "shaFailed": "No se pudo calcular el SHA-256 del APK.",
+    "signatureMismatch": "La firma SHA-256 del APK no coincide. Instalación cancelada."
+  }
+}

@@ -3,6 +3,7 @@ import { Feather } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -25,6 +26,7 @@ import {
     ApiToken,
     CreatedApiToken,
 } from '@/shared/entities/ApiToken';
+import { formatDate, formatDateLong } from '@/shared/i18n/format';
 import { apiTokensService } from '@/shared/services/api-tokens/api-tokens.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -36,37 +38,10 @@ const MONO_FONT = Platform.select({
 
 type ExpirationChoice = '7' | '30' | '90' | 'never' | 'custom';
 
-const EXPIRATION_OPTIONS: { value: ExpirationChoice; label: string }[] = [
-    { value: '7', label: '7 días' },
-    { value: '30', label: '30 días' },
-    { value: '90', label: '90 días' },
-    { value: 'never', label: 'Sin vencimiento' },
-    { value: 'custom', label: 'Elegir fecha' },
-];
-
 function addDays(days: number): Date {
     const date = new Date();
     date.setDate(date.getDate() + days);
     return date;
-}
-
-function formatDate(value: string | null | undefined): string {
-    if (!value) return '';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    return date.toLocaleDateString('es-VE', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-    });
-}
-
-function formatDateLong(date: Date): string {
-    return date.toLocaleDateString('es-VE', {
-        day: '2-digit',
-        month: 'long',
-        year: 'numeric',
-    });
 }
 
 /** Días enteros hasta el final del día elegido (mínimo 1, máximo 3650). */
@@ -90,6 +65,7 @@ function isExpired(token: ApiToken): boolean {
 }
 
 export default function ApiTokensScreen() {
+    const { t } = useTranslation('apiTokens');
     const [scopes, setScopes] = useState<ApiScopeGroup[]>([]);
     const [scopesLoading, setScopesLoading] = useState(true);
     const [scopesError, setScopesError] = useState<string | null>(null);
@@ -112,16 +88,27 @@ export default function ApiTokensScreen() {
     const [created, setCreated] = useState<CreatedApiToken | null>(null);
     const [copied, setCopied] = useState(false);
 
+    const expirationOptions = useMemo<{ value: ExpirationChoice; label: string }[]>(
+        () => [
+            { value: '7', label: t('form.days', { count: 7 }) },
+            { value: '30', label: t('form.days', { count: 30 }) },
+            { value: '90', label: t('form.days', { count: 90 }) },
+            { value: 'never', label: t('form.never') },
+            { value: 'custom', label: t('form.custom') },
+        ],
+        [t]
+    );
+
     const loadScopes = useCallback(async () => {
         const { response, error } = await apiTokensService.listScopes();
         if (response) {
             setScopes(response.groups ?? []);
             setScopesError(null);
         } else {
-            setScopesError(error ?? 'No pudimos cargar los permisos disponibles.');
+            setScopesError(error ?? t('scopesLoadError'));
         }
         setScopesLoading(false);
-    }, []);
+    }, [t]);
 
     const loadTokens = useCallback(async () => {
         const { response, error } = await apiTokensService.list();
@@ -129,10 +116,10 @@ export default function ApiTokensScreen() {
             setTokens(response.data ?? []);
             setTokensError(null);
         } else {
-            setTokensError(error ?? 'No pudimos cargar tus tokens.');
+            setTokensError(error ?? t('loadError'));
         }
         setTokensLoading(false);
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         // La carga inicial vive en callbacks async que tocan la red.
@@ -210,15 +197,15 @@ export default function ApiTokensScreen() {
     const handleCreate = async () => {
         const trimmed = name.trim();
         if (!trimmed) {
-            setFormError('Ponle un nombre al token.');
+            setFormError(t('validation.nameRequired'));
             return;
         }
         if (trimmed.length > 120) {
-            setFormError('El nombre no puede superar los 120 caracteres.');
+            setFormError(t('validation.nameTooLong'));
             return;
         }
         if (selectedScopes.length === 0) {
-            setFormError('Selecciona al menos un permiso.');
+            setFormError(t('validation.scopesRequired'));
             return;
         }
 
@@ -239,7 +226,7 @@ export default function ApiTokensScreen() {
         setSubmitting(false);
 
         if (!response) {
-            setFormError(error ?? 'No pudimos crear el token. Inténtalo de nuevo.');
+            setFormError(error ?? t('validation.createError'));
             return;
         }
 
@@ -256,12 +243,12 @@ export default function ApiTokensScreen() {
 
     const handleRevealRequestClose = () => {
         Alert.alert(
-            'El token no se volverá a mostrar',
-            'Si cierras sin copiarlo tendrás que revocarlo y crear uno nuevo.',
+            t('alerts.revealTitle'),
+            t('alerts.revealMessage'),
             [
-                { text: 'Seguir viendo', style: 'cancel' },
+                { text: t('alerts.keepViewing'), style: 'cancel' },
                 {
-                    text: 'Cerrar de todos modos',
+                    text: t('alerts.closeAnyway'),
                     style: 'destructive',
                     onPress: closeReveal,
                 },
@@ -275,7 +262,7 @@ export default function ApiTokensScreen() {
             await Clipboard.setStringAsync(created.token);
             setCopied(true);
         } catch {
-            notify('error', 'No se pudo copiar el token.');
+            notify('error', t('notifications.copyError'));
         }
     };
 
@@ -287,27 +274,27 @@ export default function ApiTokensScreen() {
             notify('error', error);
             return;
         }
-        notify('success', 'Token revocado.');
+        notify('success', t('notifications.revokeSuccess'));
         void loadTokens();
     };
 
     const confirmRevoke = (token: ApiToken) => {
         Alert.alert(
-            'Revocar token',
-            `"${token.name}" dejará de funcionar de inmediato. Las integraciones que lo usen tendrán que configurar uno nuevo.`,
+            t('alerts.revokeTitle'),
+            t('alerts.revokeMessage', { name: token.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Continuar',
+                    text: t('common:actions.continue'),
                     style: 'destructive',
                     onPress: () => {
                         Alert.alert(
-                            '¿Revocar definitivamente?',
-                            'Esta acción no se puede deshacer y no podrás recuperar el token.',
+                            t('alerts.revokeConfirmTitle'),
+                            t('alerts.revokeConfirmMessage'),
                             [
-                                { text: 'Cancelar', style: 'cancel' },
+                                { text: t('common:actions.cancel'), style: 'cancel' },
                                 {
-                                    text: 'Sí, revocar',
+                                    text: t('alerts.revokeConfirm'),
                                     style: 'destructive',
                                     onPress: () => {
                                         void revokeToken(token);
@@ -337,12 +324,12 @@ export default function ApiTokensScreen() {
                         style={styles.backButton}
                         onPress={goBack}
                         accessibilityRole="button"
-                        accessibilityLabel="Volver"
+                        accessibilityLabel={t('header.back')}
                     >
                         <Feather name="arrow-left" size={18} color="#0f172a" />
                     </TouchableOpacity>
                     <TextMalet accessibilityRole="header" style={styles.headerTitle}>
-                        Acceso por API
+                        {t('header.title')}
                     </TextMalet>
                     <View style={styles.headerSpacer} />
                 </View>
@@ -361,20 +348,18 @@ export default function ApiTokensScreen() {
                 >
                     <View style={styles.introRow}>
                         <TextMalet style={styles.introText}>
-                            Tokens para conectar el MCP de Malet o tus propias
-                            integraciones. Cada token solo accede a las entidades
-                            que le concedas.
+                            {t('intro')}
                         </TextMalet>
                         <TouchableOpacity
                             style={styles.createButton}
                             onPress={openCreate}
                             activeOpacity={0.85}
                             accessibilityRole="button"
-                            accessibilityLabel="Crear token de API"
+                            accessibilityLabel={t('createAccessibility')}
                         >
                             <Feather name="plus" size={15} color="#ffffff" />
                             <TextMalet style={styles.createButtonText}>
-                                Crear token
+                                {t('create')}
                             </TextMalet>
                         </TouchableOpacity>
                     </View>
@@ -396,7 +381,7 @@ export default function ApiTokensScreen() {
                                 activeOpacity={0.7}
                             >
                                 <TextMalet style={styles.retryText}>
-                                    Reintentar
+                                    {t('retry')}
                                 </TextMalet>
                             </TouchableOpacity>
                         </View>
@@ -406,7 +391,7 @@ export default function ApiTokensScreen() {
                         <View style={styles.loadingCard}>
                             <ActivityIndicator size="small" color="#64748b" />
                             <TextMalet style={styles.loadingText}>
-                                Cargando tokens…
+                                {t('loading')}
                             </TextMalet>
                         </View>
                     ) : tokens.length === 0 ? (
@@ -415,11 +400,10 @@ export default function ApiTokensScreen() {
                                 <Feather name="key" size={22} color="#475569" />
                             </View>
                             <TextMalet style={styles.emptyTitle}>
-                                Aún no tienes tokens
+                                {t('empty.title')}
                             </TextMalet>
                             <TextMalet style={styles.emptyText}>
-                                Crea uno para conectar el MCP de Malet o una
-                                integración propia.
+                                {t('empty.text')}
                             </TextMalet>
                             <TouchableOpacity
                                 style={styles.emptyButton}
@@ -428,7 +412,7 @@ export default function ApiTokensScreen() {
                             >
                                 <Feather name="plus" size={14} color="#ffffff" />
                                 <TextMalet style={styles.emptyButtonText}>
-                                    Crear mi primer token
+                                    {t('empty.button')}
                                 </TextMalet>
                             </TouchableOpacity>
                         </View>
@@ -467,7 +451,7 @@ export default function ApiTokensScreen() {
                                                             styles.badgeRevoked,
                                                         ]}
                                                     >
-                                                        Revocado
+                                                        {t('badges.revoked')}
                                                     </TextMalet>
                                                 ) : expired ? (
                                                     <TextMalet
@@ -476,7 +460,7 @@ export default function ApiTokensScreen() {
                                                             styles.badgeExpired,
                                                         ]}
                                                     >
-                                                        Vencido
+                                                        {t('badges.expired')}
                                                     </TextMalet>
                                                 ) : null}
                                             </View>
@@ -491,7 +475,9 @@ export default function ApiTokensScreen() {
                                                 onPress={() => confirmRevoke(token)}
                                                 disabled={revokingId === token.id}
                                                 accessibilityRole="button"
-                                                accessibilityLabel={`Revocar token ${token.name}`}
+                                                accessibilityLabel={t('revokeAccessibility', {
+                                                    name: token.name,
+                                                })}
                                             >
                                                 {revokingId === token.id ? (
                                                     <ActivityIndicator
@@ -531,19 +517,23 @@ export default function ApiTokensScreen() {
 
                                     <View style={styles.metaBlock}>
                                         <TextMalet style={styles.metaText}>
-                                            Creado el {formatDate(token.created_at)}
+                                            {t('meta.created', {
+                                                date: formatDate(token.created_at),
+                                            })}
                                         </TextMalet>
                                         <TextMalet style={styles.metaText}>
-                                            Vence:{' '}
-                                            {token.expires_at
-                                                ? formatDate(token.expires_at)
-                                                : 'Sin vencimiento'}
+                                            {t('meta.expires', {
+                                                date: token.expires_at
+                                                    ? formatDate(token.expires_at)
+                                                    : t('common:states.noExpiration'),
+                                            })}
                                         </TextMalet>
                                         <TextMalet style={styles.metaText}>
-                                            Último uso:{' '}
-                                            {token.last_used_at
-                                                ? formatDate(token.last_used_at)
-                                                : 'Nunca'}
+                                            {t('meta.lastUsed', {
+                                                date: token.last_used_at
+                                                    ? formatDate(token.last_used_at)
+                                                    : t('common:states.never'),
+                                            })}
                                         </TextMalet>
                                     </View>
                                 </View>
@@ -558,9 +548,9 @@ export default function ApiTokensScreen() {
                 onClose={closeCreate}
                 heightRatio={0.92}
             >
-                <TextMalet style={styles.modalTitle}>Crear token de API</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('modal.title')}</TextMalet>
                 <TextMalet style={styles.modalSubtitle}>
-                    Ponle un nombre, elige los permisos y define cuándo vence.
+                    {t('modal.subtitle')}
                 </TextMalet>
 
                 <ScrollView
@@ -570,25 +560,29 @@ export default function ApiTokensScreen() {
                     nestedScrollEnabled
                 >
                     <InputField
-                        label="Nombre"
-                        placeholder="MCP de mi escritorio"
+                        label={t('form.nameLabel')}
+                        placeholder={t('form.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoFocus
                     />
 
                     <View style={styles.scopeHeader}>
-                        <TextMalet style={styles.sectionLabel}>Permisos</TextMalet>
+                        <TextMalet style={styles.sectionLabel}>{t('form.permissions')}</TextMalet>
                         <View style={styles.scopeHeaderActions}>
                             <TextMalet style={styles.scopeCount}>
-                                {selectedScopes.length} seleccionados
+                                {t('form.selectedCount', {
+                                    count: selectedScopes.length,
+                                })}
                             </TextMalet>
                             <TouchableOpacity
                                 onPress={toggleAllScopes}
                                 activeOpacity={0.7}
                             >
                                 <TextMalet style={styles.linkText}>
-                                    {allSelected ? 'Quitar todos' : 'Todos'}
+                                    {allSelected
+                                        ? t('form.removeAll')
+                                        : t('form.all')}
                                 </TextMalet>
                             </TouchableOpacity>
                         </View>
@@ -598,7 +592,7 @@ export default function ApiTokensScreen() {
                         <View style={styles.scopesLoading}>
                             <ActivityIndicator size="small" color="#64748b" />
                             <TextMalet style={styles.loadingText}>
-                                Cargando permisos…
+                                {t('form.loadingScopes')}
                             </TextMalet>
                         </View>
                     ) : scopesError ? (
@@ -621,13 +615,13 @@ export default function ApiTokensScreen() {
                                 activeOpacity={0.7}
                             >
                                 <TextMalet style={styles.retryText}>
-                                    Reintentar
+                                    {t('retry')}
                                 </TextMalet>
                             </TouchableOpacity>
                         </View>
                     ) : scopes.length === 0 ? (
                         <TextMalet style={styles.mutedText}>
-                            No hay permisos disponibles para conceder.
+                            {t('form.noScopes')}
                         </TextMalet>
                     ) : (
                         scopes.map((group) => {
@@ -653,12 +647,18 @@ export default function ApiTokensScreen() {
                                             accessibilityRole="button"
                                             accessibilityLabel={
                                                 groupSelected
-                                                    ? `Quitar todos los permisos de ${group.label}`
-                                                    : `Seleccionar todos los permisos de ${group.label}`
+                                                    ? t('form.groupRemoveAccessibility', {
+                                                          group: group.label,
+                                                      })
+                                                    : t('form.groupSelectAccessibility', {
+                                                          group: group.label,
+                                                      })
                                             }
                                         >
                                             <TextMalet style={styles.groupAction}>
-                                                {groupSelected ? 'Quitar' : 'Todo'}
+                                                {groupSelected
+                                                    ? t('form.groupRemove')
+                                                    : t('form.groupAll')}
                                             </TextMalet>
                                         </TouchableOpacity>
                                     </View>
@@ -713,10 +713,10 @@ export default function ApiTokensScreen() {
 
                     <View style={styles.expirationSection}>
                         <TextMalet style={styles.sectionLabel}>
-                            Vencimiento
+                            {t('form.expiration')}
                         </TextMalet>
                         <View style={styles.expirationWrap}>
-                            {EXPIRATION_OPTIONS.map((option) => {
+                            {expirationOptions.map((option) => {
                                 const active = expiration === option.value;
                                 return (
                                     <TouchableOpacity
@@ -760,7 +760,7 @@ export default function ApiTokensScreen() {
                                     }
                                     activeOpacity={0.75}
                                     accessibilityRole="button"
-                                    accessibilityLabel="Elegir fecha de vencimiento"
+                                    accessibilityLabel={t('form.pickDateAccessibility')}
                                 >
                                     <Feather
                                         name="calendar"
@@ -772,10 +772,9 @@ export default function ApiTokensScreen() {
                                     </TextMalet>
                                 </TouchableOpacity>
                                 <TextMalet style={styles.dateHint}>
-                                    Vence en {daysUntilEndOf(customDate)}{' '}
-                                    {daysUntilEndOf(customDate) === 1
-                                        ? 'día'
-                                        : 'días'}
+                                    {t('form.expiresIn', {
+                                        count: daysUntilEndOf(customDate),
+                                    })}
                                 </TextMalet>
                                 {showDatePicker ? (
                                     <View style={styles.pickerWrap}>
@@ -803,7 +802,7 @@ export default function ApiTokensScreen() {
                                                 activeOpacity={0.7}
                                             >
                                                 <TextMalet style={styles.linkText}>
-                                                    Listo
+                                                    {t('form.done')}
                                                 </TextMalet>
                                             </TouchableOpacity>
                                         ) : null}
@@ -825,7 +824,7 @@ export default function ApiTokensScreen() {
                             activeOpacity={0.8}
                         >
                             <TextMalet style={styles.cancelButtonText}>
-                                Cancelar
+                                {t('common:actions.cancel')}
                             </TextMalet>
                         </TouchableOpacity>
                         <TouchableOpacity
@@ -843,7 +842,7 @@ export default function ApiTokensScreen() {
                                 <Feather name="key" size={14} color="#ffffff" />
                             )}
                             <TextMalet style={styles.submitButtonText}>
-                                {submitting ? 'Creando…' : 'Crear token'}
+                                {submitting ? t('form.creating') : t('create')}
                             </TextMalet>
                         </TouchableOpacity>
                     </View>
@@ -867,15 +866,21 @@ export default function ApiTokensScreen() {
                                 />
                             </View>
                             <TextMalet style={styles.revealTitle}>
-                                Token creado
+                                {t('reveal.title')}
                             </TextMalet>
                             <TextMalet style={styles.revealText}>
-                                Este es tu token para{' '}
-                                <TextMalet style={styles.revealName}>
-                                    {created.name}
-                                </TextMalet>
-                                . Cópialo ahora: por seguridad no volverá a
-                                mostrarse.
+                                <Trans
+                                    ns="apiTokens"
+                                    i18nKey="reveal.description"
+                                    values={{ name: created.name }}
+                                    components={{
+                                        name: (
+                                            <TextMalet style={styles.revealName}>
+                                                {''}
+                                            </TextMalet>
+                                        ),
+                                    }}
+                                />
                             </TextMalet>
 
                             <View style={styles.tokenBox}>
@@ -903,7 +908,7 @@ export default function ApiTokensScreen() {
                                         copied && styles.copyTextDone,
                                     ]}
                                 >
-                                    {copied ? 'Copiado' : 'Copiar token'}
+                                    {copied ? t('reveal.copied') : t('reveal.copy')}
                                 </TextMalet>
                             </TouchableOpacity>
 
@@ -914,8 +919,7 @@ export default function ApiTokensScreen() {
                                     color="#64748b"
                                 />
                                 <TextMalet style={styles.warningText}>
-                                    Guárdalo en un lugar seguro. Si lo pierdes
-                                    tendrás que revocarlo y crear uno nuevo.
+                                    {t('reveal.warning')}
                                 </TextMalet>
                             </View>
 
@@ -925,7 +929,7 @@ export default function ApiTokensScreen() {
                                 activeOpacity={0.85}
                             >
                                 <TextMalet style={styles.doneButtonText}>
-                                    Listo, lo guardé
+                                    {t('reveal.done')}
                                 </TextMalet>
                             </TouchableOpacity>
                         </View>

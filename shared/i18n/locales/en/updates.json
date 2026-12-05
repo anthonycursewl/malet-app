@@ -1,0 +1,95 @@
+{
+  "modal": {
+    "optionalTitle": "Update available",
+    "forcedTitle": "Update required",
+    "version": "Malet {{version}}",
+    "build": " · build {{code}}",
+    "forcedText": "Your current version is no longer supported. Update to keep using Malet normally.",
+    "playStoreManaged": "The update is managed through Google Play.",
+    "directDownload": "Direct download · {{size}}",
+    "downloadWarning": "Do not close the app while the update is downloading.",
+    "permissionText": "Enable “Install unknown apps” for Malet and return to the app; we will retry the installation automatically.",
+    "primary": {
+      "downloading": "Downloading {{percent}}",
+      "installing": "Opening installer…",
+      "ready": "Install update",
+      "retry": "Try again",
+      "playStore": "Update on Google Play",
+      "download": "Download and install"
+    },
+    "secondary": {
+      "forced": "Remind me later",
+      "optional": "Later"
+    }
+  },
+  "settings": {
+    "status": {
+      "checking": "Checking for updates…",
+      "downloading": "Downloading update… {{percent}}",
+      "ready": "Update ready to install.",
+      "installing": "Opening the system installer…",
+      "error": "Could not complete the update.",
+      "available": "Version {{version}} available.",
+      "availableGeneric": "An update is available.",
+      "upToDate": "You are up to date."
+    },
+    "installed": "Installed version",
+    "mode": {
+      "playStore": "Updates from Google Play",
+      "sideload": "Direct updates (APK)",
+      "off": "Updates disabled"
+    },
+    "badge": {
+      "new": "New",
+      "upToDate": "Up to date"
+    },
+    "size": "Approximate size: {{size}}",
+    "notPublished": "The server has not published an update for this build.",
+    "checkHint": "Tap “Check for update” to check now.",
+    "primary": {
+      "downloading": "Downloading…",
+      "installing": "Installing…",
+      "ready": "Install update",
+      "retry": "Try again",
+      "playStoreUpdate": "Update on Google Play",
+      "playStoreView": "View on Google Play",
+      "download": "Download and install"
+    },
+    "buttons": {
+      "viewStore": "View on Google Play",
+      "check": "Check for update"
+    }
+  },
+  "progress": {
+    "accessibility": "Downloading update: {{percent}}"
+  },
+  "flow": {
+    "permissionTitle": "Permission to install apps",
+    "permissionMessage": "To update Malet outside Google Play, enable “Install unknown apps” for Malet and return to the app.",
+    "notNow": "Not now",
+    "openSettings": "Open settings",
+    "failedTitle": "Could not update"
+  },
+  "errors": {
+    "unexpected": "An unexpected error occurred while updating the app.",
+    "playStoreOpen": "Could not open the Google Play listing.",
+    "apkNotSupported": "This build does not support direct APK installation.",
+    "playStoreBuild": "This build updates through Google Play.",
+    "installerMissing": "This build does not include the APK installer. Generate a sideload build to update from the app.",
+    "updateServer": "Could not reach the update server. Showing the mode configured for this build.",
+    "serverManifest": "The server returned an invalid manifest.",
+    "playStoreNoDownload": "This build updates through Google Play; APKs are not downloaded.",
+    "downloadUnavailable": "The server does not offer a direct APK download.",
+    "apkHttps": "The APK URL must use HTTPS.",
+    "apkTooLarge": "The APK exceeds the maximum allowed size.",
+    "cacheUnavailable": "The app cache is not available.",
+    "downloadFailed": "Could not download the update. Check your connection and try again.",
+    "downloadInvalid": "The download did not return a valid file.",
+    "downloadStatus": "The server responded {{status}} while downloading the APK.",
+    "apkEmpty": "The downloaded APK is empty or corrupt.",
+    "sizeMismatch": "The APK size does not match the size published by the server.",
+    "verifierMissing": "Could not verify the APK: this build does not include the native verifier.",
+    "shaFailed": "Could not compute the APK SHA-256.",
+    "signatureMismatch": "The APK SHA-256 signature does not match. Installation cancelled."
+  }
+}

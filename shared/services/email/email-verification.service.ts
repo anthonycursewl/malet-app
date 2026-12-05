@@ -1,4 +1,5 @@
 import { MALET_API_URL } from '../../config/malet.config';
+import i18n from '../../i18n';
 import { HttpError, secureFetch, SecureFetchResponse } from '../../http/secureFetch';
 
 /**
@@ -51,18 +52,18 @@ export function resendVerification(
  */
 export function getEmailVerificationErrorMessage(
     httpError: HttpError | null,
-    fallback = 'No pudimos completar la verificación. Inténtalo de nuevo.'
+    fallback = i18n.t('profile:verification.errors.generic')
 ): string {
     if (!httpError) return fallback;
 
     if (httpError.status === 429) {
-        return 'Demasiados intentos. Espera un momento antes de volver a intentarlo.';
+        return i18n.t('profile:verification.errors.rateLimited');
     }
     if (httpError.status === 400) {
-        return httpError.message || 'El código es inválido o expiró.';
+        return httpError.message || i18n.t('profile:verification.errors.invalidCode');
     }
     if (httpError.status >= 500) {
-        return 'El servidor no pudo procesar la solicitud. Inténtalo más tarde.';
+        return i18n.t('profile:verification.errors.server');
     }
 
     return httpError.message || fallback;

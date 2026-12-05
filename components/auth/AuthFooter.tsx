@@ -1,6 +1,7 @@
 import TextMalet from "@/components/TextMalet/TextMalet";
 import IconGoogle from "@/svgs/auth/IconGoogle";
 import { router } from "expo-router";
+import { useTranslation } from 'react-i18next';
 import { Alert, Animated, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface AuthFooterProps {
@@ -10,6 +11,8 @@ interface AuthFooterProps {
 }
 
 const AuthFooter = ({ footerOpacity, request, onGoogleLogin }: AuthFooterProps) => {
+  const { t } = useTranslation('auth');
+
   return (
     <Animated.View style={[
       styles.footerContainer,
@@ -17,7 +20,7 @@ const AuthFooter = ({ footerOpacity, request, onGoogleLogin }: AuthFooterProps) 
     ]}>
       <View style={styles.dividerContainer}>
         <View style={styles.divider} />
-        <TextMalet style={styles.dividerText}>o continúa con</TextMalet>
+        <TextMalet style={styles.dividerText}>{t('login.orContinueWith')}</TextMalet>
         <View style={styles.divider} />
       </View>
 
@@ -25,7 +28,7 @@ const AuthFooter = ({ footerOpacity, request, onGoogleLogin }: AuthFooterProps) 
         <TouchableOpacity
           style={[styles.socialButton, styles.brdButton]}
           activeOpacity={0.8}
-          onPress={() => Alert.alert('BRD', 'Inicio de sesión con BRD próximamente')}
+          onPress={() => Alert.alert(t('login.brdTitle'), t('login.brdMessage'))}
         >
           <View style={styles.brdIconContainer}>
             <Image
@@ -55,8 +58,8 @@ const AuthFooter = ({ footerOpacity, request, onGoogleLogin }: AuthFooterProps) 
         activeOpacity={0.6}
       >
         <TextMalet style={styles.registerText}>
-          ¿No tienes cuenta?{' '}
-          <TextMalet style={styles.registerTextBold}>Crear cuenta</TextMalet>
+          {t('login.noAccount')}{' '}
+          <TextMalet style={styles.registerTextBold}>{t('login.createAccount')}</TextMalet>
         </TextMalet>
       </TouchableOpacity>
     </Animated.View>

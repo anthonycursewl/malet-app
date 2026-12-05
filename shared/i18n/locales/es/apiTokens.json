@@ -1,0 +1,84 @@
+{
+  "header": {
+    "title": "Acceso por API",
+    "back": "Volver"
+  },
+  "intro": "Tokens para conectar el MCP de Malet o tus propias integraciones. Cada token solo accede a las entidades que le concedas.",
+  "create": "Crear token",
+  "createAccessibility": "Crear token de API",
+  "loading": "Cargando tokens…",
+  "loadError": "No pudimos cargar tus tokens.",
+  "scopesLoadError": "No pudimos cargar los permisos disponibles.",
+  "retry": "Reintentar",
+  "empty": {
+    "title": "Aún no tienes tokens",
+    "text": "Crea uno para conectar el MCP de Malet o una integración propia.",
+    "button": "Crear mi primer token"
+  },
+  "badges": {
+    "revoked": "Revocado",
+    "expired": "Vencido"
+  },
+  "revokeAccessibility": "Revocar token {{name}}",
+  "meta": {
+    "created": "Creado el {{date}}",
+    "expires": "Vence: {{date}}",
+    "lastUsed": "Último uso: {{date}}"
+  },
+  "modal": {
+    "title": "Crear token de API",
+    "subtitle": "Ponle un nombre, elige los permisos y define cuándo vence."
+  },
+  "form": {
+    "nameLabel": "Nombre",
+    "namePlaceholder": "MCP de mi escritorio",
+    "permissions": "Permisos",
+    "selectedCount": "{{count}} seleccionados",
+    "removeAll": "Quitar todos",
+    "all": "Todos",
+    "loadingScopes": "Cargando permisos…",
+    "noScopes": "No hay permisos disponibles para conceder.",
+    "groupRemoveAccessibility": "Quitar todos los permisos de {{group}}",
+    "groupSelectAccessibility": "Seleccionar todos los permisos de {{group}}",
+    "groupRemove": "Quitar",
+    "groupAll": "Todo",
+    "expiration": "Vencimiento",
+    "days": "{{count}} días",
+    "never": "Sin vencimiento",
+    "custom": "Elegir fecha",
+    "creating": "Creando…",
+    "expiresIn_one": "Vence en {{count}} día",
+    "expiresIn_other": "Vence en {{count}} días",
+    "pickDateAccessibility": "Elegir fecha de vencimiento",
+    "done": "Listo"
+  },
+  "validation": {
+    "nameRequired": "Ponle un nombre al token.",
+    "nameTooLong": "El nombre no puede superar los 120 caracteres.",
+    "scopesRequired": "Selecciona al menos un permiso.",
+    "createError": "No pudimos crear el token. Inténtalo de nuevo."
+  },
+  "alerts": {
+    "revealTitle": "El token no se volverá a mostrar",
+    "revealMessage": "Si cierras sin copiarlo tendrás que revocarlo y crear uno nuevo.",
+    "keepViewing": "Seguir viendo",
+    "closeAnyway": "Cerrar de todos modos",
+    "revokeTitle": "Revocar token",
+    "revokeMessage": "\"{{name}}\" dejará de funcionar de inmediato. Las integraciones que lo usen tendrán que configurar uno nuevo.",
+    "revokeConfirmTitle": "¿Revocar definitivamente?",
+    "revokeConfirmMessage": "Esta acción no se puede deshacer y no podrás recuperar el token.",
+    "revokeConfirm": "Sí, revocar"
+  },
+  "notifications": {
+    "revokeSuccess": "Token revocado.",
+    "copyError": "No se pudo copiar el token."
+  },
+  "reveal": {
+    "title": "Token creado",
+    "description": "Este es tu token para <name>{{name}}</name>. Cópialo ahora: por seguridad no volverá a mostrarse.",
+    "copy": "Copiar token",
+    "copied": "Copiado",
+    "warning": "Guárdalo en un lugar seguro. Si lo pierdes tendrás que revocarlo y crear uno nuevo.",
+    "done": "Listo, lo guardé"
+  }
+}

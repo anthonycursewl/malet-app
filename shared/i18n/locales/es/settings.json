@@ -1,0 +1,95 @@
+{
+  "header": {
+    "title": "Ajustes",
+    "back": "Volver"
+  },
+  "sections": {
+    "account": "Cuenta",
+    "billing": "Facturación",
+    "preferences": "Preferencias",
+    "appearance": "Apariencia",
+    "updates": "Actualizaciones",
+    "apiAccess": "Acceso por API",
+    "legal": "Legal",
+    "session": "Sesión"
+  },
+  "account": {
+    "email": "Correo electrónico",
+    "memberSince": "Miembro desde",
+    "note": "Estos datos se pueden actualizar desde Editar perfil."
+  },
+  "billing": {
+    "label": "Facturación y plan",
+    "hint": "Escríbenos para cambios de plan, facturas o recibos.",
+    "mailSubject": "Malet · Facturación",
+    "alertTitle": "Malet | Facturación",
+    "alertMessage": "Escríbenos a hola@malet.app con el asunto “Malet · Facturación” y te ayudamos con tu plan o tus facturas."
+  },
+  "preferences": {
+    "loading": "Cargando preferencias",
+    "sounds": {
+      "label": "Sonidos",
+      "hint": "Reproducir sonidos en la app"
+    },
+    "haptics": {
+      "label": "Vibración",
+      "hint": "Respuesta háptica al interactuar"
+    }
+  },
+  "language": {
+    "label": "Idioma",
+    "hint": "Elige el idioma de la app",
+    "modalTitle": "Idioma de la app",
+    "modalDescription": "El texto de la app cambiará al idioma seleccionado.",
+    "optionEs": "Español",
+    "optionEn": "English",
+    "selected": "Seleccionado",
+    "close": "Cerrar"
+  },
+  "appearance": {
+    "currentTheme": "Tema actual",
+    "darkComingSoon": "El modo oscuro llegará en una próxima actualización.",
+    "light": "Claro",
+    "currentThemeAccessibility": "Tema actual: Claro"
+  },
+  "apiAccess": {
+    "label": "Tokens de API",
+    "hint": "Conecta el MCP de Malet o integraciones propias."
+  },
+  "legal": {
+    "privacy": "Política de Privacidad",
+    "terms": "Términos de Uso",
+    "deleteWeb": "Eliminar cuenta (web)",
+    "deleteWebHint": "Solicítalo sin abrir la app."
+  },
+  "session": {
+    "logout": "Cerrar sesión",
+    "loggingOut": "Cerrando sesión",
+    "errorTitle": "Malet | Error",
+    "errorMessage": "No se pudo cerrar sesión. Inténtalo de nuevo.",
+    "confirmTitle": "Cerrar sesión",
+    "confirmMessage": "¿Estás seguro de que deseas cerrar sesión?"
+  },
+  "deleteAccount": {
+    "title": "Eliminar cuenta",
+    "subtitle": "Borra tu perfil y tu contenido personal.",
+    "description": "Se eliminarán tus notas, tareas y datos personales. Los registros de ventas, facturas y contabilidad podrán conservarse sin datos de contacto directos por obligación legal.",
+    "notice": "Esta acción no se puede deshacer y cerrará tu sesión en todos los dispositivos.",
+    "button": "Eliminar mi cuenta",
+    "buttonBusy": "Eliminando cuenta",
+    "accessibilityButton": "Eliminar mi cuenta",
+    "accessibilityHint": "Pide una doble confirmación antes de borrar la cuenta",
+    "alerts": {
+      "title": "Eliminar cuenta",
+      "message": "Se borrarán tu perfil, notas y tareas. Los registros de ventas y contabilidad podrán conservarse por obligación legal. Esta acción no se puede deshacer.",
+      "cancel": "Cancelar",
+      "continue": "Continuar",
+      "confirmTitle": "¿Eliminar definitivamente?",
+      "confirmMessage": "Tu cuenta dejará de ser accesible y se cerrarán todas las sesiones activas.",
+      "confirmButton": "Eliminar cuenta"
+    },
+    "error": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
+  },
+  "version": "Versión {{version}}",
+  "poweredBy": "Powered by Breadriuss | Malet App"
+}

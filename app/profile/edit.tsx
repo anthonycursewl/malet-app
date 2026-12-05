@@ -11,6 +11,7 @@ import IconVerified from "@/svgs/common/IconVerified";
 import IconAt from "@/svgs/dashboard/IconAt";
 import * as ImgPicker from 'expo-image-picker';
 import React, { useEffect, useState, useCallback } from "react";
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -29,6 +30,7 @@ const PLACEHOLDER_AVATAR = require("@/assets/images/placeholders/placeholder_ava
 const PLACEHOLDER_BANNER = require("@/assets/images/placeholders/placeholder_banner.png");
 
 export default function EditProfile() {
+    const { t } = useTranslation('profile');
     const user = useAuthStore(s => s.user);
     const setUser = useAuthStore(s => s.setUser);
     const loadingUsername = useProfileStore(s => s.loading);
@@ -69,7 +71,7 @@ export default function EditProfile() {
 
     const handleChangeAvatar = async () => {
         const permissionResult = await ImgPicker.requestMediaLibraryPermissionsAsync();
-        if (!permissionResult.granted) return Alert.alert('Malet | Error', 'Tienes que proporcionar permisos para ver la galeria.');
+        if (!permissionResult.granted) return Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.permissionMessage'));
 
         let result = await ImgPicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
@@ -85,7 +87,7 @@ export default function EditProfile() {
 
     const handleChangeBanner = async () => {
         const permissionResult = await ImgPicker.requestMediaLibraryPermissionsAsync();
-        if (!permissionResult.granted) return Alert.alert('Malet | Error', 'Tienes que proporcionar permisos para ver la galeria.');
+        if (!permissionResult.granted) return Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.permissionMessage'));
 
         let result = await ImgPicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
@@ -101,7 +103,7 @@ export default function EditProfile() {
 
     const handleSave = async () => {
         if (!form.name || !form.username) {
-            Alert.alert("Error", "El nombre y usuario no pueden estar vacíos.");
+            Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.nameRequired'));
             return;
         }
 
@@ -116,7 +118,7 @@ export default function EditProfile() {
             const { error, response } = await updateProfile(dataToUpdate);
 
             if (error) {
-                Alert.alert("Error", error);
+                Alert.alert(t('edit.alerts.errorTitle'), error);
                 setIsLoading(false);
                 return;
             }
@@ -125,10 +127,10 @@ export default function EditProfile() {
             setUser(normalizedUser);
             setPickedImages({ banner: null, avatar: null });
             dataCache.set(CACHE_KEYS.USER, normalizedUser);
-            Alert.alert("Éxito", "Perfil actualizado correctamente.");
+            Alert.alert(t('edit.alerts.successTitle'), t('edit.alerts.successMessage'));
             setIsLoading(false);
         } catch {
-            Alert.alert("Error", "No se pudo actualizar el perfil.");
+            Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.updateErrorMessage'));
             setIsLoading(false);
         }
     };
@@ -138,7 +140,7 @@ export default function EditProfile() {
             return (
                 <>
                     <ActivityIndicator size={15} color={'#000'} />
-                    <TextMalet>Verificando disponibilidad...</TextMalet>
+                    <TextMalet>{t('edit.usernameStatus.checking')}</TextMalet>
                 </>
             )
         }
@@ -146,7 +148,7 @@ export default function EditProfile() {
             return (
                 <>
                     <IconCross width={20} height={20} fill={'#c54d4dff'} />
-                    <TextMalet style={{ fontSize: 12, color: '#c54d4dff' }}>Nombre de usuario no disponible.</TextMalet>
+                    <TextMalet style={{ fontSize: 12, color: '#c54d4dff' }}>{t('edit.usernameStatus.taken')}</TextMalet>
                 </>
             )
         }
@@ -155,7 +157,7 @@ export default function EditProfile() {
             return (
                 <>
                     <IconVerified width={20} height={20} fill={'rgba(54, 189, 137, 1)'} />
-                    <TextMalet style={{ fontSize: 12, color: 'rgba(54, 189, 137, 0.93)' }}>Nombre de usuario disponible.</TextMalet>
+                    <TextMalet style={{ fontSize: 12, color: 'rgba(54, 189, 137, 0.93)' }}>{t('edit.usernameStatus.available')}</TextMalet>
                 </>
             )
         }
@@ -167,11 +169,11 @@ export default function EditProfile() {
         if (form.username === user.username) return setUsernameTaken(false)
         const { error, response } = await checkUsernameAvailability(form.username);
         if (error) {
-            Alert.alert("Error", error);
+            Alert.alert(t('edit.alerts.errorTitle'), error);
             return;
         }
         setUsernameTaken(response)
-    }, [form.username, user.username, checkUsernameAvailability])
+    }, [form.username, user.username, checkUsernameAvailability, t])
 
 
     useEffect(() => {
@@ -201,7 +203,7 @@ export default function EditProfile() {
                             resizeMode="cover"
                         />
                         <View style={styles.bannerEditBadge}>
-                            <TextMalet style={styles.badgeText}>Editar Portada</TextMalet>
+                            <TextMalet style={styles.badgeText}>{t('edit.bannerEdit')}</TextMalet>
                         </View>
                     </TouchableOpacity>
 
@@ -214,33 +216,33 @@ export default function EditProfile() {
                                 style={styles.avatar}
                             />
                             <View style={styles.avatarEditBadge}>
-                                <TextMalet style={styles.badgeText}>Editar</TextMalet>
+                                <TextMalet style={styles.badgeText}>{t('edit.avatarEdit')}</TextMalet>
                             </View>
                         </TouchableOpacity>
 
-                        <TextMalet style={styles.changePhotoText}>Toca para cambiar foto</TextMalet>
+                        <TextMalet style={styles.changePhotoText}>{t('edit.changePhoto')}</TextMalet>
                     </View>
 
                     {/* FORMULARIO */}
                     <View style={styles.formContainer}>
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.label}>Nombre completo</TextMalet>
+                            <TextMalet style={styles.label}>{t('edit.fields.name.label')}</TextMalet>
                             <Input
                                 value={form.name}
                                 onChangeText={(text) => handleChange("name", text)}
-                                placeholder="Tu nombre"
+                                placeholder={t('edit.fields.name.placeholder')}
                             />
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.label}>Nombre de usuario</TextMalet>
+                            <TextMalet style={styles.label}>{t('edit.fields.username.label')}</TextMalet>
                             <View style={styles.usernameRow}>
                                 <IconAt width={26} height={26} fill="#1d1d1dff" />
                                 <Input
                                     value={form.username}
                                     style={{ flex: 1 }}
                                     onChangeText={(text) => handleChange("username", text.trim().toLowerCase())}
-                                    placeholder="username"
+                                    placeholder={t('edit.fields.username.placeholder')}
                                     autoCapitalize="none"
                                 />
                             </View>
@@ -251,13 +253,13 @@ export default function EditProfile() {
                         </View>
 
                         <View style={styles.inputGroup}>
-                            <TextMalet style={styles.label}>Correo electrónico</TextMalet>
+                            <TextMalet style={styles.label}>{t('edit.fields.email.label')}</TextMalet>
                             <Input
                                 value={form.email}
-                                placeholder="email@ejemplo.com"
+                                placeholder={t('edit.fields.email.placeholder')}
                                 editable={false}
                             />
-                            <TextMalet style={styles.helperText}>El email no se puede editar aquí.</TextMalet>
+                            <TextMalet style={styles.helperText}>{t('edit.fields.email.helper')}</TextMalet>
                         </View>
 
                         <EmailVerificationCard />
@@ -270,7 +272,7 @@ export default function EditProfile() {
                         onPress={handleSave}
                         disabled={isLoading || usernameTaken}
                         loading={isLoading}
-                        text="Guardar Cambios"
+                        text={t('edit.save')}
                     />
                 </View>
             </KeyboardAvoidingView>

@@ -1,0 +1,123 @@
+{
+  "index": {
+    "back": "Volver",
+    "optionsTitle": "Opciones",
+    "defaultName": "Usuario",
+    "defaultUsername": "usuario",
+    "version": "Versión {{version}}",
+    "options": {
+      "edit": {
+        "title": "Editar perfil",
+        "subtitle": "Datos personales"
+      },
+      "ai": {
+        "title": "Malet AI",
+        "subtitle": "Asistente financiero"
+      },
+      "calculator": {
+        "title": "Calculadora",
+        "subtitle": "Conversor USD / BS"
+      },
+      "garzon": {
+        "title": "Garzón",
+        "subtitle": "Dashboard de ventas"
+      },
+      "garzonWallet": {
+        "title": "Wallet Garzón",
+        "subtitle": "Tus wallets y tokens"
+      },
+      "sales": {
+        "title": "Malet Sales",
+        "subtitle": "Tiendas, productos y ventas"
+      },
+      "notes": {
+        "title": "Notas",
+        "subtitle": "Markdown estilo Notion"
+      },
+      "updates": {
+        "title": "Novedades",
+        "subtitle": "Últimas actualizaciones"
+      },
+      "settings": {
+        "title": "Configuración",
+        "subtitle": "Cuenta y preferencias"
+      },
+      "logout": {
+        "title": "Cerrar sesión",
+        "titleBusy": "Cerrando sesión",
+        "subtitle": "Salir de tu cuenta"
+      }
+    },
+    "logoutAlert": {
+      "title": "Cerrar sesión",
+      "message": "¿Estás seguro de que deseas cerrar sesión?",
+      "cancel": "Cancelar",
+      "confirm": "Cerrar sesión"
+    }
+  },
+  "edit": {
+    "bannerEdit": "Editar Portada",
+    "avatarEdit": "Editar",
+    "changePhoto": "Toca para cambiar foto",
+    "fields": {
+      "name": {
+        "label": "Nombre completo",
+        "placeholder": "Tu nombre"
+      },
+      "username": {
+        "label": "Nombre de usuario",
+        "placeholder": "username"
+      },
+      "email": {
+        "label": "Correo electrónico",
+        "placeholder": "email@ejemplo.com",
+        "helper": "El email no se puede editar aquí."
+      }
+    },
+    "usernameStatus": {
+      "checking": "Verificando disponibilidad...",
+      "taken": "Nombre de usuario no disponible.",
+      "available": "Nombre de usuario disponible."
+    },
+    "save": "Guardar Cambios",
+    "alerts": {
+      "errorTitle": "Error",
+      "permissionMessage": "Tienes que proporcionar permisos para ver la galería.",
+      "nameRequired": "El nombre y usuario no pueden estar vacíos.",
+      "successTitle": "Éxito",
+      "successMessage": "Perfil actualizado correctamente.",
+      "updateErrorMessage": "No se pudo actualizar el perfil."
+    }
+  },
+  "verification": {
+    "title": "Verificación de correo",
+    "statusVerified": "Correo verificado",
+    "statusPending": "Correo sin verificar",
+    "badgePending": "Sin verificar",
+    "verified": "Tu correo está verificado.",
+    "verifiedAt": "Verificado el {{date}}.",
+    "description": "Te enviaremos un código de 6 dígitos a {{email}}.",
+    "resend": "Reenviar código",
+    "resending": "Enviando...",
+    "resendCooldown": "Reenviar en {{seconds}}s",
+    "resendAccessibilityCooldown": "Podrás reenviar el código en {{seconds}} segundos",
+    "resendAccessibility": "Reenviar código de verificación",
+    "codePlaceholder": "Código de 6 dígitos",
+    "codeAccessibility": "Código de verificación de 6 dígitos",
+    "verify": "Verificar",
+    "verifying": "Verificando...",
+    "verifyAccessibility": "Verificar código de correo",
+    "errors": {
+      "codeLength": "Ingresa el código de 6 dígitos.",
+      "generic": "No pudimos completar la verificación. Inténtalo de nuevo.",
+      "rateLimited": "Demasiados intentos. Espera un momento antes de volver a intentarlo.",
+      "invalidCode": "El código es inválido o expiró.",
+      "server": "El servidor no pudo procesar la solicitud. Inténtalo más tarde.",
+      "notVerified": "No se pudo verificar el correo."
+    },
+    "messages": {
+      "sent": "Te enviamos un nuevo código de verificación.",
+      "verified": "Correo verificado correctamente."
+    }
+  }
+}

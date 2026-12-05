@@ -2,10 +2,13 @@ import Button from "@/components/Button/Button";
 import { InputField } from "@/components/AddWallet/InputField";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { UserPrimitives } from "@/shared/entities/User";
+import { formatList } from "@/shared/i18n/format";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import IconAt from "@/svgs/dashboard/IconAt";
 import { router } from "expo-router";
+import type { TFunction } from 'i18next';
 import { useEffect, useState } from "react";
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -27,7 +30,8 @@ const STEP_FIELDS: Record<number, (keyof FieldErrors)[]> = {
 /** Reglas de registro validadas en el cliente antes de enviar al backend. */
 function validateRegistration(
   data: RegisterPayload,
-  confirmPassword: string
+  confirmPassword: string,
+  t: TFunction<'auth'>
 ): FieldErrors {
   const errors: FieldErrors = {};
   const name = data.name.trim();
@@ -36,32 +40,40 @@ function validateRegistration(
   const password = data.password.trim();
   const confirmation = confirmPassword.trim();
 
-  if (!name) errors.name = 'Escribe tu nombre.';
-  if (!username) errors.username = 'Elige un nombre de usuario.';
+  if (!name) errors.name = t('register.validation.nameRequired');
+  if (!username) errors.username = t('register.validation.usernameRequired');
 
-  if (!email) errors.email = 'Escribe tu correo electrónico.';
+  if (!email) errors.email = t('register.validation.emailRequired');
   else if (!EMAIL_PATTERN.test(email))
-    errors.email = 'Escribe un correo válido (ej: tucorreo@ejemplo.com).';
+    errors.email = t('register.validation.emailInvalid');
 
-  if (!password) errors.password = 'Crea una contraseña.';
+  if (!password) errors.password = t('register.validation.passwordRequired');
   else {
     const missing: string[] = [];
-    if (password.length < 8) missing.push('mínimo 8 caracteres');
-    if (!/[A-Z]/.test(password)) missing.push('una mayúscula');
-    if (!/[a-z]/.test(password)) missing.push('una minúscula');
-    if (!/\d/.test(password)) missing.push('un número');
+    if (password.length < 8)
+      missing.push(t('register.validation.passwordTooShort'));
+    if (!/[A-Z]/.test(password))
+      missing.push(t('register.validation.passwordUppercase'));
+    if (!/[a-z]/.test(password))
+      missing.push(t('register.validation.passwordLowercase'));
+    if (!/\d/.test(password))
+      missing.push(t('register.validation.passwordNumber'));
     if (missing.length > 0)
-      errors.password = `La contraseña debe incluir ${missing.join(', ')}.`;
+      errors.password = t('register.validation.passwordMissing', {
+        requirements: formatList(missing),
+      });
   }
 
-  if (!confirmation) errors.confirmPassword = 'Confirma tu contraseña.';
+  if (!confirmation)
+    errors.confirmPassword = t('register.validation.confirmRequired');
   else if (confirmation !== password)
-    errors.confirmPassword = 'Las contraseñas no coinciden.';
+    errors.confirmPassword = t('register.validation.passwordMismatch');
 
   return errors;
 }
 
 export default function Register() {
+  const { t } = useTranslation('auth');
   const [step, setStep] = useState(1);
   const [userData, setUserData] = useState<RegisterPayload>({
     name: '',
@@ -79,7 +91,7 @@ export default function Register() {
   const handleNext = () => {
     if (step >= 3) return;
 
-    const stepErrors = validateRegistration(userData, confirmPassword);
+    const stepErrors = validateRegistration(userData, confirmPassword, t);
     const visibleErrors = STEP_FIELDS[step].reduce<FieldErrors>((acc, field) => {
       if (stepErrors[field]) acc[field] = stepErrors[field];
       return acc;
@@ -96,9 +108,9 @@ export default function Register() {
 
   useEffect(() => {
     if (error) {
-      Alert.alert('Malet | Error', error);
+      Alert.alert(t('login.errorTitle'), error);
     }
-  }, [error]);
+  }, [error, t]);
 
   const handlePrevious = () => {
     if (step > 1) {
@@ -131,7 +143,7 @@ export default function Register() {
   };
 
   const handleSubmit = async () => {
-    const validation = validateRegistration(userData, confirmPassword);
+    const validation = validateRegistration(userData, confirmPassword, t);
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
       // Lleva al usuario al primer paso con un campo inválido.
@@ -151,7 +163,10 @@ export default function Register() {
 
     const r = await register(dataTrimmed);
     if (r) {
-      Alert.alert('Malet | Éxito', `¡Te has registrado correctamente ${dataTrimmed.name}, Inicia sesión!`);
+      Alert.alert(
+        t('register.successTitle'),
+        t('register.successMessage', { name: dataTrimmed.name })
+      );
       setUserData({
         name: '',
         username: '',
@@ -178,7 +193,7 @@ export default function Register() {
         >
           <View style={styles.header}>
             <IconAt style={styles.logo} />
-            <TextMalet style={styles.title}>Crear cuenta</TextMalet>
+            <TextMalet style={styles.title}>{t('register.title')}</TextMalet>
           </View>
 
           <View style={styles.steps}>
@@ -194,15 +209,15 @@ export default function Register() {
             {step === 1 && (
               <View style={{ gap: 16 }}>
                 <InputField
-                  label="Nombres"
-                  placeholder="Tu nombre completo..."
+                  label={t('register.fields.name.label')}
+                  placeholder={t('register.fields.name.placeholder')}
                   value={userData.name}
                   onChangeText={(text) => handleInputChange('name', text)}
                   error={errors.name}
                 />
                 <InputField
-                  label="Nombre de Usuario"
-                  placeholder="Elige un @username..."
+                  label={t('register.fields.username.label')}
+                  placeholder={t('register.fields.username.placeholder')}
                   value={userData.username}
                   onChangeText={(text) => handleInputChange('username', text.toLowerCase().trim())}
                   error={errors.username}
@@ -212,8 +227,8 @@ export default function Register() {
 
             {step === 2 && (
               <InputField
-                label="Correo Electrónico"
-                placeholder="tucorreo@ejemplo.com"
+                label={t('register.fields.email.label')}
+                placeholder={t('register.fields.email.placeholder')}
                 value={userData.email}
                 onChangeText={(text) => handleInputChange('email', text)}
                 keyboardType="email-address"
@@ -225,8 +240,8 @@ export default function Register() {
             {step === 3 && (
               <View style={{ gap: 16 }}>
                 <InputField
-                  label="Contraseña"
-                  placeholder="Crea una contraseña segura"
+                  label={t('register.fields.password.label')}
+                  placeholder={t('register.fields.password.placeholder')}
                   value={userData.password}
                   onChangeText={(text) => handleInputChange('password', text)}
                   secureTextEntry
@@ -234,8 +249,8 @@ export default function Register() {
                   error={errors.password}
                 />
                 <InputField
-                  label="Confirmar contraseña"
-                  placeholder="Repite tu contraseña"
+                  label={t('register.fields.confirmPassword.label')}
+                  placeholder={t('register.fields.confirmPassword.placeholder')}
                   value={confirmPassword}
                   onChangeText={handleConfirmChange}
                   secureTextEntry
@@ -243,7 +258,7 @@ export default function Register() {
                   error={errors.confirmPassword}
                 />
                 <TextMalet style={styles.passwordHint}>
-                  Mínimo 8 caracteres con una mayúscula, una minúscula y un número.
+                  {t('register.passwordHint')}
                 </TextMalet>
               </View>
             )}
@@ -254,14 +269,14 @@ export default function Register() {
               <ActivityIndicator size="small" color="#007AFF" />
             ) : (
               <Button
-                text={step === 3 ? 'Registrarse' : 'Siguiente'}
+                text={step === 3 ? t('register.submit') : t('common:actions.next')}
                 onPress={step === 3 ? handleSubmit : handleNext}
               />
             )}
 
             {step > 1 && !loading && (
               <Button
-                text="Volver atrás"
+                text={t('common:actions.previous')}
                 onPress={handlePrevious}
               />
             )}

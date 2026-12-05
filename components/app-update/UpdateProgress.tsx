@@ -1,6 +1,8 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatPercent } from '@/shared/i18n/format';
 import { spacing } from '@/shared/theme';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 interface UpdateProgressProps {
@@ -8,20 +10,32 @@ interface UpdateProgressProps {
 }
 
 export default function UpdateProgress({ ratio }: UpdateProgressProps) {
-  const percent = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
+  const { t } = useTranslation('updates');
+  const percent = formatPercent(Math.min(1, Math.max(0, ratio)));
 
   return (
     <View
       style={styles.wrapper}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Descargando actualización: ${percent}%`}
-      accessibilityValue={{ min: 0, max: 100, now: percent }}
+      accessibilityLabel={t('progress.accessibility', { percent })}
+      accessibilityValue={{
+        min: 0,
+        max: 100,
+        now: Math.round(Math.min(1, Math.max(0, ratio)) * 100),
+      }}
     >
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${percent}%` }]} />
+        <View
+          style={[
+            styles.fill,
+            {
+              width: `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`,
+            },
+          ]}
+        />
       </View>
-      <TextMalet style={styles.label}>{percent}%</TextMalet>
+      <TextMalet style={styles.label}>{percent}</TextMalet>
     </View>
   );
 }

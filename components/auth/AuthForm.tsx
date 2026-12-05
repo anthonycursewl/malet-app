@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import TextMalet from "@/components/TextMalet/TextMalet";
+import { Animated, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Feather } from '@expo/vector-icons';
 import { InputField } from '@/components/AddWallet/InputField';
 
@@ -25,6 +25,7 @@ const AuthForm = ({
   emailError,
   passwordError,
 }: AuthFormProps) => {
+  const { t } = useTranslation('auth');
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -36,16 +37,16 @@ const AuthForm = ({
       },
     ]}>
       <InputField
-        label="Correo Electrónico"
-        placeholder="tucorreo@ejemplo.com"
+        label={t('login.emailLabel')}
+        placeholder={t('login.emailPlaceholder')}
         value={emailValue}
         onChangeText={onEmailChange}
         error={emailError}
       />
 
       <InputField
-        label="Contraseña"
-        placeholder="••••••••"
+        label={t('login.passwordLabel')}
+        placeholder={t('login.passwordPlaceholder')}
         value={passwordValue}
         onChangeText={onPasswordChange}
         secureTextEntry={!showPassword}

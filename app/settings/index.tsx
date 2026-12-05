@@ -2,8 +2,10 @@ import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import DeleteAccountSection from "@/components/account/DeleteAccountSection";
 import UpdateSettingsCard from "@/components/app-update/UpdateSettingsCard";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import VerificationBadge from "@/components/shared/VerificationBadge";
 import { MALET_WEB_URL } from "@/shared/config/malet.config";
+import { formatDate } from "@/shared/i18n/format";
 import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { usePreferencesStore } from "@/shared/stores/usePreferencesStore";
@@ -14,6 +16,7 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import React, { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     ActivityIndicator,
     Alert,
@@ -25,21 +28,6 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-
-const MONTHS_SHORT = [
-    "ene",
-    "feb",
-    "mar",
-    "abr",
-    "may",
-    "jun",
-    "jul",
-    "ago",
-    "sep",
-    "oct",
-    "nov",
-    "dic",
-];
 
 /** Ofusca un correo para mostrarlo en la interfaz (mismo criterio que la web). */
 function obfuscateEmail(email: string): string {
@@ -79,7 +67,11 @@ function formatMemberSince(value: unknown): string {
 
     if (!date || Number.isNaN(date.getTime())) return "—";
 
-    return `${String(date.getDate()).padStart(2, "0")} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+    return formatDate(date, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
 }
 
 interface SectionProps {
@@ -183,6 +175,7 @@ const PreferenceRow = ({
 );
 
 export default function SettingsScreen() {
+    const { t } = useTranslation('settings');
     const user = useAuthStore((s) => s.user);
     const logout = useAuthStore((s) => s.logout);
     const logoutAccount = useAccountStore((s) => s.logoutAccount);
@@ -205,16 +198,16 @@ export default function SettingsScreen() {
 
     /** No hay pasarela de pago en la app: facturación se gestiona por correo. */
     const handleBilling = useCallback(() => {
-        const subject = encodeURIComponent("Malet · Facturación");
+        const subject = encodeURIComponent(t('billing.mailSubject'));
         void Linking.openURL(`mailto:hola@malet.app?subject=${subject}`).catch(
             () => {
                 Alert.alert(
-                    "Malet | Facturación",
-                    "Escríbenos a hola@malet.app con el asunto “Malet · Facturación” y te ayudamos con tu plan o tus facturas."
+                    t('billing.alertTitle'),
+                    t('billing.alertMessage')
                 );
             }
         );
-    }, []);
+    }, [t]);
 
     /** Tras borrar la cuenta el JWT ya no vale: limpia todo y vuelve al inicio. */
     const handleAccountDeleted = useCallback(async () => {
@@ -245,22 +238,22 @@ export default function SettingsScreen() {
             router.replace("/");
         } catch {
             Alert.alert(
-                "Malet | Error",
-                "No se pudo cerrar sesión. Inténtalo de nuevo."
+                t('session.errorTitle'),
+                t('session.errorMessage')
             );
         } finally {
             setIsLoggingOut(false);
         }
-    }, [logout, logoutAccount, logoutWallet]);
+    }, [logout, logoutAccount, logoutWallet, t]);
 
     const handleLogout = useCallback(() => {
         Alert.alert(
-            "Cerrar sesión",
-            "¿Estás seguro de que deseas cerrar sesión?",
+            t('session.confirmTitle'),
+            t('session.confirmMessage'),
             [
-                { text: "Cancelar", style: "cancel" },
+                { text: t('common:actions.cancel'), style: "cancel" },
                 {
-                    text: "Cerrar sesión",
+                    text: t('session.logout'),
                     style: "destructive",
                     onPress: () => {
                         void handleLogoutApp();
@@ -268,7 +261,7 @@ export default function SettingsScreen() {
                 },
             ]
         );
-    }, [handleLogoutApp]);
+    }, [handleLogoutApp, t]);
 
     const profileName = user?.name?.trim() || "—";
     const username = user?.username?.trim() || "—";
@@ -288,17 +281,17 @@ export default function SettingsScreen() {
                         style={styles.backButton}
                         onPress={() => router.back()}
                         accessibilityRole="button"
-                        accessibilityLabel="Volver"
+                        accessibilityLabel={t('header.back')}
                     >
                         <Feather name="arrow-left" size={18} color="#0f172a" />
                     </TouchableOpacity>
                     <TextMalet accessibilityRole="header" style={styles.headerTitle}>
-                        Ajustes
+                        {t('header.title')}
                     </TextMalet>
                     <View style={styles.headerSpacer} />
                 </View>
 
-                <Section title="Cuenta">
+                <Section title={t('sections.account')}>
                     <View style={styles.card}>
                         <View style={styles.profileRow}>
                             <View style={styles.avatarWrap}>
@@ -330,36 +323,36 @@ export default function SettingsScreen() {
                         </View>
 
                         <ReadOnlyRow
-                            label="Correo electrónico"
+                            label={t('account.email')}
                             value={email ? obfuscateEmail(email) : "—"}
                         />
-                        <ReadOnlyRow label="Miembro desde" value={memberSince} />
+                        <ReadOnlyRow label={t('account.memberSince')} value={memberSince} />
                     </View>
                     <TextMalet style={styles.sectionNote}>
-                        Estos datos se pueden actualizar desde Editar perfil.
+                        {t('account.note')}
                     </TextMalet>
                     <DeleteAccountSection onDeleted={handleAccountDeleted} />
                 </Section>
 
-                <Section title="Facturación">
+                <Section title={t('sections.billing')}>
                     <View style={styles.card}>
                         <ActionRow
                             icon="credit-card"
-                            label="Facturación y plan"
-                            hint="Escríbenos para cambios de plan, facturas o recibos."
+                            label={t('billing.label')}
+                            hint={t('billing.hint')}
                             onPress={handleBilling}
                             first
                         />
                     </View>
                 </Section>
 
-                <Section title="Preferencias">
+                <Section title={t('sections.preferences')}>
                     <View style={styles.card}>
                         {preferencesLoading ? (
                             <View
                                 style={styles.preferencesLoading}
                                 accessible
-                                accessibilityLabel="Cargando preferencias"
+                                accessibilityLabel={t('preferences.loading')}
                             >
                                 <ActivityIndicator size="small" color="#64748b" />
                             </View>
@@ -367,8 +360,8 @@ export default function SettingsScreen() {
                             <>
                                 <PreferenceRow
                                     icon="volume-2"
-                                    label="Sonidos"
-                                    hint="Reproducir sonidos en la app"
+                                    label={t('preferences.sounds.label')}
+                                    hint={t('preferences.sounds.hint')}
                                     value={sounds}
                                     onValueChange={setSounds}
                                     disabled={isLoggingOut}
@@ -376,18 +369,20 @@ export default function SettingsScreen() {
                                 <View style={styles.rowBorder} />
                                 <PreferenceRow
                                     icon="smartphone"
-                                    label="Vibración"
-                                    hint="Respuesta háptica al interactuar"
+                                    label={t('preferences.haptics.label')}
+                                    hint={t('preferences.haptics.hint')}
                                     value={haptics}
                                     onValueChange={setHaptics}
                                     disabled={isLoggingOut}
                                 />
+                                <View style={styles.rowBorder} />
+                                <LanguageSwitcher disabled={isLoggingOut} />
                             </>
                         )}
                     </View>
                 </Section>
 
-                <Section title="Apariencia">
+                <Section title={t('sections.appearance')}>
                     <View style={styles.card}>
                         <View style={styles.appearanceRow}>
                             <View style={styles.preferenceIconWrap}>
@@ -395,34 +390,35 @@ export default function SettingsScreen() {
                             </View>
                             <View style={styles.preferenceTextWrap}>
                                 <TextMalet style={styles.preferenceLabel}>
-                                    Tema actual
+                                    {t('appearance.currentTheme')}
                                 </TextMalet>
                                 <TextMalet style={styles.preferenceHint}>
-                                    El modo oscuro llegará en una próxima
-                                    actualización.
+                                    {t('appearance.darkComingSoon')}
                                 </TextMalet>
                             </View>
                             <View
                                 style={styles.themePill}
                                 accessible
-                                accessibilityLabel="Tema actual: Claro"
+                                accessibilityLabel={t('appearance.currentThemeAccessibility')}
                             >
-                                <TextMalet style={styles.themePillText}>Claro</TextMalet>
+                                <TextMalet style={styles.themePillText}>
+                                    {t('appearance.light')}
+                                </TextMalet>
                             </View>
                         </View>
                     </View>
                 </Section>
 
-                <Section title="Actualizaciones">
+                <Section title={t('sections.updates')}>
                     <UpdateSettingsCard />
                 </Section>
 
-                <Section title="Acceso por API">
+                <Section title={t('sections.apiAccess')}>
                     <View style={styles.card}>
                         <ActionRow
                             icon="key"
-                            label="Tokens de API"
-                            hint="Conecta el MCP de Malet o integraciones propias."
+                            label={t('apiAccess.label')}
+                            hint={t('apiAccess.hint')}
                             // `as never`: las rutas tipadas de expo-router se
                             // regeneran al arrancar el bundler.
                             onPress={() => router.push("/settings/api-tokens" as never)}
@@ -431,29 +427,29 @@ export default function SettingsScreen() {
                     </View>
                 </Section>
 
-                <Section title="Legal">
+                <Section title={t('sections.legal')}>
                     <View style={styles.card}>
                         <ActionRow
                             icon="shield"
-                            label="Política de Privacidad"
+                            label={t('legal.privacy')}
                             onPress={() => openWebPage("/privacy")}
                             first
                         />
                         <ActionRow
                             icon="file-text"
-                            label="Términos de Uso"
+                            label={t('legal.terms')}
                             onPress={() => openWebPage("/terms")}
                         />
                         <ActionRow
                             icon="trash-2"
-                            label="Eliminar cuenta (web)"
-                            hint="Solicítalo sin abrir la app."
+                            label={t('legal.deleteWeb')}
+                            hint={t('legal.deleteWebHint')}
                             onPress={() => openWebPage("/account-deletion")}
                         />
                     </View>
                 </Section>
 
-                <Section title="Sesión">
+                <Section title={t('sections.session')}>
                     <TouchableOpacity
                         style={[
                             styles.logoutButton,
@@ -463,7 +459,7 @@ export default function SettingsScreen() {
                         disabled={isLoggingOut}
                         activeOpacity={0.82}
                         accessibilityRole="button"
-                        accessibilityLabel="Cerrar sesión"
+                        accessibilityLabel={t('session.logout')}
                         accessibilityState={{ disabled: isLoggingOut }}
                     >
                         {isLoggingOut ? (
@@ -472,18 +468,18 @@ export default function SettingsScreen() {
                             <Feather name="log-out" size={17} color="#b91c1c" />
                         )}
                         <TextMalet style={styles.logoutText}>
-                            {isLoggingOut ? "Cerrando sesión" : "Cerrar sesión"}
+                            {isLoggingOut ? t('session.loggingOut') : t('session.logout')}
                         </TextMalet>
                     </TouchableOpacity>
                 </Section>
 
                 {!!appVersion && (
                     <TextMalet style={styles.versionText}>
-                        Versión {appVersion}
+                        {t('version', { version: appVersion })}
                     </TextMalet>
                 )}
                 <TextMalet style={styles.poweredText}>
-                    Powered by Breadriuss | Malet App
+                    {t('poweredBy')}
                 </TextMalet>
             </ScrollView>
         </LayoutAuthenticated>

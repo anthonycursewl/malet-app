@@ -4,11 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
+import '../shared/i18n';
 import { AppProvider } from '../components/AppProvider';
 import UpdateAvailableModal from '../components/app-update/UpdateAvailableModal';
 import { useAuthStore } from '../shared/stores/useAuthStore';
 import { useAppUpdateStore } from '../shared/stores/useAppUpdateStore';
 import { useGarzonStore } from '../shared/stores/useGarzonStore';
+import { useLanguageStore } from '../shared/stores/useLanguageStore';
 import { useSessionStore } from '../shared/stores/useSessionStore';
 import { offlineQueue } from '../shared/offline/offlineQueue';
 import { useAccountStore } from '../shared/stores/useAccountStore';
@@ -53,7 +55,14 @@ export default function RootLayout() {
     const restoreGarzonSession = useGarzonStore((state) => state.restoreSession);
     const hydrateSession = useSessionStore((state) => state.hydrate);
     const checkForAppUpdate = useAppUpdateStore((state) => state.checkForUpdate);
+    const languageHydrated = useLanguageStore((state) => state.hydrated);
+    const hydrateLanguage = useLanguageStore((state) => state.hydrate);
     const appState = useRef(AppState.currentState);
+    const didHydrateRef = useRef(false);
+
+    useEffect(() => {
+        void hydrateLanguage();
+    }, [hydrateLanguage]);
 
     useEffect(() => {
         return subscribeSessionExpired(() => {
@@ -66,24 +75,38 @@ export default function RootLayout() {
         if (error) {
             console.error("Error al cargar las fuentes", error);
             SplashScreen.hideAsync();
+            return;
         }
 
-        if (fontsLoaded) {
+        if (!fontsLoaded || !languageHydrated) {
+            return;
+        }
+
+        // La sesión y el idioma se hidratan una sola vez; el listener de red
+        // se vuelve a suscribir si cambia alguna dependencia.
+        if (!didHydrateRef.current) {
+            didHydrateRef.current = true;
             hydrateSession();
             restoreGarzonSession();
             SplashScreen.hideAsync();
-
-            const unsubNet = NetInfo.addEventListener((state) => {
-                if (state.isConnected) {
-                    onReconnect();
-                }
-            });
-
-            return () => {
-                unsubNet();
-            };
         }
-    }, [fontsLoaded, error, restoreGarzonSession, hydrateSession]);
+
+        const unsubNet = NetInfo.addEventListener((state) => {
+            if (state.isConnected) {
+                onReconnect();
+            }
+        });
+
+        return () => {
+            unsubNet();
+        };
+    }, [
+        fontsLoaded,
+        error,
+        languageHydrated,
+        restoreGarzonSession,
+        hydrateSession,
+    ]);
 
     useEffect(() => {
         if (fontsLoaded && !error) {
@@ -106,7 +129,7 @@ export default function RootLayout() {
         return () => sub.remove();
     }, []);
 
-    if (!fontsLoaded || error) {
+    if (!fontsLoaded || error || !languageHydrated) {
         return null;
     }
 

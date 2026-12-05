@@ -9,9 +9,11 @@ import { useNotesPrefetch } from "@/shared/hooks/useNotesPrefetch";
 import { spacing } from "@/shared/theme";
 import IconAt from "@/svgs/dashboard/IconAt";
 import { Feather } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     ActivityIndicator,
     Alert,
@@ -81,6 +83,7 @@ const OptionBlock = ({
 
 export default function ProfileView() {
     useNotesPrefetch();
+    const { t } = useTranslation('profile');
     const user = useAuthStore(s => s.user);
     const logout = useAuthStore(s => s.logout);
     const logoutAccount = useAccountStore(s => s.logoutAccount);
@@ -99,104 +102,100 @@ export default function ProfileView() {
     }, [logout, logoutAccount, logoutWallet]);
 
     const handleLogout = useCallback(() => {
-        Alert.alert("Cerrar sesion", "Estas seguro de que deseas cerrar sesion?", [
-            { text: "Cancelar", style: "cancel" },
+        Alert.alert(t('index.logoutAlert.title'), t('index.logoutAlert.message'), [
+            { text: t('index.logoutAlert.cancel'), style: "cancel" },
             {
-                text: "Cerrar sesion",
+                text: t('index.logoutAlert.confirm'),
                 style: "destructive",
                 onPress: () => {
                     handleLogoutApp();
                 },
             },
         ]);
-    }, [handleLogoutApp]);
+    }, [handleLogoutApp, t]);
 
-    const profileName = user?.name?.trim() || "Usuario";
-    const username = user?.username?.trim() || "usuario";
+    const profileName = user?.name?.trim() || t('index.defaultName');
+    const username = user?.username?.trim() || t('index.defaultUsername');
+    const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
     const options = useMemo(
         () => [
             {
                 id: "edit",
                 icon: "user" as const,
-                title: "Editar perfil",
-                subtitle: "Datos personales",
+                title: t('index.options.edit.title'),
+                subtitle: t('index.options.edit.subtitle'),
                 onPress: () => router.push("/profile/edit"),
             },
             {
                 id: "ai",
                 icon: "message-circle" as const,
-                title: "Malet AI",
-                subtitle: "Asistente financiero",
+                title: t('index.options.ai.title'),
+                subtitle: t('index.options.ai.subtitle'),
                 onPress: () => router.push("/ai" as any),
             },
             {
                 id: "calculator",
                 icon: "hash" as const,
-                title: "Calculadora",
-                subtitle: "Conversor USD / BS",
+                title: t('index.options.calculator.title'),
+                subtitle: t('index.options.calculator.subtitle'),
                 onPress: () => router.push("/calculator" as any),
             },
             {
                 id: "garzon",
                 icon: "grid" as const,
-                title: "Garzón",
-                subtitle: "Dashboard de ventas",
+                title: t('index.options.garzon.title'),
+                subtitle: t('index.options.garzon.subtitle'),
                 onPress: () => router.push("/garzon" as any),
             },
             {
                 id: "garzon-wallet",
                 icon: "credit-card" as const,
-                title: "Wallet Garzón",
-                subtitle: "Tus wallets y tokens",
+                title: t('index.options.garzonWallet.title'),
+                subtitle: t('index.options.garzonWallet.subtitle'),
                 onPress: () => router.push("/garzon/wallet" as any),
             },
             {
                 id: "cuaderno",
                 icon: "shopping-cart" as const,
-                title: "Malet Sales",
-                subtitle: "Tiendas, productos y ventas",
+                title: t('index.options.sales.title'),
+                subtitle: t('index.options.sales.subtitle'),
                 onPress: () => router.push("/cuaderno" as any),
-            },
-            {
-                id: "gym",
-                icon: "activity" as const,
-                title: "Gimnasio",
-                subtitle: "Rutina y progreso",
-                onPress: () => router.push("/gym" as any),
             },
             {
                 id: "notes",
                 icon: "file-text" as const,
-                title: "Notas",
-                subtitle: "Markdown estilo Notion",
+                title: t('index.options.notes.title'),
+                subtitle: t('index.options.notes.subtitle'),
                 onPress: () => router.push("/notes" as any),
             },
             {
                 id: "updates",
                 icon: "bell" as const,
-                title: "Novedades",
-                subtitle: "Últimas actualizaciones",
+                title: t('index.options.updates.title'),
+                subtitle: t('index.options.updates.subtitle'),
                 onPress: () => setUpdatesVisible(true),
             },
             {
                 id: "settings",
                 icon: "settings" as const,
-                title: "Configuracion",
-                subtitle: "Cuenta y preferencias",
+                title: t('index.options.settings.title'),
+                subtitle: t('index.options.settings.subtitle'),
                 onPress: () => router.push("/settings" as any),
             },
             {
                 id: "logout",
                 icon: "log-out" as const,
-                title: isLoggingOut ? "Cerrando sesion" : "Cerrar sesion",
-                subtitle: "Salir de tu cuenta",
+                title: isLoggingOut
+                    ? t('index.options.logout.titleBusy')
+                    : t('index.options.logout.title'),
+                subtitle: t('index.options.logout.subtitle'),
                 onPress: handleLogout,
                 tone: "danger" as OptionTone,
                 disabled: isLoggingOut,
             },
         ],
-        [handleLogout, isLoggingOut]
+        [handleLogout, isLoggingOut, t]
     );
 
     return (
@@ -220,7 +219,7 @@ export default function ProfileView() {
                         )}
                         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                             <Feather name="arrow-left" size={16} color="#0f172a" />
-                            <TextMalet style={styles.backText}>Volver</TextMalet>
+                            <TextMalet style={styles.backText}>{t('index.back')}</TextMalet>
                         </TouchableOpacity>
                     </View>
 
@@ -244,7 +243,7 @@ export default function ProfileView() {
                 </View>
 
                 <View style={styles.optionsSection}>
-                    <TextMalet style={styles.sectionTitle}>Opciones</TextMalet>
+                    <TextMalet style={styles.sectionTitle}>{t('index.optionsTitle')}</TextMalet>
                     <View style={styles.optionsGrid}>
                         {options.map((option) => (
                             <OptionBlock
@@ -260,8 +259,12 @@ export default function ProfileView() {
                     </View>
                 </View>
 
-                <TextMalet style={styles.versionText}>Version 1.0.0</TextMalet>
-                <TextMalet style={styles.poweredText}>Powered by Breadriuss | Malet App</TextMalet>
+                <TextMalet style={styles.versionText}>
+                    {t('index.version', { version: appVersion })}
+                </TextMalet>
+                <TextMalet style={styles.poweredText}>
+                    {t('common:states.poweredBy')}
+                </TextMalet>
                 <View style={{ height: spacing.xlarge }} />
             </ScrollView>
 

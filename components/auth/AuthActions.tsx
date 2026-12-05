@@ -1,6 +1,7 @@
 import React from 'react';
 import { Animated, StyleSheet, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from 'react-i18next';
 import Button from "@/components/Button/Button";
 import TextMalet from "@/components/TextMalet/TextMalet";
 
@@ -21,6 +22,8 @@ const AuthActions = ({
   onSubmit,
   onBiometricPress,
 }: AuthActionsProps) => {
+  const { t } = useTranslation('auth');
+
   return (
     <Animated.View style={[
       styles.buttonContainer,
@@ -33,12 +36,12 @@ const AuthActions = ({
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="small" color="#1a1a1a" />
-            <TextMalet style={styles.loadingText}>Iniciando sesión...</TextMalet>
+            <TextMalet style={styles.loadingText}>{t('login.submitting')}</TextMalet>
           </View>
         ) : (
           <>
             <Button
-              text="Iniciar Sesión"
+              text={t('login.submit')}
               onPress={onSubmit}
               style={[styles.loginButton, showBiometric && styles.loginButtonWithBiometric]}
             />
@@ -47,6 +50,8 @@ const AuthActions = ({
                 style={styles.biometricButton}
                 onPress={onBiometricPress}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('login.biometricAccessibility')}
               >
                 <Ionicons name="finger-print-outline" size={28} color="#1a1a1a" />
               </TouchableOpacity>

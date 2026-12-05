@@ -1,0 +1,38 @@
+{
+  "appName": "Malet",
+  "actions": {
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "back": "Volver",
+    "retry": "Reintentar",
+    "save": "Guardar",
+    "close": "Cerrar",
+    "done": "Listo",
+    "later": "Más tarde",
+    "delete": "Eliminar",
+    "next": "Siguiente",
+    "previous": "Volver atrás",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "create": "Crear",
+    "remove": "Quitar"
+  },
+  "states": {
+    "loading": "Cargando…",
+    "saving": "Guardando…",
+    "userFallback": "Usuario",
+    "userFallbackLong": "Usuario de Malet",
+    "accountFallback": "cuenta",
+    "notAvailable": "—",
+    "noExpiration": "Sin vencimiento",
+    "never": "Nunca",
+    "poweredBy": "Powered by Breadriuss | Malet App"
+  },
+  "accessibility": {
+    "goBack": "Volver",
+    "open": "Abrir {{name}}"
+  },
+  "dates": {
+    "yesterday": "Ayer"
+  }
+}

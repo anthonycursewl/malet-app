@@ -1,4 +1,5 @@
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { formatPercent } from '@/shared/i18n/format';
 import {
   formatBytes,
   openPlayStore,
@@ -9,7 +10,9 @@ import {
 } from '@/shared/stores/useAppUpdateStore';
 import { spacing } from '@/shared/theme';
 import { Feather } from '@expo/vector-icons';
+import type { TFunction } from 'i18next';
 import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -20,6 +23,7 @@ import { runUpdateFlow } from './runUpdateFlow';
 import UpdateProgress from './UpdateProgress';
 
 function statusLabel(
+  t: TFunction<'updates'>,
   status: string,
   latestVersion: string | undefined,
   hasUpdate: boolean,
@@ -27,25 +31,28 @@ function statusLabel(
 ): string {
   switch (status) {
     case 'checking':
-      return 'Buscando actualizaciones…';
+      return t('settings.status.checking');
     case 'downloading':
-      return `Descargando actualización… ${Math.round(ratio * 100)}%`;
+      return t('settings.status.downloading', {
+        percent: formatPercent(ratio),
+      });
     case 'ready':
-      return 'Actualización lista para instalar.';
+      return t('settings.status.ready');
     case 'installing':
-      return 'Abriendo el instalador del sistema…';
+      return t('settings.status.installing');
     case 'error':
-      return 'No se pudo completar la actualización.';
+      return t('settings.status.error');
     case 'available':
       return hasUpdate && latestVersion
-        ? `Versión ${latestVersion} disponible.`
-        : 'Hay una actualización disponible.';
+        ? t('settings.status.available', { version: latestVersion })
+        : t('settings.status.availableGeneric');
     default:
-      return 'Estás al día.';
+      return t('settings.status.upToDate');
   }
 }
 
 export default function UpdateSettingsCard() {
+  const { t } = useTranslation('updates');
   const status = useAppUpdateStore((s) => s.status);
   const manifest = useAppUpdateStore((s) => s.manifest);
   const decision = useAppUpdateStore((s) => s.decision);
@@ -77,14 +84,16 @@ export default function UpdateSettingsCard() {
   }, [manifest?.playStoreUrl]);
 
   const primaryLabel = (() => {
-    if (status === 'downloading') return 'Descargando…';
-    if (status === 'installing') return 'Instalando…';
-    if (status === 'ready') return 'Instalar actualización';
-    if (status === 'error') return 'Reintentar';
+    if (status === 'downloading') return t('settings.primary.downloading');
+    if (status === 'installing') return t('settings.primary.installing');
+    if (status === 'ready') return t('settings.primary.ready');
+    if (status === 'error') return t('settings.primary.retry');
     if (isPlayStore) {
-      return hasUpdate ? 'Actualizar en Google Play' : 'Ver en Google Play';
+      return hasUpdate
+        ? t('settings.primary.playStoreUpdate')
+        : t('settings.primary.playStoreView');
     }
-    return 'Descargar e instalar';
+    return t('settings.primary.download');
   })();
 
   return (
@@ -94,15 +103,15 @@ export default function UpdateSettingsCard() {
           <Feather name="download-cloud" size={16} color="#475569" />
         </View>
         <View style={styles.textWrap}>
-          <TextMalet style={styles.label}>Versión instalada</TextMalet>
+          <TextMalet style={styles.label}>{t('settings.installed')}</TextMalet>
           <TextMalet style={styles.hint}>
             {installed.version}
             {installed.versionCode > 0 ? ` (${installed.versionCode})` : ''} ·{' '}
             {isPlayStore
-              ? 'Actualizaciones desde Google Play'
+              ? t('settings.mode.playStore')
               : mode === 'sideload'
-                ? 'Actualizaciones directas (APK)'
-                : 'Actualizaciones deshabilitadas'}
+                ? t('settings.mode.sideload')
+                : t('settings.mode.off')}
           </TextMalet>
         </View>
         {status === 'checking' ? (
@@ -120,7 +129,7 @@ export default function UpdateSettingsCard() {
                 hasUpdate ? styles.badgeTextAvailable : styles.badgeTextIdle,
               ]}
             >
-              {hasUpdate ? 'Nueva' : 'Al día'}
+              {hasUpdate ? t('settings.badge.new') : t('settings.badge.upToDate')}
             </TextMalet>
           </View>
         )}
@@ -128,25 +137,24 @@ export default function UpdateSettingsCard() {
 
       <View style={styles.statusBlock}>
         <TextMalet style={styles.statusText}>
-          {statusLabel(status, manifest?.latestVersion, hasUpdate, progress.ratio)}
+          {statusLabel(t, status, manifest?.latestVersion, hasUpdate, progress.ratio)}
         </TextMalet>
         {!!manifest && hasUpdate && manifest.notes ? (
           <TextMalet style={styles.notes}>{manifest.notes}</TextMalet>
         ) : null}
         {!!manifest && hasUpdate && manifest.sizeBytes ? (
           <TextMalet style={styles.meta}>
-            Peso aproximado: {formatBytes(manifest.sizeBytes)}
+            {t('settings.size', { size: formatBytes(manifest.sizeBytes) })}
           </TextMalet>
         ) : null}
         {!manifest?.enabled && status !== 'checking' ? (
           <TextMalet style={styles.meta}>
-            El servidor no tiene publicada una actualización para esta build.
+            {t('settings.notPublished')}
           </TextMalet>
         ) : null}
         {awaitingInstallPermission ? (
           <TextMalet style={styles.meta}>
-            Activa «Instalar apps desconocidas» para Malet y vuelve a la app;
-            reintentaremos la instalación automáticamente.
+            {t('modal.permissionText')}
           </TextMalet>
         ) : null}
         {!!error && status === 'error' ? (
@@ -154,7 +162,7 @@ export default function UpdateSettingsCard() {
         ) : null}
         {!lastCheckedAt && status === 'idle' ? (
           <TextMalet style={styles.meta}>
-            Pulsa «Buscar actualización» para comprobar ahora.
+            {t('settings.checkHint')}
           </TextMalet>
         ) : null}
       </View>
@@ -191,10 +199,12 @@ export default function UpdateSettingsCard() {
             onPress={handleOpenStore}
             activeOpacity={0.82}
             accessibilityRole="button"
-            accessibilityLabel="Ver en Google Play"
+            accessibilityLabel={t('settings.buttons.viewStore')}
           >
             <Feather name="external-link" size={15} color="#ffffff" />
-            <TextMalet style={styles.primaryText}>Ver en Google Play</TextMalet>
+            <TextMalet style={styles.primaryText}>
+              {t('settings.buttons.viewStore')}
+            </TextMalet>
           </TouchableOpacity>
         ) : null}
 
@@ -204,11 +214,13 @@ export default function UpdateSettingsCard() {
           disabled={busy}
           activeOpacity={0.82}
           accessibilityRole="button"
-          accessibilityLabel="Buscar actualización"
+          accessibilityLabel={t('settings.buttons.check')}
           accessibilityState={{ disabled: busy }}
         >
           <Feather name="refresh-cw" size={14} color="#0f172a" />
-          <TextMalet style={styles.secondaryText}>Buscar actualización</TextMalet>
+          <TextMalet style={styles.secondaryText}>
+            {t('settings.buttons.check')}
+          </TextMalet>
         </TouchableOpacity>
       </View>
     </View>

@@ -3,30 +3,13 @@ import { BiometricService } from "@/shared/services/auth/biometric.service";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { router } from "expo-router";
 import { useEffect, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 
-const validateEmail = (email: string): { valid: boolean; error?: string } => {
-  if (!email.trim()) {
-    return { valid: false, error: 'El correo es requerido' };
-  }
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    return { valid: false, error: 'Formato de correo inválido' };
-  }
-  return { valid: true };
-};
-
-const validatePassword = (password: string): { valid: boolean; error?: string } => {
-  if (!password) {
-    return { valid: false, error: 'La contraseña es requerida' };
-  }
-  if (password.length < 6) {
-    return { valid: false, error: 'Mínimo 6 caracteres' };
-  }
-  return { valid: true };
-};
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const useLoginLogic = () => {
+  const { t } = useTranslation('auth');
   const [credentials, setCredentials] = useState<{ email: string; password: string }>({
     email: '',
     password: '',
@@ -54,25 +37,33 @@ export const useLoginLogic = () => {
     return () => {
       setError(null);
     };
-  }, []);
+  }, [setError, verifySession]);
 
   useEffect(() => {
     if (error) {
-      Alert.alert('Malet | Error', error);
+      Alert.alert(t('login.errorTitle'), error);
     }
-  }, [error])
+  }, [error, t])
 
   const validate = useCallback((): boolean => {
-    const emailValidation = validateEmail(credentials.email);
-    const passwordValidation = validatePassword(credentials.password);
-
     const errors: { email?: string; password?: string } = {};
-    if (!emailValidation.valid) errors.email = emailValidation.error;
-    if (!passwordValidation.valid) errors.password = passwordValidation.error;
+    const email = credentials.email.trim();
+
+    if (!email) {
+      errors.email = t('validation.emailRequired');
+    } else if (!EMAIL_PATTERN.test(email)) {
+      errors.email = t('validation.emailInvalid');
+    }
+
+    if (!credentials.password) {
+      errors.password = t('validation.passwordRequired');
+    } else if (credentials.password.length < 6) {
+      errors.password = t('validation.passwordMin', { count: 6 });
+    }
 
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
-  }, [credentials.email, credentials.password]);
+  }, [credentials.email, credentials.password, t]);
 
   const handleSubmit = async () => {
     if (!validate()) {

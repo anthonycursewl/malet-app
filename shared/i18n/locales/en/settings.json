@@ -1,0 +1,95 @@
+{
+  "header": {
+    "title": "Settings",
+    "back": "Back"
+  },
+  "sections": {
+    "account": "Account",
+    "billing": "Billing",
+    "preferences": "Preferences",
+    "appearance": "Appearance",
+    "updates": "Updates",
+    "apiAccess": "API access",
+    "legal": "Legal",
+    "session": "Session"
+  },
+  "account": {
+    "email": "Email",
+    "memberSince": "Member since",
+    "note": "These details can be updated from Edit profile."
+  },
+  "billing": {
+    "label": "Billing and plan",
+    "hint": "Write to us for plan changes, invoices, or receipts.",
+    "mailSubject": "Malet · Billing",
+    "alertTitle": "Malet | Billing",
+    "alertMessage": "Write to hola@malet.app with the subject “Malet · Billing” and we will help with your plan or invoices."
+  },
+  "preferences": {
+    "loading": "Loading preferences",
+    "sounds": {
+      "label": "Sounds",
+      "hint": "Play sounds in the app"
+    },
+    "haptics": {
+      "label": "Vibration",
+      "hint": "Haptic feedback when interacting"
+    }
+  },
+  "language": {
+    "label": "Language",
+    "hint": "Choose the app language",
+    "modalTitle": "App language",
+    "modalDescription": "The app text will change to the selected language.",
+    "optionEs": "Español",
+    "optionEn": "English",
+    "selected": "Selected",
+    "close": "Close"
+  },
+  "appearance": {
+    "currentTheme": "Current theme",
+    "darkComingSoon": "Dark mode is coming in a future update.",
+    "light": "Light",
+    "currentThemeAccessibility": "Current theme: Light"
+  },
+  "apiAccess": {
+    "label": "API tokens",
+    "hint": "Connect the Malet MCP or your own integrations."
+  },
+  "legal": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "deleteWeb": "Delete account (web)",
+    "deleteWebHint": "Request it without opening the app."
+  },
+  "session": {
+    "logout": "Log out",
+    "loggingOut": "Logging out",
+    "errorTitle": "Malet | Error",
+    "errorMessage": "Could not log out. Try again.",
+    "confirmTitle": "Log out",
+    "confirmMessage": "Are you sure you want to log out?"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "subtitle": "Delete your profile and personal content.",
+    "description": "Your notes, tasks, and personal data will be deleted. Sales, invoice, and accounting records may be retained without direct contact data as required by law.",
+    "notice": "This action cannot be undone and will sign you out on all devices.",
+    "button": "Delete my account",
+    "buttonBusy": "Deleting account",
+    "accessibilityButton": "Delete my account",
+    "accessibilityHint": "Asks for double confirmation before deleting the account",
+    "alerts": {
+      "title": "Delete account",
+      "message": "Your profile, notes, and tasks will be deleted. Sales and accounting records may be retained as required by law. This action cannot be undone.",
+      "cancel": "Cancel",
+      "continue": "Continue",
+      "confirmTitle": "Delete permanently?",
+      "confirmMessage": "Your account will no longer be accessible and all active sessions will be closed.",
+      "confirmButton": "Delete account"
+    },
+    "error": "Could not delete the account. Try again."
+  },
+  "version": "Version {{version}}",
+  "poweredBy": "Powered by Breadriuss | Malet App"
+}

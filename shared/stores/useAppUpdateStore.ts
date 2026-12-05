@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
+import i18n from '@/shared/i18n';
 import {
   checkForAndroidUpdate,
   canRequestPackageInstalls,
@@ -60,7 +61,7 @@ interface AppUpdateState {
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message.trim()) return error.message;
-  return 'Ocurrió un error inesperado al actualizar la app.';
+  return i18n.t('updates:errors.unexpected');
 }
 
 function dismissedKey(
@@ -124,7 +125,7 @@ export const useAppUpdateStore = create<AppUpdateState>((set, get) => ({
 
     const localError =
       result.source === 'local' && options.manual
-        ? 'No se pudo consultar el servidor de actualizaciones. Se muestra el modo configurado en esta build.'
+        ? i18n.t('updates:errors.updateServer')
         : null;
 
     set({
@@ -156,7 +157,7 @@ export const useAppUpdateStore = create<AppUpdateState>((set, get) => ({
       if (!opened) {
         set({
           status: 'error',
-          error: 'No se pudo abrir la ficha de Google Play.',
+          error: i18n.t('updates:errors.playStoreOpen'),
         });
         return 'failed';
       }
@@ -166,7 +167,7 @@ export const useAppUpdateStore = create<AppUpdateState>((set, get) => ({
     if (manifest.mode !== 'sideload' || localMode === 'off') {
       set({
         status: 'error',
-        error: 'Esta build no admite la instalación directa de APKs.',
+        error: i18n.t('updates:errors.apkNotSupported'),
       });
       return 'failed';
     }
@@ -214,7 +215,7 @@ export const useAppUpdateStore = create<AppUpdateState>((set, get) => ({
     if (getLocalUpdateMode() === 'playstore') {
       set({
         status: 'error',
-        error: 'Esta build se actualiza desde Google Play.',
+        error: i18n.t('updates:errors.playStoreBuild'),
       });
       return 'failed';
     }
@@ -227,8 +228,7 @@ export const useAppUpdateStore = create<AppUpdateState>((set, get) => ({
       if (result === 'unavailable') {
         set({
           status: 'error',
-          error:
-            'Esta build no incluye el instalador de APKs. Genera una build sideload para actualizar desde la app.',
+          error: i18n.t('updates:errors.installerMissing'),
         });
         return 'failed';
       }
