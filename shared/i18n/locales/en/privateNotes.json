@@ -1,0 +1,21 @@
+{
+  "headerTitle": "Private note",
+  "subtitle": "{{label}} · read only",
+  "shareLink": "Private link",
+  "shareDirect": "Shared with you",
+  "loading": "Loading note…",
+  "errorTitle": "We couldn't open this note",
+  "errorNotFound": "The link doesn't exist or access has expired.",
+  "errorFallback": "Access may have expired or been revoked.",
+  "retry": "Try again",
+  "back": "Back",
+  "untitled": "Untitled",
+  "authorFallback": "Author",
+  "usernameFallback": "user",
+  "updatedAt": "Updated {{date}}",
+  "expires": "Expires {{date}}",
+  "readOnly": "Read only",
+  "empty": "This note is empty.",
+  "backlinks": "Mentioned in",
+  "publicNoteFallback": "Public note"
+}

@@ -1,0 +1,19 @@
+{
+  "headerTitle": "Nota pública",
+  "subtitle": "Solo lectura",
+  "loading": "Cargando nota…",
+  "errorTitle": "No pudimos abrir la nota",
+  "errorNotFound": "No encontramos esta nota. Puede que ya no sea pública o haya sido eliminada.",
+  "errorFallback": "Revisa tu conexión e intenta de nuevo.",
+  "retry": "Reintentar",
+  "back": "Volver",
+  "untitled": "Sin título",
+  "authorFallback": "Autor",
+  "usernameFallback": "usuario",
+  "updatedAt": "Actualizada {{date}}",
+  "readOnly": "Solo lectura",
+  "empty": "Esta nota está vacía.",
+  "backlinks": "Mencionada en",
+  "backlinkAccessibility": "Abrir {{title}}",
+  "publicNoteFallback": "Nota pública"
+}

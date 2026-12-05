@@ -15,9 +15,25 @@ import appJson from './app.json';
 type AppVariant = 'sideload' | 'playstore';
 
 const ANDROID_PACKAGE = 'com.cursewlx.maletapp';
+const IOS_BUNDLE_ID = 'com.cursewlx.maletapp';
+const APP_LINKS_HOST = 'app.malet.app';
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 const ACCOUNT_DELETION_URL = 'https://app.malet.app/account-deletion';
 const PRIVACY_POLICY_URL = 'https://app.malet.app/privacy';
+
+/**
+ * Rutas web que abren la app (App Links / Universal Links).
+ *
+ * `/n/:slug` y `/p/:token` son lectores de notas. `/login`, `/register` y
+ * `/app` son destinos de redirección para enlaces generales de la web.
+ */
+const APP_LINK_PATH_PREFIXES = [
+    '/n/',
+    '/p/',
+    '/login',
+    '/register',
+    '/app',
+];
 
 const rawVariant = (
     process.env.APP_VARIANT ??
@@ -111,6 +127,19 @@ export default function getConfig({ config: staticConfig }: ConfigContext): Expo
 
     return {
         ...baseConfig,
+        ios: {
+            ...baseConfig.ios,
+            bundleIdentifier:
+                baseConfig.ios?.bundleIdentifier ?? IOS_BUNDLE_ID,
+            // Universal Links: la web valida esta app con
+            // https://app.malet.app/.well-known/apple-app-site-association.
+            associatedDomains: Array.from(
+                new Set([
+                    ...(baseConfig.ios?.associatedDomains ?? []),
+                    `applinks:${APP_LINKS_HOST}`,
+                ])
+            ),
+        },
         android: {
             ...baseConfig.android,
             package: ANDROID_PACKAGE,
@@ -126,6 +155,21 @@ export default function getConfig({ config: staticConfig }: ConfigContext): Expo
             blockedPermissions,
             // Datos financieros: no se incluyen en backups automáticos de Android.
             allowBackup: false,
+            // App Links verificados: el sistema abre la app sin mostrar el
+            // selector del navegador. La verificación usa
+            // https://app.malet.app/.well-known/assetlinks.json.
+            intentFilters: [
+                {
+                    action: 'VIEW',
+                    autoVerify: true,
+                    data: APP_LINK_PATH_PREFIXES.map((pathPrefix) => ({
+                        scheme: 'https',
+                        host: APP_LINKS_HOST,
+                        pathPrefix,
+                    })),
+                    category: ['BROWSABLE', 'DEFAULT'],
+                },
+            ],
         },
         plugins,
         extra: {

@@ -1,0 +1,21 @@
+{
+  "headerTitle": "Nota privada",
+  "subtitle": "{{label}} · solo lectura",
+  "shareLink": "Enlace privado",
+  "shareDirect": "Compartida contigo",
+  "loading": "Cargando nota…",
+  "errorTitle": "No pudimos abrir la nota",
+  "errorNotFound": "El enlace no existe o el acceso expiró.",
+  "errorFallback": "Puede que el acceso haya expirado o sido revocado.",
+  "retry": "Reintentar",
+  "back": "Volver",
+  "untitled": "Sin título",
+  "authorFallback": "Autor",
+  "usernameFallback": "usuario",
+  "updatedAt": "Actualizada {{date}}",
+  "expires": "Expira {{date}}",
+  "readOnly": "Solo lectura",
+  "empty": "Esta nota está vacía.",
+  "backlinks": "Mencionada en",
+  "publicNoteFallback": "Nota pública"
+}

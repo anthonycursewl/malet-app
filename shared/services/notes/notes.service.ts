@@ -13,10 +13,12 @@ import {
   PrivateNoteDetail,
   SharedNoteSummary,
 } from '../../entities/Note';
+import { PublicNote } from '../../entities/PublicNote';
 import { secureFetch } from '../../http/secureFetch';
 
 const NOTES = `${MALET_API_URL}/notes`;
 const PRIVATE_NOTES = `${MALET_API_URL}/private/notes`;
+const PUBLIC_NOTES = `${MALET_API_URL}/public/notes`;
 
 interface NotesQuery {
   search?: string;
@@ -173,6 +175,17 @@ export const notesService = {
   getPrivateNoteByToken: (token: string) =>
     secureFetch<PrivateNoteDetail>({
       url: `${PRIVATE_NOTES}/${encodeURIComponent(token)}`,
+      method: 'GET',
+    }),
+
+  /**
+   * Nota pública por slug/UUID (`/n/:ref`). El backend responde 404 tanto si
+   * no existe como si dejó de ser pública: no hay que distinguirlas. Solo
+   * lectura, sin tracking ni Turnstile.
+   */
+  getPublicNote: (ref: string) =>
+    secureFetch<PublicNote>({
+      url: `${PUBLIC_NOTES}/${encodeURIComponent(ref)}`,
       method: 'GET',
     }),
 };

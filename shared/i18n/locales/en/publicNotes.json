@@ -1,0 +1,19 @@
+{
+  "headerTitle": "Public note",
+  "subtitle": "Read only",
+  "loading": "Loading note…",
+  "errorTitle": "We couldn't open this note",
+  "errorNotFound": "We couldn't find this note. It may no longer be public or may have been deleted.",
+  "errorFallback": "Check your connection and try again.",
+  "retry": "Try again",
+  "back": "Back",
+  "untitled": "Untitled",
+  "authorFallback": "Author",
+  "usernameFallback": "user",
+  "updatedAt": "Updated {{date}}",
+  "readOnly": "Read only",
+  "empty": "This note is empty.",
+  "backlinks": "Mentioned in",
+  "backlinkAccessibility": "Open {{title}}",
+  "publicNoteFallback": "Public note"
+}
