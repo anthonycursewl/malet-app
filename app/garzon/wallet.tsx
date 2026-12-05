@@ -9,13 +9,12 @@ import { secureFetch } from '@/shared/http/secureFetch';
 import { useGarzonStore } from '@/shared/stores/useGarzonStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/shared/i18n/format';
 import {
     ActivityIndicator,
     Alert,
-    Animated,
     FlatList,
     Image,
     RefreshControl,
@@ -26,6 +25,7 @@ import {
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Rect } from 'react-native-svg';
+import { SkeletonBlock, SkeletonShimmer } from '@/components/cuaderno/Skeletons';
 
 const CODE128_PATTERNS: Record<string, number[]> = {
     'START': [2, 1, 1, 2, 3, 2],
@@ -143,49 +143,39 @@ const SimpleBarcode = memo(({ value, width = 280, height = 80 }: { value: string
     );
 });
 
-const SkeletonBlock = memo(({ w, h, circle }: { w: number | string; h: number; circle?: boolean }) => {
-    const opacity = useRef(new Animated.Value(0.3)).current;
-    useEffect(() => {
-        const anim = Animated.loop(
-            Animated.sequence([
-                Animated.timing(opacity, { toValue: 0.7, duration: 800, useNativeDriver: true }),
-                Animated.timing(opacity, { toValue: 0.3, duration: 800, useNativeDriver: true }),
-            ])
-        );
-        anim.start();
-        return () => anim.stop();
-    }, [opacity]);
-
-    return (
-        <Animated.View
-            style={{ width: w as any, height: h, backgroundColor: '#E5E5E5', borderRadius: circle ? w as any / 2 : 4, opacity }}
-        />
-    );
-});
-
 const LoadingSkeleton = memo(() => (
     <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
-            <SkeletonBlock w={44} h={44} circle />
-            <View style={{ marginLeft: 12, flex: 1, gap: 6 }}>
-                <SkeletonBlock w={140} h={16} />
-                <SkeletonBlock w={90} h={12} />
+        <SkeletonShimmer style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+                <SkeletonBlock w={44} h={44} r={22} />
+                <View style={{ marginLeft: 12, flex: 1, gap: 7 }}>
+                    <SkeletonBlock w={140} h={16} r={5} />
+                    <SkeletonBlock w={90} h={12} r={4} />
+                </View>
             </View>
-        </View>
-        <View style={{ gap: 12 }}>
-            {[1, 2].map(i => (
-                <View key={i} style={{ backgroundColor: '#FAFAFA', borderRadius: 12, borderWidth: 1, borderColor: '#E8E8E8', padding: 16 }}>
+
+            {[0, 1].map((index) => (
+                <View
+                    key={index}
+                    style={{
+                        backgroundColor: '#FAFAFA',
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: '#E8E8E8',
+                        padding: 16,
+                    }}
+                >
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-                        <SkeletonBlock w={28} h={20} />
-                        <View style={{ flex: 1, gap: 4 }}>
-                            <SkeletonBlock w={80} h={14} />
-                            <SkeletonBlock w={30} h={10} />
+                        <SkeletonBlock w={28} h={20} r={4} />
+                        <View style={{ flex: 1, gap: 6 }}>
+                            <SkeletonBlock w={80} h={14} r={4} />
+                            <SkeletonBlock w={30} h={10} r={3} />
                         </View>
                     </View>
-                    <SkeletonBlock w={120} h={28} />
+                    <SkeletonBlock w={120} h={28} r={6} />
                 </View>
             ))}
-        </View>
+        </SkeletonShimmer>
     </View>
 ));
 

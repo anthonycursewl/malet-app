@@ -1,5 +1,6 @@
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import { AccountItem } from "@/components/Modals/ModalAccounts/AccountItem";
+import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { Account } from "@/shared/entities/Account";
 import { useAccountStore } from "@/shared/stores/useAccountStore";
@@ -7,7 +8,7 @@ import IconAt from "@/svgs/dashboard/IconAt";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Alert, FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function TrashAccounts() {
     const { t } = useTranslation('accounts');
@@ -81,7 +82,12 @@ export default function TrashAccounts() {
             <LayoutAuthenticated>
                 <View style={styles.container}>
                     {renderHeader}
-                    <ActivityIndicator size="large" color="#000" style={{ marginTop: 50 }} />
+
+                    <TextMalet style={styles.description}>
+                        {t('trash.description')}
+                    </TextMalet>
+
+                    <AccountsTrashSkeleton />
                 </View>
             </LayoutAuthenticated>
         );
@@ -108,6 +114,29 @@ export default function TrashAccounts() {
                 />
             </View>
         </LayoutAuthenticated>
+    );
+}
+
+/** Filas de cuentas eliminadas: mismo alto y separadores que `AccountItem`. */
+function AccountsTrashSkeleton({ rows = 6 }: { rows?: number }) {
+    return (
+        <SkeletonShimmer>
+            {Array.from({ length: rows }).map((_, index) => (
+                <View
+                    key={index}
+                    style={[
+                        styles.skeletonRow,
+                        index === rows - 1 && styles.skeletonRowLast,
+                    ]}
+                >
+                    <SkeletonBlock w={40} h={40} r={20} />
+                    <View style={styles.skeletonTexts}>
+                        <SkeletonBlock w={132} h={16} r={5} />
+                        <SkeletonBlock w={84} h={12} r={4} style={styles.skeletonBalance} />
+                    </View>
+                </View>
+            ))}
+        </SkeletonShimmer>
     );
 }
 
@@ -143,6 +172,24 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#888',
         marginBottom: 20,
+    },
+    skeletonRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(0,0,0,0.08)',
+    },
+    skeletonRowLast: {
+        borderBottomWidth: 0,
+    },
+    skeletonTexts: {
+        flex: 1,
+        marginLeft: 16,
+        gap: 6,
+    },
+    skeletonBalance: {
+        marginTop: 1,
     },
     emptyContainer: {
         flex: 1,

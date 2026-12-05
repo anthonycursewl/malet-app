@@ -4,7 +4,6 @@ import { ChevronRight, Inbox, RefreshCw, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    ActivityIndicator,
     Image,
     StyleSheet,
     TouchableOpacity,
@@ -13,6 +12,7 @@ import {
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import NoteListSkeleton from '@/components/notes/NoteListSkeleton';
 import NotesHeader from '@/components/notes/NotesHeader';
 import { sharedNoteExpiryLabel } from '@/components/notes/shareUtils';
 import VerificationBadge from '@/components/shared/VerificationBadge';
@@ -144,13 +144,8 @@ export default function SharedNotesScreen() {
                     }
                 />
 
-                {loading ? (
-                    <View style={styles.center}>
-                        <ActivityIndicator size="small" color="#999" />
-                        <TextMalet style={styles.centerText}>
-                            {t('sharedNotes.loading')}
-                        </TextMalet>
-                    </View>
+                {loading && notes.length === 0 ? (
+                    <NoteListSkeleton variant="shared" rows={6} />
                 ) : error ? (
                     <View style={styles.center}>
                         <Inbox size={30} color="#c4c4c4" />

@@ -3,7 +3,6 @@ import { Clock, Lock } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    ActivityIndicator,
     Image,
     ScrollView,
     StyleSheet,
@@ -13,6 +12,7 @@ import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import MarkdownView from '@/components/notes/MarkdownView';
+import NoteReaderSkeleton from '@/components/notes/NoteReaderSkeleton';
 import NotesHeader from '@/components/notes/NotesHeader';
 import { PrivateNoteDetail } from '@/shared/entities/Note';
 import { formatNoteDate } from '@/shared/i18n/format';
@@ -91,13 +91,8 @@ export default function PrivateNoteTokenScreen() {
                     onBack={goBack}
                 />
 
-                {loading ? (
-                    <View style={styles.center}>
-                        <ActivityIndicator size="small" color="#999" />
-                        <TextMalet style={styles.centerText}>
-                            {t('loading')}
-                        </TextMalet>
-                    </View>
+                {loading && !note ? (
+                    <NoteReaderSkeleton />
                 ) : error || !note ? (
                     <View style={styles.center}>
                         <Lock size={30} color="#c4c4c4" />

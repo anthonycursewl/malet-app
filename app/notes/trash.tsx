@@ -14,6 +14,7 @@ import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { notify } from '@/components/cuaderno/format';
+import NoteListSkeleton from '@/components/notes/NoteListSkeleton';
 import NotesHeader from '@/components/notes/NotesHeader';
 import {
     formatNoteDate,
@@ -262,13 +263,8 @@ export default function TrashNotesScreen() {
                     }
                 />
 
-                {loading ? (
-                    <View style={styles.center}>
-                        <ActivityIndicator size="small" color="#999" />
-                        <TextMalet style={styles.centerText}>
-                            {t('trash.loading')}
-                        </TextMalet>
-                    </View>
+                {loading && notes.length === 0 ? (
+                    <NoteListSkeleton variant="trash" rows={6} />
                 ) : error ? (
                     <View style={styles.center}>
                         <Inbox size={30} color="#c4c4c4" />

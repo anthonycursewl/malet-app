@@ -271,7 +271,7 @@ export default function NoteAnalyticsScreen() {
               onBack={() => router.back()}
             />
           ) : noteLoading && !note ? (
-            <AnalyticsSkeleton />
+            <AnalyticsSkeleton withToolbar />
           ) : note && !isPublic ? (
             <PrivateState />
           ) : (
@@ -877,21 +877,47 @@ function InlineError({
   );
 }
 
-function AnalyticsSkeleton() {
+function AnalyticsSkeleton({ withToolbar = false }: { withToolbar?: boolean }) {
   return (
     <SkeletonShimmer>
       <View style={styles.skeleton}>
+        {withToolbar ? <SkeletonBlock h={62} r={14} /> : null}
+
         <View style={styles.kpiGrid}>
           {[0, 1, 2, 3, 4, 5].map((index) => (
             <View key={index} style={styles.kpi}>
-              <SkeletonBlock w={64} h={9} r={4} />
+              <View style={styles.kpiLabelRow}>
+                <SkeletonBlock w={13} h={13} r={7} />
+                <SkeletonBlock w={64} h={9} r={4} />
+              </View>
               <SkeletonBlock w={52} h={20} r={6} style={styles.skeletonKpi} />
+              <SkeletonBlock w={82} h={8} r={4} style={styles.skeletonKpiHint} />
             </View>
           ))}
         </View>
-        <SkeletonBlock h={140} r={14} />
-        <SkeletonBlock h={168} r={14} />
-        <SkeletonBlock h={132} r={14} />
+
+        <SkeletonBlock h={154} r={14} />
+
+        <View style={styles.skeletonCard}>
+          <View style={styles.skeletonCardHeader}>
+            <View style={styles.skeletonCardTexts}>
+              <SkeletonBlock w={120} h={13} r={6} />
+              <SkeletonBlock w={172} h={10} r={5} style={styles.skeletonKpiHint} />
+            </View>
+            <SkeletonBlock w={54} h={18} r={9} />
+          </View>
+          <SkeletonBlock h={168} r={10} style={styles.skeletonChart} />
+        </View>
+
+        <View style={styles.breakdownGrid}>
+          {[0, 1, 2, 3, 4, 5].map((index) => (
+            <View key={index} style={styles.breakdownItem}>
+              <SkeletonBlock h={126} r={14} />
+            </View>
+          ))}
+        </View>
+
+        <SkeletonBlock h={240} r={14} />
       </View>
     </SkeletonShimmer>
   );
@@ -1271,5 +1297,28 @@ const styles = StyleSheet.create({
   },
   skeletonKpi: {
     marginTop: 7,
+  },
+  skeletonKpiHint: {
+    marginTop: 5,
+  },
+  skeletonCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.06)',
+    padding: 14,
+    gap: 12,
+  },
+  skeletonCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  skeletonCardTexts: {
+    flex: 1,
+  },
+  skeletonChart: {
+    marginTop: 2,
   },
 });

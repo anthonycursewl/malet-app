@@ -18,6 +18,7 @@ import { TagList } from "@/components/Transactions/TagList";
 import { TransactionFooter } from "@/components/Transactions/TransactionFooter";
 import { TransactionHeader } from "@/components/Transactions/TransactionHeader";
 import { useTransactions } from "@/components/Transactions/hooks/useTransactions";
+import { SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 
 export default function GetAllTransaction() {
     const { t } = useTranslation('wallet');
@@ -93,11 +94,11 @@ export default function GetAllTransaction() {
                         </View>
 
                         {isFiltering ? (
-                            <View style={{ paddingHorizontal: 16 }}>
+                            <SkeletonShimmer style={{ paddingHorizontal: 16 }}>
                                 {Array.from({ length: 9 }).map((_, i) => (
                                     <SkeletonTransactionItem key={i} delay={i * 100} />
                                 ))}
-                            </View>
+                            </SkeletonShimmer>
                         ) : (
                             <Animated.View style={[styles.listWrapper, { opacity: contentFadeAnim }]}>
                                 {selectedAccount ? (
@@ -117,10 +118,10 @@ export default function GetAllTransaction() {
                                         }
                                         ListFooterComponent={
                                             loadingWallet && transactions.length > 0 && !paginationTransactions.isEnd ? (
-                                                <View style={styles.footerSkeleton}>
+                                                <SkeletonShimmer style={styles.footerSkeleton}>
                                                     <SkeletonTransactionItem delay={0} />
                                                     <SkeletonTransactionItem delay={100} />
-                                                </View>
+                                                </SkeletonShimmer>
                                             ) : null
                                         }
                                         onRefresh={handleRefresh}

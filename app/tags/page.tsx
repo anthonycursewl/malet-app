@@ -1,4 +1,5 @@
 import Button from "@/components/Button/Button";
+import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalOptions from "@/components/shared/ModalOptions";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { TransactionTag } from "@/shared/entities/TagItem";
@@ -8,7 +9,6 @@ import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-   ActivityIndicator,
    Alert,
    StatusBar,
    StyleSheet,
@@ -335,9 +335,7 @@ export default function TagsPage() {
 
         {/* List */}
         {loading && tags.length === 0 ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color="#000" />
-          </View>
+          <TagListSkeleton />
         ) : tags.length === 0 ? (
           <View style={styles.centered}>
             <MaterialIcons name="label-off" size={64} color="#e2e8f0" />
@@ -387,6 +385,38 @@ export default function TagsPage() {
 
       </SafeAreaView>
     </View>
+  );
+}
+
+/** Filas de etiquetas: mismo alto que `tagRow` y sus acciones de 36 px. */
+function TagListSkeleton({ rows = 8 }: { rows?: number }) {
+  return (
+    <SkeletonShimmer style={styles.skeletonList}>
+      {Array.from({ length: rows }).map((_, index) => (
+        <View
+          key={index}
+          style={[
+            styles.tagRow,
+            index === rows - 1 && styles.skeletonLastRow,
+          ]}
+        >
+          <View style={styles.tagInfo}>
+            <SkeletonBlock w={12} h={12} r={6} />
+            <View style={styles.skeletonTagTexts}>
+              <SkeletonBlock w={132} h={14} r={4} />
+              <View style={styles.skeletonTagMeta}>
+                <SkeletonBlock w={64} h={10} r={4} />
+                <SkeletonBlock w={24} h={8} r={4} />
+              </View>
+            </View>
+          </View>
+          <View style={styles.tagActions}>
+            <SkeletonBlock w={36} h={36} r={18} />
+            <SkeletonBlock w={36} h={36} r={18} />
+          </View>
+        </View>
+      ))}
+    </SkeletonShimmer>
   );
 }
 
@@ -455,6 +485,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
+  },
+  skeletonList: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+  },
+  skeletonLastRow: {
+    borderBottomWidth: 0,
+  },
+  skeletonTagTexts: {
+    flex: 1,
+    gap: 6,
+  },
+  skeletonTagMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 1,
   },
   tagInfo: {
     flexDirection: 'row',

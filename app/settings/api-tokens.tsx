@@ -19,6 +19,7 @@ import {
 import { InputField } from '@/components/AddWallet/InputField';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import { SkeletonBlock, SkeletonShimmer } from '@/components/cuaderno/Skeletons';
 import { notify } from '@/components/cuaderno/format';
 import ModalOptions from '@/components/shared/ModalOptions';
 import {
@@ -388,12 +389,7 @@ export default function ApiTokensScreen() {
                     ) : null}
 
                     {tokensLoading ? (
-                        <View style={styles.loadingCard}>
-                            <ActivityIndicator size="small" color="#64748b" />
-                            <TextMalet style={styles.loadingText}>
-                                {t('loading')}
-                            </TextMalet>
-                        </View>
+                        <ApiTokensSkeleton rows={3} />
                     ) : tokens.length === 0 ? (
                         <View style={styles.emptyCard}>
                             <View style={styles.emptyIcon}>
@@ -940,6 +936,37 @@ export default function ApiTokensScreen() {
     );
 }
 
+/** Tarjetas de token: misma geometría que `tokenCard` para evitar saltos. */
+function ApiTokensSkeleton({ rows = 3 }: { rows?: number }) {
+    return (
+        <SkeletonShimmer>
+            {Array.from({ length: rows }).map((_, index) => (
+                <View key={index} style={styles.tokenCard}>
+                    <View style={styles.tokenHeader}>
+                        <View style={styles.tokenTitleWrap}>
+                            <SkeletonBlock w={138} h={16} r={5} />
+                            <SkeletonBlock w={66} h={11} r={4} style={styles.tokenSkeletonPrefix} />
+                        </View>
+                        <SkeletonBlock w={34} h={34} r={10} />
+                    </View>
+
+                    <View style={styles.scopeTags}>
+                        <SkeletonBlock w={72} h={20} r={10} />
+                        <SkeletonBlock w={92} h={20} r={10} />
+                        <SkeletonBlock w={58} h={20} r={10} />
+                    </View>
+
+                    <View style={styles.metaBlock}>
+                        <SkeletonBlock w={166} h={10} r={5} />
+                        <SkeletonBlock w={188} h={10} r={5} style={styles.tokenSkeletonMeta} />
+                        <SkeletonBlock w={142} h={10} r={5} style={styles.tokenSkeletonMeta} />
+                    </View>
+                </View>
+            ))}
+        </SkeletonShimmer>
+    );
+}
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -1131,6 +1158,12 @@ const styles = StyleSheet.create({
         fontSize: 11,
         color: '#94a3b8',
         fontFamily: MONO_FONT,
+    },
+    tokenSkeletonPrefix: {
+        marginTop: 6,
+    },
+    tokenSkeletonMeta: {
+        marginTop: 3,
     },
     badge: {
         fontSize: 9.5,

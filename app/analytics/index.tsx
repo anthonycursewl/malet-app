@@ -22,6 +22,7 @@ import TypeBreakdown from '@/components/Analytics/TypeBreakdown';
 import AnalyticsHighlights from '@/components/Analytics/Highlights';
 import ChartFilterModal, { ChartFilterKey } from '@/components/Analytics/ChartFilterModal';
 import { SkeletonSummaryCard, SkeletonChart, SkeletonTags, SkeletonBlock } from '@/components/Analytics/Skeletons';
+import { SkeletonShimmer } from '@/components/cuaderno/Skeletons';
 import ModalAccounts from '@/components/Modals/ModalAccounts/ModalAccounts';
 import { useAnalyticsStore } from '@/shared/stores/useAnalyticsStore';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
@@ -367,11 +368,11 @@ export default function AnalyticsScreen() {
               </View>
             </View>
             {isLoadingChart ? (
-              <View style={styles.skeletonStack}>
+              <SkeletonShimmer style={styles.skeletonStack}>
                 <SkeletonBlock width="100%" height={42} borderRadius={10} />
                 <SkeletonBlock width="100%" height={42} borderRadius={10} />
                 <SkeletonBlock width="100%" height={58} borderRadius={10} />
-              </View>
+              </SkeletonShimmer>
             ) : (
               <AnalyticsHighlights points={daily} />
             )}
@@ -391,11 +392,11 @@ export default function AnalyticsScreen() {
               </View>
             </View>
             {isLoadingSummary ? (
-              <View style={styles.skeletonStack}>
+              <SkeletonShimmer style={styles.skeletonStack}>
                 <SkeletonBlock width="100%" height={36} borderRadius={10} />
                 <SkeletonBlock width="100%" height={36} borderRadius={10} />
                 <SkeletonBlock width="100%" height={36} borderRadius={10} />
-              </View>
+              </SkeletonShimmer>
             ) : summary ? (
               <TypeBreakdown summary={summary} />
             ) : (

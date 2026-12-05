@@ -3,6 +3,7 @@ import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
 import PrivacyToggle from "@/components/dashboard/PrivacyToggle";
 import LastTransactions from "@/components/dashboard/LastTransactions";
 import NotesEntryCard from "@/components/notes/NotesEntryCard";
+import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalAccounts from "@/components/Modals/ModalAccounts/ModalAccounts";
 import UpdatesModal from "@/components/Modals/UpdatesModal/UpdatesModal";
 import TextMalet from "@/components/TextMalet/TextMalet";
@@ -1044,17 +1045,29 @@ export default function Dashboard() {
                     </View>
 
                     {!analyticsFetched ? (
-                        <View style={styles.analyticsWidgetMetrics}>
-                            <View style={styles.analyticsMetric}>
-                                <View style={styles.skeletonMiniLabel} />
-                                <View style={styles.skeletonMiniValue} />
+                        <SkeletonShimmer>
+                            <View style={styles.analyticsWidgetMetrics}>
+                                <View style={styles.analyticsMetric}>
+                                    <SkeletonBlock w={50} h={10} r={4} />
+                                    <SkeletonBlock
+                                        w={70}
+                                        h={13}
+                                        r={4}
+                                        style={styles.skeletonMiniValue}
+                                    />
+                                </View>
+                                <View style={styles.analyticsDivider} />
+                                <View style={styles.analyticsMetric}>
+                                    <SkeletonBlock w={50} h={10} r={4} />
+                                    <SkeletonBlock
+                                        w={70}
+                                        h={13}
+                                        r={4}
+                                        style={styles.skeletonMiniValue}
+                                    />
+                                </View>
                             </View>
-                            <View style={styles.analyticsDivider} />
-                            <View style={styles.analyticsMetric}>
-                                <View style={styles.skeletonMiniLabel} />
-                                <View style={styles.skeletonMiniValue} />
-                            </View>
-                        </View>
+                        </SkeletonShimmer>
                     ) : analyticsSummary ? (
                         <>
                             <View style={styles.analyticsWidgetMetrics}>
