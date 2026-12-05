@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -15,6 +16,7 @@ import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
  * Rechazar no llama a ningún endpoint: el token simplemente expira.
  */
 export default function InviteConsentScreen() {
+    const { t } = useTranslation('sales');
     const { token } = useLocalSearchParams<{ token: string }>();
     const fetchInviteInfo = useSalesModuleStore((s) => s.fetchInviteInfo);
     const acceptInvite = useSalesModuleStore((s) => s.acceptInvite);
@@ -30,14 +32,14 @@ export default function InviteConsentScreen() {
         let mounted = true;
         (async () => {
             if (!token) {
-                setErrorMsg('Falta el código de invitación.');
+                setErrorMsg(t('inviteConsent.missingToken'));
                 setLoading(false);
                 return;
             }
             const res = await fetchInviteInfo(token);
             if (!mounted) return;
             if (res.error || !res.info) {
-                setErrorMsg(res.error ?? 'Invitación no válida.');
+                setErrorMsg(res.error ?? t('inviteConsent.invalid'));
                 setLoading(false);
                 return;
             }
@@ -47,7 +49,7 @@ export default function InviteConsentScreen() {
         return () => {
             mounted = false;
         };
-    }, [token, fetchInviteInfo]);
+    }, [token, fetchInviteInfo, t]);
 
     useEffect(() => {
         if (!info) return;
@@ -63,11 +65,17 @@ export default function InviteConsentScreen() {
         const res = await acceptInvite(token);
         setAccepting(false);
         if (!res.ok) {
-            notify('error', res.error ?? 'No se pudo aceptar la invitación.');
+            notify('error', res.error ?? t('inviteConsent.acceptError'));
             return;
         }
         await loadStores({ refresh: true });
-        notify('success', `Te uniste a ${info?.store?.name ?? 'la tienda'}.`);
+        const storeName = info?.store?.name;
+        notify(
+            'success',
+            storeName
+                ? t('inviteConsent.joined', { store: storeName })
+                : t('inviteConsent.joinedFallback')
+        );
         router.replace('/cuaderno' as any);
     };
 
@@ -88,11 +96,11 @@ export default function InviteConsentScreen() {
         return (
             <LayoutAuthenticated>
                 <View style={styles.center}>
-                    <TextMalet style={styles.errorTitle}>Invitación no disponible</TextMalet>
+                    <TextMalet style={styles.errorTitle}>{t('inviteConsent.unavailableTitle')}</TextMalet>
                     <TextMalet style={styles.infoText}>
-                        {errorMsg ?? 'Esta invitación ya no es válida.'}
+                        {errorMsg ?? t('inviteConsent.noLongerValid')}
                     </TextMalet>
-                    <Button text="Volver" onPress={handleReject} style={styles.primaryBtn} />
+                    <Button text={t('inviteConsent.back')} onPress={handleReject} style={styles.primaryBtn} />
                 </View>
             </LayoutAuthenticated>
         );
@@ -110,27 +118,27 @@ export default function InviteConsentScreen() {
                 </View>
 
                 <TextMalet style={styles.inviterLine}>
-                    <TextMalet style={styles.inviterName}>{info.inviter.name}</TextMalet> te invita
-                    a unirte a
+                    <TextMalet style={styles.inviterName}>{info.inviter.name}</TextMalet>{' '}
+                    {t('inviteConsent.invitesYouSuffix')}
                 </TextMalet>
 
                 <TextMalet style={styles.storeName}>{info.store.name}</TextMalet>
 
                 <View style={[styles.expiryBadge, urgent && styles.expiryBadgeUrgent]}>
                     <TextMalet style={[styles.expiryText, urgent && styles.expiryTextUrgent]}>
-                        Expira en {secondsLeft}s
+                        {t('inviteConsent.expires', { seconds: secondsLeft })}
                     </TextMalet>
                 </View>
 
                 <View style={styles.actions}>
                     <Button
-                        text="Aceptar invitación"
+                        text={t('inviteConsent.accept')}
                         onPress={handleAccept}
                         loading={accepting}
                         style={styles.primaryBtn}
                     />
                     <Button
-                        text="Rechazar"
+                        text={t('inviteConsent.reject')}
                         onPress={handleReject}
                         style={styles.rejectBtn}
                         labelStyle={styles.rejectLabel}
@@ -138,8 +146,7 @@ export default function InviteConsentScreen() {
                 </View>
 
                 <TextMalet style={styles.hint}>
-                    Al aceptar te conviertes en miembro activo de la tienda y el código se consume
-                    (uso único).
+                    {t('inviteConsent.hint')}
                 </TextMalet>
             </View>
         </LayoutAuthenticated>

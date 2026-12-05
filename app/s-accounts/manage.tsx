@@ -5,10 +5,12 @@ import { useSharedAccountStore } from "@/shared/stores/useSharedAccountStore";
 import { router, useLocalSearchParams } from "expo-router";
 import { AlertCircle, ChevronLeft, Info } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ManageSAccount() {
+    const { t } = useTranslation('sharedAccounts');
     const { id } = useLocalSearchParams<{ id?: string }>();
     const isEditing = !!id;
     const sharedAccounts = useSharedAccountStore(s => s.sharedAccounts);
@@ -27,6 +29,8 @@ export default function ManageSAccount() {
         if (id) {
             const account = sharedAccounts.find(a => a.id === id);
             if (account) {
+                // Inicialización del formulario desde el store (carga asíncrona).
+                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setName(account.name);
                 setAccountId(account.account_id || '');
                 setIdentificationNumber(account.identification_number || '');
@@ -38,12 +42,12 @@ export default function ManageSAccount() {
 
     const handleSave = async () => {
         if (!name.trim()) {
-            Alert.alert("Error", "El nombre es obligatorio");
+            Alert.alert(t('manage.errorTitle'), t('manage.nameRequired'));
             return;
         }
 
         if (!accountId.trim()) {
-            Alert.alert("Error", "El ID de Cuenta es obligatorio");
+            Alert.alert(t('manage.errorTitle'), t('manage.accountIdRequired'));
             return;
         }
 
@@ -69,26 +73,31 @@ export default function ManageSAccount() {
     };
 
     const showOptionalTooltip = () => {
-        Alert.alert("Información", "Este campo es opcional.");
+        Alert.alert(t('manage.infoTitle'), t('manage.optionalField'));
     };
 
     const showMandatoryTooltip = () => {
-        Alert.alert("Información", "Este campo es obligatorio.");
+        Alert.alert(t('manage.infoTitle'), t('manage.requiredField'));
     };
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity
+                    onPress={() => router.back()}
+                    style={styles.backButton}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common:accessibility.goBack')}
+                >
                     <ChevronLeft size={24} color="#1f1f1f" />
                 </TouchableOpacity>
                 <View style={styles.headerTextContainer}>
                     <TextMalet style={styles.headerTitle}>
-                        {isEditing ? 'Editar S-Account' : 'Crear S-Account'}
+                        {isEditing ? t('manage.editTitle') : t('manage.createTitle')}
                     </TextMalet>
                     <TextMalet style={styles.headerSubtitle}>
-                        Completa los datos de la cuenta compartida
+                        {t('manage.subtitle')}
                     </TextMalet>
                 </View>
             </View>
@@ -105,13 +114,13 @@ export default function ManageSAccount() {
                     <View style={styles.form}>
                         <View style={styles.inputContainer}>
                             <View style={styles.labelWithInfo}>
-                                <TextMalet style={styles.inputLabel}>Nombre</TextMalet>
+                                <TextMalet style={styles.inputLabel}>{t('manage.name')}</TextMalet>
                                 <TouchableOpacity onPress={showMandatoryTooltip} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                     <AlertCircle size={14} color="#ff6b6bff" />
                                 </TouchableOpacity>
                             </View>
                             <Input
-                                placeholder="Ej: Pago de Alquiler"
+                                placeholder={t('manage.namePlaceholder')}
                                 value={name}
                                 onChangeText={setName}
                             />
@@ -119,13 +128,13 @@ export default function ManageSAccount() {
 
                         <View style={styles.inputContainer}>
                             <View style={styles.labelWithInfo}>
-                                <TextMalet style={styles.inputLabel}>ID de Cuenta</TextMalet>
+                                <TextMalet style={styles.inputLabel}>{t('manage.accountId')}</TextMalet>
                                 <TouchableOpacity onPress={showMandatoryTooltip} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                     <AlertCircle size={14} color="#ff6b6bff" />
                                 </TouchableOpacity>
                             </View>
                             <Input
-                                placeholder="Ej: ABC-123-XYZ"
+                                placeholder={t('manage.accountIdPlaceholder')}
                                 value={accountId}
                                 onChangeText={setAccountId}
                             />
@@ -133,13 +142,13 @@ export default function ManageSAccount() {
 
                         <View style={styles.inputContainer}>
                             <View style={styles.labelWithInfo}>
-                                <TextMalet style={styles.inputLabel}>Documento de Identidad</TextMalet>
+                                <TextMalet style={styles.inputLabel}>{t('manage.identification')}</TextMalet>
                                 <TouchableOpacity onPress={showOptionalTooltip} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                     <Info size={14} color="#666" />
                                 </TouchableOpacity>
                             </View>
                             <Input
-                                placeholder="Ej: V-12345678"
+                                placeholder={t('manage.identificationPlaceholder')}
                                 value={identificationNumber}
                                 onChangeText={setIdentificationNumber}
                             />
@@ -147,13 +156,13 @@ export default function ManageSAccount() {
 
                         <View style={styles.inputContainer}>
                             <View style={styles.labelWithInfo}>
-                                <TextMalet style={styles.inputLabel}>Teléfono asociado</TextMalet>
+                                <TextMalet style={styles.inputLabel}>{t('manage.phone')}</TextMalet>
                                 <TouchableOpacity onPress={showOptionalTooltip} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                     <Info size={14} color="#666" />
                                 </TouchableOpacity>
                             </View>
                             <Input
-                                placeholder="Ej: +123456789"
+                                placeholder={t('manage.phonePlaceholder')}
                                 value={phone}
                                 onChangeText={setPhone}
                                 keyboardType="phone-pad"
@@ -162,13 +171,13 @@ export default function ManageSAccount() {
 
                         <View style={styles.inputContainer}>
                             <View style={styles.labelWithInfo}>
-                                <TextMalet style={styles.inputLabel}>Email asociado</TextMalet>
+                                <TextMalet style={styles.inputLabel}>{t('manage.email')}</TextMalet>
                                 <TouchableOpacity onPress={showOptionalTooltip} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                     <Info size={14} color="#666" />
                                 </TouchableOpacity>
                             </View>
                             <Input
-                                placeholder="Ej: amigo@example.com"
+                                placeholder={t('manage.emailPlaceholder')}
                                 value={email}
                                 onChangeText={setEmail}
                                 keyboardType="email-address"
@@ -181,7 +190,7 @@ export default function ManageSAccount() {
 
             <View style={styles.footer}>
                 <Button
-                    text={loading ? 'Guardando...' : (isEditing ? 'Guardar Cambios' : 'Crear S-Account')}
+                    text={loading ? t('manage.saving') : (isEditing ? t('manage.saveChanges') : t('manage.create'))}
                     onPress={handleSave}
                     style={{ width: '100%' }}
                     disabled={loading}

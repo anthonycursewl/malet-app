@@ -1,5 +1,6 @@
 import { Alert } from 'react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Receipt } from '@/shared/entities/SalesModule';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
@@ -11,6 +12,7 @@ import { notify, notifyUndo } from './format';
  * elimina y ofrece “Deshacer” porque el borrado es lógico.
  */
 export function useDeleteReceipt() {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const currentStore = useSalesModuleStore((s) => s.currentStore);
     const deleteReceipt = useSalesModuleStore((s) => s.deleteReceipt);
@@ -23,17 +25,17 @@ export function useDeleteReceipt() {
 
     const confirmDelete = (receipt: Receipt, onDeleted?: () => void) => {
         if (!isOwner) {
-            notify('error', 'Solo el dueño de la tienda puede eliminar recibos.');
+            notify('error', t('deleteReceipt.ownerOnly'));
             return;
         }
 
         Alert.alert(
-            'Eliminar recibo',
-            `¿Deseas eliminar el recibo ${receipt.number}? Podrás deshacerlo mientras el aviso esté visible.`,
+            t('deleteReceipt.title'),
+            t('deleteReceipt.message', { number: receipt.number }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Eliminar',
+                    text: t('common:actions.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         setDeleting(true);
@@ -45,7 +47,7 @@ export function useDeleteReceipt() {
                             }
 
                             notifyUndo(
-                                `Recibo ${receipt.number} eliminado.`,
+                                t('deleteReceipt.deleted', { number: receipt.number }),
                                 async () => {
                                     const restoreError = await restoreReceipt(receipt.id);
                                     if (restoreError) notify('error', restoreError);

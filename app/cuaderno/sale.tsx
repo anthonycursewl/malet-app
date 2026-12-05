@@ -2,6 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { Calendar, ChevronDown, Plus, Sparkles, Trash2, UserRound } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Alert,
     KeyboardAvoidingView,
@@ -68,6 +69,7 @@ const conceptKey = () => `concept-${Date.now()}-${Math.random().toString(36).sli
  * soft-delete con "Deshacer" y hard-delete para el creador).
  */
 export default function SaleFormScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId, id: saleId } = useLocalSearchParams<{
         store: string;
         id?: string;
@@ -153,12 +155,12 @@ export default function SaleFormScreen() {
 
                 event.preventDefault();
                 Alert.alert(
-                    'Venta en progreso',
-                    'Si sales ahora se perderán los datos de esta venta. ¿Quieres salir igualmente?',
+                    t('saleForm.inProgressTitle'),
+                    t('saleForm.inProgressMessage'),
                     [
-                        { text: 'Seguir editando', style: 'cancel' },
+                        { text: t('saleForm.keepEditing'), style: 'cancel' },
                         {
-                            text: 'Salir',
+                            text: t('saleForm.leave'),
                             style: 'destructive',
                             onPress: () => {
                                 allowExit.current = true;
@@ -170,7 +172,7 @@ export default function SaleFormScreen() {
             });
 
             return unsubscribe;
-        }, [navigation, isEdit, formSignature, lines.length]),
+        }, [navigation, isEdit, formSignature, lines.length, t]),
     );
 
     useEffect(() => {
@@ -184,7 +186,7 @@ export default function SaleFormScreen() {
             const { sale: fetched, error } = await fetchSale(saleId);
             if (!mounted) return;
             if (error || !fetched) {
-                Alert.alert('Malet | Error', error ?? 'Venta no encontrada.');
+                Alert.alert(t('common.errorTitle'), error ?? t('saleForm.saleNotFound'));
                 if (router.canGoBack()) router.back();
                 return;
             }
@@ -199,7 +201,7 @@ export default function SaleFormScreen() {
                 (fetched.items ?? []).map((item) => ({
                     key: item.product_id ?? item.id,
                     productId: item.product_id ?? null,
-                    name: item.name ?? item.product_name ?? 'Concepto',
+                    name: item.name ?? item.product_name ?? t('common.conceptFallback'),
                     quantity: String(item.quantity ?? 1),
                     unitPrice: String(item.unit_price ?? ''),
                     unitCost: String(item.unit_cost ?? ''),
@@ -216,19 +218,19 @@ export default function SaleFormScreen() {
         return () => {
             mounted = false;
         };
-    }, [saleId, fetchSale, fetchSaleReceipt]);
+    }, [saleId, fetchSale, fetchSaleReceipt, t]);
 
     /** Nombre visible de una línea: producto del catálogo o concepto libre. */
     const lineName = (line: CartLine): string => {
-        if (!line.productId) return line.name.trim() || 'Concepto';
-        return products.find((p) => p.id === line.productId)?.name ?? (line.name.trim() || 'Producto');
+        if (!line.productId) return line.name.trim() || t('common.conceptFallback');
+        return products.find((p) => p.id === line.productId)?.name ?? (line.name.trim() || t('common.productFallback'));
     };
 
     /** Cliente seleccionado (el nombre se resuelve cuando carga la lista). */
     const customer: Customer | null = customerId
         ? (customers.find((c) => c.id === customerId) ?? {
               id: customerId,
-              name: 'Cliente',
+              name: t('common.customerFallback'),
           })
         : null;
 
@@ -274,22 +276,22 @@ export default function SaleFormScreen() {
     const addConcept = () => {
         const name = conceptName.trim();
         if (!name) {
-            notify('error', 'Escribe el nombre del concepto.');
+            notify('error', t('saleForm.conceptNameRequired'));
             return;
         }
         const price = parseDecimal(conceptPrice);
         if (!Number.isFinite(price) || price < 0) {
-            notify('error', 'Escribe un precio válido para el concepto.');
+            notify('error', t('saleForm.conceptPriceInvalid'));
             return;
         }
         const cost = conceptCost.trim() ? parseDecimal(conceptCost) : 0;
         if (!Number.isFinite(cost) || cost < 0) {
-            notify('error', 'Escribe un costo válido para el concepto.');
+            notify('error', t('saleForm.conceptCostInvalid'));
             return;
         }
         const qty = parseInt(conceptQty, 10) || 0;
         if (qty < 1) {
-            notify('error', 'La cantidad debe ser al menos 1.');
+            notify('error', t('saleForm.qtyAtLeastOne'));
             return;
         }
 
@@ -322,25 +324,25 @@ export default function SaleFormScreen() {
     /** Valida el carrito y devuelve las líneas para la API (o null si hay error). */
     const buildItems = (): SaleItemInput[] | null => {
         if (lines.length === 0) {
-            notify('error', 'Agrega al menos un producto a la venta.');
+            notify('error', t('saleForm.addAtLeastOne'));
             return null;
         }
 
         for (const line of lines) {
             if (!line.productId && !line.name.trim()) {
-                notify('error', 'Cada concepto necesita un nombre.');
+                notify('error', t('saleForm.everyConceptName'));
                 return null;
             }
             if (lineQty(line) < 1) {
-                notify('error', 'La cantidad debe ser al menos 1 en cada línea.');
+                notify('error', t('saleForm.qtyAtLeastOneEach'));
                 return null;
             }
             if (!Number.isFinite(linePrice(line)) || linePrice(line) < 0) {
-                notify('error', `Escribe un precio válido para ${lineName(line)}.`);
+                notify('error', t('saleForm.invalidPriceFor', { name: lineName(line) }));
                 return null;
             }
             if (!Number.isFinite(lineCost(line)) || lineCost(line) < 0) {
-                notify('error', `Escribe un costo válido para ${lineName(line)}.`);
+                notify('error', t('saleForm.invalidCostFor', { name: lineName(line) }));
                 return null;
             }
         }
@@ -352,7 +354,7 @@ export default function SaleFormScreen() {
                 // con el nombre/precio congelados (no falla el guardado).
                 if (!exists) {
                     return {
-                        name: line.name.trim() || 'Producto',
+                        name: line.name.trim() || t('common.productFallback'),
                         item_type: 'service' as const,
                         quantity: lineQty(line),
                         unit_price: linePrice(line),
@@ -385,12 +387,12 @@ export default function SaleFormScreen() {
         const hasRefCurrency = refCurrency != null;
         const hasRefAmount = refText.length > 0;
         if (hasRefCurrency !== hasRefAmount) {
-            notify('error', 'Completa la moneda y el importe de la referencia, o quita ambas.');
+            notify('error', t('saleForm.referenceBothOrNone'));
             return;
         }
         const refValue = hasRefAmount ? parseDecimal(refText) : NaN;
         if (hasRefAmount && (!Number.isFinite(refValue) || refValue < 0)) {
-            notify('error', 'Escribe un importe de referencia válido.');
+            notify('error', t('saleForm.referenceInvalid'));
             return;
         }
 
@@ -464,10 +466,10 @@ export default function SaleFormScreen() {
                     notify('error', receiptErr);
                     return;
                 }
-                notify('success', 'Venta actualizada y recibo emitido.');
+                notify('success', t('saleForm.updatedWithReceipt'));
             } else {
                 setSaving(false);
-                notify('success', 'Venta actualizada.');
+                notify('success', t('saleForm.updated'));
             }
             setConfirmOpen(false);
             allowExit.current = true;
@@ -485,17 +487,17 @@ export default function SaleFormScreen() {
             return;
         }
         setConfirmOpen(false);
-        notify('success', 'Venta registrada.');
+        notify('success', t('saleForm.created'));
         allowExit.current = true;
         router.dismissTo(`/cuaderno/store?store=${storeId}` as any);
     };
 
     const confirmSoftDelete = () => {
         if (!saleId) return;
-        Alert.alert('Eliminar venta', '¿Deseas eliminar esta venta?', [
-            { text: 'Cancelar', style: 'cancel' },
+        Alert.alert(t('saleForm.deleteTitle'), t('saleForm.deleteMessage'), [
+            { text: t('common:actions.cancel'), style: 'cancel' },
             {
-                text: 'Eliminar',
+                text: t('common:actions.delete'),
                 style: 'destructive',
                 onPress: async () => {
                     setDeleting(true);
@@ -505,7 +507,7 @@ export default function SaleFormScreen() {
                             notify('error', err);
                             return;
                         }
-                        notifyUndo('Venta eliminada.', async () => {
+                        notifyUndo(t('saleForm.deleted'), async () => {
                             const { restoreSale } = useSalesModuleStore.getState();
                             const restoreErr = await restoreSale(saleId);
                             if (restoreErr) notify('error', restoreErr);
@@ -523,10 +525,10 @@ export default function SaleFormScreen() {
 
     const confirmHardDelete = () => {
         if (!saleId) return;
-        Alert.alert('Eliminar definitivamente', 'Esta venta se borrará para siempre. No se puede deshacer.', [
-            { text: 'Cancelar', style: 'cancel' },
+        Alert.alert(t('saleForm.deletePermanentTitle'), t('saleForm.deletePermanentMessage'), [
+            { text: t('common:actions.cancel'), style: 'cancel' },
             {
-                text: 'Eliminar',
+                text: t('common:actions.delete'),
                 style: 'destructive',
                 onPress: async () => {
                     setDeleting(true);
@@ -536,7 +538,7 @@ export default function SaleFormScreen() {
                             notify('error', err);
                             return;
                         }
-                        notify('success', 'Venta eliminada definitivamente.');
+                        notify('success', t('saleForm.deletedPermanent'));
                         // El detalle deja de existir: volvemos directo al panel de la tienda.
                         allowExit.current = true;
                         router.dismissTo('/cuaderno/store' as any);
@@ -560,7 +562,7 @@ export default function SaleFormScreen() {
             <LayoutAuthenticated>
                 <View style={styles.container}>
                     <View style={styles.headerPad}>
-                        <CuadernoHeader title={isEdit ? 'Editar venta' : 'Nueva venta'} bleed={19} />
+                        <CuadernoHeader title={isEdit ? t('saleForm.editTitle') : t('saleForm.createTitle')} bleed={19} />
                     </View>
                     <SaleFormSkeleton />
                 </View>
@@ -576,7 +578,7 @@ export default function SaleFormScreen() {
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
             >
                 <View style={styles.headerPad}>
-                    <CuadernoHeader title={isEdit ? 'Editar venta' : 'Nueva venta'} bleed={19} />
+                    <CuadernoHeader title={isEdit ? t('saleForm.editTitle') : t('saleForm.createTitle')} bleed={19} />
                 </View>
 
                 <ScrollView
@@ -587,17 +589,17 @@ export default function SaleFormScreen() {
                     {/* Productos y conceptos (carrito) */}
                     <View style={styles.group}>
                         <View style={styles.productsHeader}>
-                            <TextMalet style={styles.label}>Productos y conceptos</TextMalet>
+                            <TextMalet style={styles.label}>{t('saleForm.productsAndConcepts')}</TextMalet>
                             {lines.length > 0 && (
                                 <TextMalet style={styles.productsCount}>
-                                    {lines.length} {lines.length === 1 ? 'línea' : 'líneas'}
+                                    {t('common.lineCount', { count: lines.length })}
                                 </TextMalet>
                             )}
                         </View>
 
                         {lines.length === 0 && (
                             <TextMalet style={styles.hintSmall}>
-                                Agrega productos o servicios libres (sin crear un producto).
+                                {t('saleForm.emptyHint')}
                             </TextMalet>
                         )}
 
@@ -609,7 +611,7 @@ export default function SaleFormScreen() {
                                             {lineName(line)}
                                         </TextMalet>
                                         {!line.productId && (
-                                            <TextMalet style={styles.serviceBadge}>Servicio</TextMalet>
+                                            <TextMalet style={styles.serviceBadge}>{t('common.service')}</TextMalet>
                                         )}
                                     </View>
                                     <TouchableOpacity
@@ -622,8 +624,8 @@ export default function SaleFormScreen() {
 
                                 {!line.productId && (
                                     <InputField
-                                        label="Concepto"
-                                        placeholder="Ej. Desarrollo de app"
+                                        label={t('saleForm.conceptLabel')}
+                                        placeholder={t('saleForm.conceptPlaceholder')}
                                         value={line.name}
                                         onChangeText={(text) => updateLine(line.key, { name: text })}
                                     />
@@ -632,12 +634,12 @@ export default function SaleFormScreen() {
                                 <View style={styles.lineInputs}>
                                     <View style={{ width: 74 }}>
                                         <InputField
-                                            label="Cant."
+                                            label={t('saleForm.qtyShort')}
                                             placeholder="1"
                                             value={line.quantity}
-                                            onChangeText={(t) =>
+                                            onChangeText={(text) =>
                                                 updateLine(line.key, {
-                                                    quantity: t.replace(/[^0-9]/g, ''),
+                                                    quantity: text.replace(/[^0-9]/g, ''),
                                                 })
                                             }
                                             keyboardType="number-pad"
@@ -645,12 +647,12 @@ export default function SaleFormScreen() {
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <InputField
-                                            label="Precio"
+                                            label={t('saleForm.price')}
                                             placeholder="0.00"
                                             value={line.unitPrice}
-                                            onChangeText={(t) =>
+                                            onChangeText={(text) =>
                                                 updateLine(line.key, {
-                                                    unitPrice: sanitizeDecimal(t),
+                                                    unitPrice: sanitizeDecimal(text),
                                                 })
                                             }
                                             keyboardType="decimal-pad"
@@ -658,12 +660,12 @@ export default function SaleFormScreen() {
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <InputField
-                                            label="Costo"
+                                            label={t('saleForm.cost')}
                                             placeholder="0.00"
                                             value={line.unitCost}
-                                            onChangeText={(t) =>
+                                            onChangeText={(text) =>
                                                 updateLine(line.key, {
-                                                    unitCost: sanitizeDecimal(t),
+                                                    unitCost: sanitizeDecimal(text),
                                                 })
                                             }
                                             keyboardType="decimal-pad"
@@ -679,13 +681,13 @@ export default function SaleFormScreen() {
 
                         <View style={styles.addButtons}>
                             <Button
-                                text="Agregar producto"
+                                text={t('saleForm.addProduct')}
                                 icon={<Plus size={15} color="#fff" />}
                                 onPress={() => setProductModalOpen(true)}
                                 style={styles.addProductBtn}
                             />
                             <Button
-                                text="Agregar concepto"
+                                text={t('saleForm.addConcept')}
                                 icon={<Sparkles size={15} color="#fff" />}
                                 onPress={() => setConceptModalOpen(true)}
                                 style={styles.addProductBtn}
@@ -695,7 +697,7 @@ export default function SaleFormScreen() {
 
                     {/* Método de cobro */}
                     <View style={styles.group}>
-                        <TextMalet style={styles.label}>Método de cobro (opcional)</TextMalet>
+                        <TextMalet style={styles.label}>{t('saleForm.paymentMethodOptional')}</TextMalet>
                         <View style={styles.chipsRow}>
                             <TouchableOpacity
                                 style={[styles.chip, paymentMethodId == null && styles.chipActive]}
@@ -707,7 +709,7 @@ export default function SaleFormScreen() {
                                         paymentMethodId == null && styles.chipTextActive,
                                     ]}
                                 >
-                                    Sin método
+                                    {t('common.noMethod')}
                                 </TextMalet>
                             </TouchableOpacity>
                             {activeMethods.map((m) => {
@@ -729,8 +731,8 @@ export default function SaleFormScreen() {
 
                     {/* Cliente (opcional) */}
                     <InputField
-                        label="Cliente (opcional)"
-                        placeholder="Seleccionar cliente"
+                        label={t('saleForm.customerOptional')}
+                        placeholder={t('saleForm.selectCustomer')}
                         value={customer?.name}
                         onPress={() => setCustomerModalOpen(true)}
                         icon={<UserRound size={16} color="#666" />}
@@ -740,9 +742,9 @@ export default function SaleFormScreen() {
 
                     {/* Referencia en otra moneda (informativa) */}
                     <View style={styles.group}>
-                        <TextMalet style={styles.label}>Referencia en otra moneda (opcional)</TextMalet>
+                        <TextMalet style={styles.label}>{t('saleForm.referenceTitle')}</TextMalet>
                         <TextMalet style={styles.hintSmall}>
-                            Solo informativa: no cambia la moneda de la tienda ni los totales.
+                            {t('saleForm.referenceHint')}
                         </TextMalet>
                         <View style={styles.chipsRow}>
                             {STORE_CURRENCIES.map((c) => {
@@ -765,10 +767,10 @@ export default function SaleFormScreen() {
                         </View>
                         {refCurrency && (
                             <InputField
-                                label={`Importe en ${refCurrency}`}
+                                label={t('saleForm.referenceAmountLabel', { currency: refCurrency })}
                                 placeholder="0.00"
                                 value={refAmount}
-                                onChangeText={(t) => setRefAmount(sanitizeDecimal(t))}
+                                onChangeText={(text) => setRefAmount(sanitizeDecimal(text))}
                                 keyboardType="decimal-pad"
                             />
                         )}
@@ -776,8 +778,8 @@ export default function SaleFormScreen() {
 
                     {/* Fecha */}
                     <InputField
-                        label="Fecha de venta"
-                        placeholder="Seleccionar fecha"
+                        label={t('saleForm.saleDate')}
+                        placeholder={t('saleForm.selectDate')}
                         value={formatDateShort(soldAt)}
                         onPress={openNumericPicker}
                         icon={<Calendar size={16} color="#666" />}
@@ -800,12 +802,12 @@ export default function SaleFormScreen() {
                     {/* Preview */}
                     <View style={styles.previewCard}>
                         <View style={styles.previewRow}>
-                            <TextMalet style={styles.previewLabel}>Total</TextMalet>
+                            <TextMalet style={styles.previewLabel}>{t('saleForm.total')}</TextMalet>
                             <TextMalet style={styles.previewValue}>{formatMoney(total, currency)}</TextMalet>
                         </View>
                         <View style={styles.previewDivider} />
                         <View style={styles.previewRow}>
-                            <TextMalet style={styles.previewLabel}>Ganancia</TextMalet>
+                            <TextMalet style={styles.previewLabel}>{t('saleForm.profit')}</TextMalet>
                             <TextMalet
                                 style={[styles.previewValue, { color: profit >= 0 ? '#16a34a' : '#dc2626' }]}
                             >
@@ -817,7 +819,7 @@ export default function SaleFormScreen() {
                                 <View style={styles.previewDivider} />
                                 <View style={styles.previewRow}>
                                     <TextMalet style={styles.previewLabel}>
-                                        Referencia (informativa)
+                                        {t('saleForm.referencePreview')}
                                     </TextMalet>
                                     <TextMalet style={styles.previewReference}>
                                         ≈ {formatMoney(parseDecimal(refAmount) || 0, refCurrency)}
@@ -830,7 +832,7 @@ export default function SaleFormScreen() {
 
                 <View style={styles.footer}>
                     <Button
-                        text={isEdit ? 'Guardar cambios' : 'Registrar venta'}
+                        text={isEdit ? t('saleForm.saveChanges') : t('saleForm.registerSale')}
                         onPress={submit}
                         loading={saving}
                         style={styles.submitBtn}
@@ -838,7 +840,7 @@ export default function SaleFormScreen() {
                     {isEdit && (
                         <View style={styles.deleteRow}>
                             <Button
-                                text="Eliminar venta"
+                                text={t('saleForm.deleteSale')}
                                 onPress={confirmSoftDelete}
                                 loading={deleting}
                                 style={styles.deleteBtn}
@@ -846,7 +848,7 @@ export default function SaleFormScreen() {
                             />
                             {canHardDelete && (
                                 <Button
-                                    text="Eliminar definitivamente"
+                                    text={t('saleForm.deletePermanently')}
                                     onPress={confirmHardDelete}
                                     loading={deleting}
                                     style={styles.deleteBtn}
@@ -880,7 +882,7 @@ export default function SaleFormScreen() {
 
             <SaleProcessingOverlay visible={saving} />
 
-            <DeletingOverlay visible={deleting} label="Eliminando venta…" />
+            <DeletingOverlay visible={deleting} label={t('saleForm.deleting')} />
 
             <ModalOptions
                 visible={productModalOpen}
@@ -890,10 +892,10 @@ export default function SaleFormScreen() {
                 }}
                 heightRatio={0.7}
             >
-                <TextMalet style={styles.modalTitle}>Seleccionar producto</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('saleForm.selectProductTitle')}</TextMalet>
                 <InputField
-                    label="Buscar"
-                    placeholder="Buscar producto..."
+                    label={t('saleForm.search')}
+                    placeholder={t('saleForm.searchProductPlaceholder')}
                     value={productSearch}
                     onChangeText={setProductSearch}
                     autoCapitalize="none"
@@ -908,8 +910,10 @@ export default function SaleFormScreen() {
                             <View style={{ flex: 1 }}>
                                 <TextMalet style={styles.modalRowTitle}>{p.name}</TextMalet>
                                 <TextMalet style={styles.modalRowSub}>
-                                    PVP {formatMoney(Number(p.pvp ?? 0), currency)} · Costo{' '}
-                                    {formatMoney(Number(p.cost ?? 0), currency)}
+                                    {t('saleForm.pvpCost', {
+                                        pvp: formatMoney(Number(p.pvp ?? 0), currency),
+                                        cost: formatMoney(Number(p.cost ?? 0), currency),
+                                    })}
                                 </TextMalet>
                             </View>
                             {lines.some((line) => line.productId === p.id) && (
@@ -919,7 +923,7 @@ export default function SaleFormScreen() {
                     ))}
                     {visibleProducts.length === 0 && (
                         <TextMalet style={styles.modalEmpty}>
-                            No hay productos. Crea uno en la pestaña “Productos”.
+                            {t('saleForm.noProducts')}
                         </TextMalet>
                     )}
                 </ScrollView>
@@ -937,22 +941,22 @@ export default function SaleFormScreen() {
                     contentContainerStyle={styles.conceptContent}
                 >
                     <View style={styles.conceptHeader}>
-                        <TextMalet style={styles.conceptTitle}>Agregar concepto</TextMalet>
+                        <TextMalet style={styles.conceptTitle}>{t('saleForm.addConceptTitle')}</TextMalet>
                         <TextMalet style={styles.hintSmall}>
-                            Para servicios: no se crea nada en el catálogo de productos.
+                            {t('saleForm.conceptHint')}
                         </TextMalet>
                     </View>
 
                     <InputField
-                        label="Concepto"
-                        placeholder="Ej. Desarrollo de app"
+                        label={t('saleForm.conceptLabel')}
+                        placeholder={t('saleForm.conceptPlaceholder')}
                         value={conceptName}
                         onChangeText={setConceptName}
                     />
                     <View style={styles.lineInputs}>
                         <View style={{ flex: 1 }}>
                             <InputField
-                                label="Precio"
+                                label={t('saleForm.priceLabel')}
                                 placeholder="0.00"
                                 value={conceptPrice}
                                 onChangeText={(text) => setConceptPrice(sanitizeDecimal(text))}
@@ -961,7 +965,7 @@ export default function SaleFormScreen() {
                         </View>
                         <View style={{ flex: 1 }}>
                             <InputField
-                                label="Costo (opcional)"
+                                label={t('saleForm.costOptional')}
                                 placeholder="0.00"
                                 value={conceptCost}
                                 onChangeText={(text) => setConceptCost(sanitizeDecimal(text))}
@@ -971,7 +975,7 @@ export default function SaleFormScreen() {
                     </View>
                     <View style={{ width: 90 }}>
                         <InputField
-                            label="Cantidad"
+                            label={t('saleForm.quantity')}
                             placeholder="1"
                             value={conceptQty}
                             onChangeText={(text) => setConceptQty(text.replace(/[^0-9]/g, ''))}
@@ -979,7 +983,7 @@ export default function SaleFormScreen() {
                         />
                     </View>
 
-                    <Button text="Agregar" onPress={addConcept} style={styles.conceptSubmit} />
+                    <Button text={t('saleForm.add')} onPress={addConcept} style={styles.conceptSubmit} />
                 </ScrollView>
             </ModalOptions>
         </LayoutAuthenticated>

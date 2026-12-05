@@ -1,9 +1,11 @@
+import i18n from '@/shared/i18n';
+import { formatDate, formatNumber, formatTime } from '@/shared/i18n/format';
 import { SalesDatePreset, SeriesPeriod, StoreCurrency } from '@/shared/entities/SalesModule';
 import { useToastStore } from '@/shared/stores/useToastStore';
 
-/** Formato monetario en la moneda de la tienda: "Bs 1.234,56". */
+/** Formato monetario en la moneda de la tienda: "Bs 1.234,56" / "Bs 1,234.56". */
 export const formatMoney = (value: number, currency: StoreCurrency = 'Bs'): string =>
-    `${currency} ${Number(value ?? 0).toLocaleString('es-VE', {
+    `${currency} ${formatNumber(Number(value ?? 0), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     })}`;
@@ -12,8 +14,12 @@ export const formatMoney = (value: number, currency: StoreCurrency = 'Bs'): stri
 export const formatMoneyCompact = (value: number, currency: StoreCurrency = 'Bs'): string => {
     const v = Number(value ?? 0);
     const abs = Math.abs(v);
-    if (abs >= 1_000_000) return `${currency} ${(v / 1_000_000).toFixed(1)}M`;
-    if (abs >= 10_000) return `${currency} ${(v / 1000).toFixed(1)}K`;
+    if (abs >= 1_000_000) {
+        return `${currency} ${formatNumber(v / 1_000_000, { maximumFractionDigits: 1 })}M`;
+    }
+    if (abs >= 10_000) {
+        return `${currency} ${formatNumber(v / 1000, { maximumFractionDigits: 1 })}K`;
+    }
     return formatMoney(v, currency);
 };
 
@@ -27,27 +33,25 @@ export const formatSaleDate = (iso?: string): string => {
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
-    return d
-        .toLocaleString('es-VE', {
-            day: '2-digit',
-            month: 'short',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-        })
-        .replace(',', ' ·');
+    const day = formatDate(d, { day: '2-digit', month: 'short' });
+    const time = formatTime(d, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    });
+    return `${day} · ${time}`;
 };
 
 /** Fecha corta tipo picker: "23/09/2026". */
 export const formatDateShort = (d: Date): string =>
-    d.toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    formatDate(d, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 /** Etiqueta de bucket de la serie según el periodo. */
 export const formatBucketLabel = (bucket: string, period: SeriesPeriod): string => {
     const d = new Date(bucket);
     if (Number.isNaN(d.getTime())) return '';
-    if (period === 'month') return d.toLocaleDateString('es-VE', { month: 'short' });
-    return `${d.getDate()}/${d.getMonth() + 1}`;
+    if (period === 'month') return formatDate(d, { month: 'short' });
+    return formatDate(d, { day: '2-digit', month: '2-digit' });
 };
 
 /** 'YYYY-MM-DD' en zona horaria local (un `to` date-only incluye todo el día). */
@@ -62,16 +66,16 @@ export const secondsUntil = (iso?: string): number => {
 };
 
 /** Chips de rango predefinidos del contrato. */
-export const PRESET_OPTIONS: { value: SalesDatePreset; label: string }[] = [
-    { value: 'today', label: 'Hoy' },
-    { value: 'yesterday', label: 'Ayer' },
-    { value: 'this_week', label: 'Semana' },
-    { value: 'last_week', label: 'Sem. pasada' },
-    { value: 'this_month', label: 'Mes' },
-    { value: 'last_month', label: 'Mes pasada' },
-    { value: 'last_7_days', label: '7 días' },
-    { value: 'last_30_days', label: '30 días' },
-    { value: 'this_year', label: 'Año' },
+export const PRESET_OPTIONS: { value: SalesDatePreset; labelKey: string }[] = [
+    { value: 'today', labelKey: 'filters.presets.today' },
+    { value: 'yesterday', labelKey: 'filters.presets.yesterday' },
+    { value: 'this_week', labelKey: 'filters.presets.thisWeek' },
+    { value: 'last_week', labelKey: 'filters.presets.lastWeek' },
+    { value: 'this_month', labelKey: 'filters.presets.thisMonth' },
+    { value: 'last_month', labelKey: 'filters.presets.lastMonth' },
+    { value: 'last_7_days', labelKey: 'filters.presets.last7Days' },
+    { value: 'last_30_days', labelKey: 'filters.presets.last30Days' },
+    { value: 'this_year', labelKey: 'filters.presets.thisYear' },
 ];
 
 /** Toast informativo/error (patrón de feedback de la app). */
@@ -85,7 +89,7 @@ export const notifyUndo = (message: string, onUndo: () => void): void => {
         type: 'success',
         message,
         duration: 5000,
-        actionLabel: 'Deshacer',
+        actionLabel: i18n.t('sales:common.undo'),
         onAction: onUndo,
     });
 };

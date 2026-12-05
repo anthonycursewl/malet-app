@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { FileText, Plus } from 'lucide-react-native';
 import { memo, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -13,7 +14,6 @@ import {
     INVOICE_STATUS_OPTIONS,
     Invoice,
     InvoiceStatus,
-    invoiceStatusLabel,
 } from '@/shared/entities/SalesModule';
 import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
 
@@ -31,6 +31,7 @@ const InvoiceRow = memo(function InvoiceRow({
     currency: ReturnType<typeof currencyOf>;
     storeId: string;
 }) {
+    const { t } = useTranslation('sales');
     const open = () =>
         router.push({
             pathname: '/cuaderno/invoice',
@@ -49,14 +50,14 @@ const InvoiceRow = memo(function InvoiceRow({
                     </TextMalet>
                     <View style={[styles.badge, { backgroundColor: `${statusColor(invoice.status)}14` }]}>
                         <TextMalet style={[styles.badgeText, { color: statusColor(invoice.status) }]}>
-                            {invoiceStatusLabel(invoice.status)}
+                            {t(`invoiceStatus.${invoice.status}`)}
                         </TextMalet>
                     </View>
                 </View>
                 <TextMalet style={styles.rowSub} numberOfLines={1}>
                     {invoice.customer_name ? `${invoice.customer_name} · ` : ''}
                     {formatSaleDate(invoice.issued_at)}
-                    {invoice.lines.length > 1 ? ` · ${invoice.lines.length} conceptos` : ''}
+                    {invoice.lines.length > 1 ? ` · ${t('common.conceptCount', { count: invoice.lines.length })}` : ''}
                 </TextMalet>
             </View>
             <TextMalet style={styles.rowTotal}>{formatMoney(invoice.total, currency)}</TextMalet>
@@ -69,6 +70,7 @@ const InvoiceRow = memo(function InvoiceRow({
  * en venta + recibo solo al pagarse.
  */
 export default function InvoicesSection({ storeId }: { storeId: string }) {
+    const { t } = useTranslation('sales');
     const headerScroll = useStoreHeaderScroll();
     const invoices = useSalesModuleStore((s) => s.invoices);
     const invoicesLoading = useSalesModuleStore((s) => s.invoicesLoading);
@@ -85,49 +87,44 @@ export default function InvoicesSection({ storeId }: { storeId: string }) {
     }, [loadInvoices, loadInvoiceTotals]);
 
     const filters: { value: InvoiceStatus | null; label: string }[] = [
-        { value: null, label: 'Todas' },
+        { value: null, label: t('invoicesSection.filterAll') },
         ...INVOICE_STATUS_OPTIONS.map((option) => ({
             value: option.value,
-            label: option.label,
+            label: t(`invoiceStatus.${option.value}`),
         })),
     ];
 
     const header = (
         <View style={styles.header}>
             <TextMalet style={styles.description}>
-                Crea la factura con el desglose de productos y servicios. El recibo se emite únicamente cuando
-                el cliente paga.
+                {t('invoicesSection.description')}
             </TextMalet>
 
             {/* Por cobrar */}
             <View style={styles.summaryCard}>
                 <View style={{ flex: 1 }}>
-                    <TextMalet style={styles.summaryLabel}>Por cobrar</TextMalet>
+                    <TextMalet style={styles.summaryLabel}>{t('invoicesSection.pending')}</TextMalet>
                     <TextMalet style={styles.summaryValue}>
                         {formatMoney(invoiceTotals?.pending_total ?? 0, currency)}
                     </TextMalet>
                     <TextMalet style={styles.summaryHint}>
-                        {invoiceTotals?.pending_count ?? 0}{' '}
-                        {(invoiceTotals?.pending_count ?? 0) === 1
-                            ? 'factura pendiente'
-                            : 'facturas pendientes'}
+                        {t('invoicesSection.pendingCount', { count: invoiceTotals?.pending_count ?? 0 })}
                     </TextMalet>
                 </View>
                 <View style={styles.summaryDivider} />
                 <View style={{ flex: 1 }}>
-                    <TextMalet style={styles.summaryLabel}>Cobrado</TextMalet>
+                    <TextMalet style={styles.summaryLabel}>{t('invoicesSection.paid')}</TextMalet>
                     <TextMalet style={[styles.summaryValue, { color: '#15803d' }]}>
                         {formatMoney(invoiceTotals?.paid_total ?? 0, currency)}
                     </TextMalet>
                     <TextMalet style={styles.summaryHint}>
-                        {invoiceTotals?.paid_count ?? 0}{' '}
-                        {(invoiceTotals?.paid_count ?? 0) === 1 ? 'factura pagada' : 'facturas pagadas'}
+                        {t('invoicesSection.paidCount', { count: invoiceTotals?.paid_count ?? 0 })}
                     </TextMalet>
                 </View>
             </View>
 
             <Button
-                text="Nueva factura"
+                text={t('invoicesSection.newInvoice')}
                 icon={<Plus size={15} color="#fff" />}
                 onPress={() =>
                     router.push({
@@ -155,7 +152,7 @@ export default function InvoicesSection({ storeId }: { storeId: string }) {
                 })}
             </View>
 
-            <SectionTitle icon={FileText}>Facturas</SectionTitle>
+            <SectionTitle icon={FileText}>{t('invoicesSection.title')}</SectionTitle>
         </View>
     );
 
@@ -188,10 +185,9 @@ export default function InvoicesSection({ storeId }: { storeId: string }) {
                         <ListRowsSkeleton rows={4} />
                     ) : (
                         <View style={styles.empty}>
-                            <TextMalet style={styles.emptyTitle}>Aún no hay facturas</TextMalet>
+                            <TextMalet style={styles.emptyTitle}>{t('invoicesSection.emptyTitle')}</TextMalet>
                             <TextMalet style={styles.emptyText}>
-                                Crea una factura con tus servicios o productos y emite el recibo cuando te
-                                paguen.
+                                {t('invoicesSection.emptyText')}
                             </TextMalet>
                         </View>
                     )

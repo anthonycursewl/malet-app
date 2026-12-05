@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
 import { currencyOf, formatMoney } from './format';
@@ -6,30 +7,32 @@ import { SummaryCardsSkeleton } from './Skeletons';
 
 /** Tarjetas del resumen pre-computado (GET /sales/summary) en la moneda de la tienda. */
 export default function SummaryCards() {
+    const { t } = useTranslation('sales');
     const summary = useSalesModuleStore((s) => s.summary);
     const currency = useSalesModuleStore((s) => currencyOf(s.currentStore));
+    const empty = t('common.notAvailable');
 
     if (!summary) {
         return (
             <View>
-                <TextMalet style={styles.title}>Resumen</TextMalet>
+                <TextMalet style={styles.title}>{t('summary.title')}</TextMalet>
                 <SummaryCardsSkeleton />
             </View>
         );
     }
 
     const cards: { label: string; value: string; highlight?: boolean }[] = [
-        { label: 'Ventas', value: summary ? String(summary.sales_count) : '—' },
-        { label: 'Unidades', value: summary ? String(summary.units_sold) : '—' },
-        { label: 'Ingresos', value: summary ? formatMoney(summary.revenue, currency) : '—' },
-        { label: 'Costo', value: summary ? formatMoney(summary.cost, currency) : '—' },
-        { label: 'Ganancia', value: summary ? formatMoney(summary.profit, currency) : '—', highlight: true },
-        { label: 'Ticket prom.', value: summary ? formatMoney(summary.average_ticket, currency) : '—' },
+        { label: t('summary.sales'), value: summary ? String(summary.sales_count) : empty },
+        { label: t('summary.units'), value: summary ? String(summary.units_sold) : empty },
+        { label: t('summary.revenue'), value: summary ? formatMoney(summary.revenue, currency) : empty },
+        { label: t('summary.cost'), value: summary ? formatMoney(summary.cost, currency) : empty },
+        { label: t('summary.profit'), value: summary ? formatMoney(summary.profit, currency) : empty, highlight: true },
+        { label: t('summary.averageTicket'), value: summary ? formatMoney(summary.average_ticket, currency) : empty },
     ];
 
     return (
         <View>
-            <TextMalet style={styles.title}>Resumen</TextMalet>
+            <TextMalet style={styles.title}>{t('summary.title')}</TextMalet>
             <View style={styles.grid}>
                 {cards.map((c) => (
                     <View key={c.label} style={[styles.card, c.highlight && styles.cardHighlight]}>

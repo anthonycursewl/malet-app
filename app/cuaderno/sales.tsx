@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -18,6 +19,7 @@ import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
  * siguiente página al llegar al final.
  */
 export default function AllSalesScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId } = useLocalSearchParams<{ store: string }>();
     const sales = useSalesModuleStore((s) => s.sales);
     const salesLoading = useSalesModuleStore((s) => s.salesLoading);
@@ -70,9 +72,8 @@ export default function AllSalesScreen() {
                 {summary && summary.sales_count > 0 && (
                     <View style={styles.summaryRow}>
                         <TextMalet style={styles.summaryText}>
-                            {summary.sales_count}{' '}
-                            {summary.sales_count === 1 ? 'venta' : 'ventas'} ·{' '}
-                            {summary.units_sold} uds
+                            {t('common.saleCount', { count: summary.sales_count })} ·{' '}
+                            {t('common.unitsShort', { count: summary.units_sold })}
                         </TextMalet>
                         <TextMalet style={styles.summaryTotal}>
                             {formatMoney(summary.revenue, currency)}
@@ -81,17 +82,18 @@ export default function AllSalesScreen() {
                 )}
             </View>
         ),
-        [summary, currency]
+        [summary, currency, t]
     );
 
     return (
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <CuadernoHeader
-                    title="Todas las ventas"
-                    subtitle={`${sales.length}${
-                        salesPagination.isEnd ? '' : '+'
-                    } cargadas · paginado por cursor`}
+                    title={t('salesList.title')}
+                    subtitle={t('salesList.subtitle', {
+                        count: sales.length,
+                        plus: salesPagination.isEnd ? '' : '+',
+                    })}
                 />
 
                 <FlashList
@@ -113,10 +115,10 @@ export default function AllSalesScreen() {
                         ) : (
                             <View style={styles.empty}>
                                 <TextMalet style={styles.emptyTitle}>
-                                    Sin ventas en este rango
+                                    {t('salesList.emptyTitle')}
                                 </TextMalet>
                                 <TextMalet style={styles.emptyText}>
-                                    Cambia el rango o los filtros para ver otras ventas.
+                                    {t('salesList.emptyText')}
                                 </TextMalet>
                             </View>
                         )

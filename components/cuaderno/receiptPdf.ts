@@ -3,6 +3,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform } from 'react-native';
+import i18n from '@/shared/i18n';
 import { Receipt, StoreCurrency } from '@/shared/entities/SalesModule';
 import { formatMoney, formatSaleDate } from './format';
 
@@ -137,13 +138,13 @@ export function buildReceiptHtml(
         </tr>`
               )
               .join('')
-        : `<tr><td colspan="4" class="empty">Esta venta no tiene líneas registradas.</td></tr>`;
+        : `<tr><td colspan="4" class="empty">${esc(i18n.t('sales:pdf.receipt.noLines'))}</td></tr>`;
 
     const paymentRows = payments
         .map(
             (payment) => `
         <tr>
-          <td>${esc(payment.payment_method_name ?? 'Sin método')}</td>
+          <td>${esc(payment.payment_method_name ?? i18n.t('sales:pdf.noMethod'))}</td>
           <td>${esc(formatSaleDate(payment.paid_at))}</td>
           <td class="num">${esc(formatMoney(payment.amount, currency))}</td>
         </tr>`
@@ -151,18 +152,18 @@ export function buildReceiptHtml(
         .join('');
 
     return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${i18n.language?.toLowerCase().startsWith('es') ? 'es' : 'en'}">
 <head><meta charset="utf-8" /><style>${RECEIPT_CSS}</style></head>
 <body>
   <div class="header">
     <div>
-      <div class="doc-title">Recibo</div>
+      <div class="doc-title">${esc(i18n.t('sales:pdf.receipt.title'))}</div>
       <div class="meta">
-        <span class="meta-label">Número de recibo</span>&nbsp;
+        <span class="meta-label">${esc(i18n.t('sales:pdf.receipt.number'))}</span>&nbsp;
         <span class="meta-value">${esc(receipt.number)}</span>
       </div>
       <div class="meta">
-        <span class="meta-label">Fecha de pago</span>&nbsp;
+        <span class="meta-label">${esc(i18n.t('sales:pdf.receipt.paidAt'))}</span>&nbsp;
         <span class="meta-value">${esc(formatSaleDate(receipt.issued_at))}</span>
       </div>
     </div>
@@ -171,22 +172,25 @@ export function buildReceiptHtml(
 
   <div class="divider"></div>
 
-  <div class="billing-label">Facturar a</div>
-  <div class="billing-name">${esc(receipt.customer_name?.trim() || 'Cliente no especificado')}</div>
+  <div class="billing-label">${esc(i18n.t('sales:pdf.billTo'))}</div>
+  <div class="billing-name">${esc(receipt.customer_name?.trim() || i18n.t('sales:pdf.unspecifiedCustomer'))}</div>
   <div class="billing-store">${esc(storeName)}</div>
   ${issuerLines}
 
   <div class="paid-line">
-    ${esc(formatMoney(receipt.total, currency))} pagado el ${esc(formatSaleDate(receipt.issued_at))}
+    ${esc(i18n.t('sales:pdf.paidOn', {
+        amount: formatMoney(receipt.total, currency),
+        date: formatSaleDate(receipt.issued_at),
+    }))}
   </div>
 
   <table>
     <thead>
       <tr>
-        <th>Descripción</th>
-        <th class="center" style="width:42px">Cant.</th>
-        <th class="num" style="width:96px">Precio unitario</th>
-        <th class="num" style="width:96px">Importe</th>
+        <th>${esc(i18n.t('sales:pdf.description'))}</th>
+        <th class="center" style="width:42px">${esc(i18n.t('sales:pdf.qtyShort'))}</th>
+        <th class="num" style="width:96px">${esc(i18n.t('sales:pdf.unitPrice'))}</th>
+        <th class="num" style="width:96px">${esc(i18n.t('sales:pdf.amount'))}</th>
       </tr>
     </thead>
     <tbody>${lineRows}</tbody>
@@ -194,28 +198,28 @@ export function buildReceiptHtml(
 
   <div class="totals">
     <div class="totals-row">
-      <span class="totals-label">Subtotal</span>
+      <span class="totals-label">${esc(i18n.t('sales:pdf.subtotal'))}</span>
       <span class="totals-value">${esc(formatMoney(receipt.subtotal, currency))}</span>
     </div>
     <div class="totals-row">
-      <span class="totals-label">Total</span>
+      <span class="totals-label">${esc(i18n.t('sales:pdf.total'))}</span>
       <span class="totals-value">${esc(formatMoney(receipt.total, currency))}</span>
     </div>
     <div class="totals-row">
-      <span class="totals-label">Importe pagado</span>
+      <span class="totals-label">${esc(i18n.t('sales:pdf.paidAmount'))}</span>
       <span class="totals-value">${esc(formatMoney(receipt.paid_amount, currency))}</span>
     </div>
   </div>
 
   ${
       payments.length
-          ? `<div class="history-title">Historial de pagos</div>
+          ? `<div class="history-title">${esc(i18n.t('sales:pdf.paymentHistory'))}</div>
   <table>
     <thead>
       <tr>
-        <th>Método de pago</th>
-        <th style="width:130px">Fecha</th>
-        <th class="num" style="width:96px">Importe pagado</th>
+        <th>${esc(i18n.t('sales:pdf.paymentMethod'))}</th>
+        <th style="width:130px">${esc(i18n.t('sales:pdf.date'))}</th>
+        <th class="num" style="width:96px">${esc(i18n.t('sales:pdf.paidAmount'))}</th>
       </tr>
     </thead>
     <tbody>${paymentRows}</tbody>
@@ -223,7 +227,7 @@ export function buildReceiptHtml(
           : ''
   }
 
-  <div class="footer">Documento generado por Malet · Breadriuss</div>
+  <div class="footer">${esc(i18n.t('sales:pdf.generatedBy'))}</div>
 </body>
 </html>`;
 }
@@ -247,15 +251,15 @@ export async function shareReceiptPdf(data: ReceiptPdfData): Promise<{ error: st
         // Nombre claro al compartir el archivo.
         await Sharing.shareAsync(uri, {
             mimeType: 'application/pdf',
-            dialogTitle: `Recibo ${data.receipt.number}`,
+            dialogTitle: i18n.t('sales:pdf.shareReceipt', { number: data.receipt.number }),
             UTI: 'com.adobe.pdf',
         });
 
         return { error: null };
     } catch (e: any) {
-        const message = e?.message ?? 'No se pudo generar el PDF del recibo.';
+        const message = e?.message ?? i18n.t('sales:pdf.receiptError');
         if (!message.includes('did not share')) {
-            Alert.alert('Malet | Error', message);
+            Alert.alert(i18n.t('sales:common.errorTitle'), message);
             return { error: message };
         }
         // El usuario cerró la hoja de compartir: no es un error.

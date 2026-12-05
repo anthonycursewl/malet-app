@@ -2,6 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -24,6 +25,7 @@ function extractToken(raw: string): string | null {
  * (o un token pelado) y abre la pantalla de consentimiento.
  */
 export default function ScanInviteScreen() {
+    const { t } = useTranslation('sales');
     const [permission, requestPermission] = useCameraPermissions();
     const [scanned, setScanned] = useState(false);
     const [manualOpen, setManualOpen] = useState(false);
@@ -44,7 +46,7 @@ export default function ScanInviteScreen() {
     const submitManual = () => {
         const token = extractToken(manualValue);
         if (!token) {
-            notify('error', 'Ese código no parece una invitación válida de Malet.');
+            notify('error', t('scan.invalidCode'));
             return;
         }
         goToConsent(token);
@@ -53,7 +55,7 @@ export default function ScanInviteScreen() {
     if (!permission) {
         return (
             <View style={styles.center}>
-                <TextMalet style={styles.infoText}>Preparando la cámara…</TextMalet>
+                <TextMalet style={styles.infoText}>{t('scan.preparing')}</TextMalet>
             </View>
         );
     }
@@ -61,28 +63,28 @@ export default function ScanInviteScreen() {
     if (!permission.granted) {
         return (
             <View style={styles.center}>
-                <TextMalet style={styles.title}>Acceso a la cámara</TextMalet>
+                <TextMalet style={styles.title}>{t('scan.permissionTitle')}</TextMalet>
                 <TextMalet style={styles.infoText}>
-                    Necesitamos la cámara para escanear el código QR de invitación a la tienda.
+                    {t('scan.permissionText')}
                 </TextMalet>
-                <Button text="Otorgar permiso" onPress={requestPermission} style={styles.primaryBtn} />
+                <Button text={t('scan.grantPermission')} onPress={requestPermission} style={styles.primaryBtn} />
 
                 <TouchableOpacity onPress={() => setManualOpen((v) => !v)} style={styles.manualToggle}>
                     <TextMalet style={styles.manualToggleText}>
-                        {manualOpen ? 'Ocultar ingreso manual' : '¿No tienes cámara a la mano? Ingresar código'}
+                        {manualOpen ? t('scan.hideManual') : t('scan.showManual')}
                     </TextMalet>
                 </TouchableOpacity>
 
                 {manualOpen && (
                     <View style={styles.manualBox}>
                         <InputField
-                            label="Código de invitación"
-                            placeholder="Pega el token o malet:store-invite:..."
+                            label={t('scan.inviteCode')}
+                            placeholder={t('scan.codePlaceholder')}
                             value={manualValue}
                             onChangeText={setManualValue}
                             autoCapitalize="none"
                         />
-                        <Button text="Continuar" onPress={submitManual} />
+                        <Button text={t('common:actions.continue')} onPress={submitManual} />
                     </View>
                 )}
 
@@ -94,7 +96,7 @@ export default function ScanInviteScreen() {
                     onPress={() => Linking.openSettings()}
                     style={styles.settingsLink}
                 >
-                    <TextMalet style={styles.manualToggleText}>Abrir ajustes de la app</TextMalet>
+                    <TextMalet style={styles.manualToggleText}>{t('scan.openSettings')}</TextMalet>
                 </TouchableOpacity>
             </View>
         );
@@ -122,7 +124,7 @@ export default function ScanInviteScreen() {
                 </View>
 
                 <TextMalet style={styles.frameHint}>
-                    Apunta al código QR de invitación de la tienda
+                    {t('scan.pointToQr')}
                 </TextMalet>
 
                 <TouchableOpacity
@@ -130,20 +132,20 @@ export default function ScanInviteScreen() {
                     style={styles.manualToggleDark}
                 >
                     <TextMalet style={styles.manualToggleDarkText}>
-                        {manualOpen ? 'Ocultar ingreso manual' : 'Ingresar código manualmente'}
+                        {manualOpen ? t('scan.hideManual') : t('scan.enterManually')}
                     </TextMalet>
                 </TouchableOpacity>
 
                 {manualOpen && (
                     <View style={styles.manualBoxDark}>
                         <InputField
-                            label="Código de invitación"
-                            placeholder="Pega el token o malet:store-invite:..."
+                            label={t('scan.inviteCode')}
+                            placeholder={t('scan.codePlaceholder')}
                             value={manualValue}
                             onChangeText={setManualValue}
                             autoCapitalize="none"
                         />
-                        <Button text="Continuar" onPress={submitManual} />
+                        <Button text={t('common:actions.continue')} onPress={submitManual} />
                     </View>
                 )}
             </View>

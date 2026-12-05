@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -13,10 +14,19 @@ import { CustomerStats } from '@/shared/entities/SalesModule';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
 
-const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const WEEKDAYS = [
+    'weekdays.sun',
+    'weekdays.mon',
+    'weekdays.tue',
+    'weekdays.wed',
+    'weekdays.thu',
+    'weekdays.fri',
+    'weekdays.sat',
+];
 
 /** Detalle del cliente: compras, hábitos y productos favoritos. */
 export default function CustomerDetailScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId, id: customerId } = useLocalSearchParams<{ store: string; id?: string }>();
     const user = useAuthStore((s) => s.user);
     const customers = useSalesModuleStore((s) => s.customers);
@@ -43,7 +53,7 @@ export default function CustomerDetailScreen() {
             const { stats: fetched, error } = await fetchCustomerStats(customerId);
             if (!mounted) return;
             if (error || !fetched) {
-                notify('error', error ?? 'No se pudieron cargar las estadísticas.');
+                notify('error', error ?? t('customerDetail.loadError'));
                 setLoading(false);
                 return;
             }
@@ -53,7 +63,7 @@ export default function CustomerDetailScreen() {
         return () => {
             mounted = false;
         };
-    }, [customerId, fetchCustomerStats]);
+    }, [customerId, fetchCustomerStats, t]);
 
     const openEdit = () => {
         setName(customer?.name ?? '');
@@ -66,7 +76,7 @@ export default function CustomerDetailScreen() {
         if (!customerId) return;
         const trimmed = name.trim();
         if (!trimmed) {
-            notify('error', 'El nombre no puede quedar vacío.');
+            notify('error', t('customerDetail.nameEmpty'));
             return;
         }
         setSaving(true);
@@ -81,18 +91,18 @@ export default function CustomerDetailScreen() {
             return;
         }
         setEditOpen(false);
-        notify('success', 'Cliente actualizado.');
+        notify('success', t('customerDetail.updated'));
     };
 
     const confirmUnlink = () => {
         if (!customerId) return;
         Alert.alert(
-            'Quitar de la tienda',
-            'El cliente dejará de aparecer aquí. Si está en otras tiendas, esas lo conservan.',
+            t('customerDetail.unlinkTitle'),
+            t('customerDetail.unlinkMessage'),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Quitar',
+                    text: t('customerDetail.remove'),
                     style: 'destructive',
                     onPress: async () => {
                         const err = await unlinkCustomer(customerId);
@@ -100,7 +110,7 @@ export default function CustomerDetailScreen() {
                             notify('error', err);
                             return;
                         }
-                        notify('success', 'Cliente quitado de la tienda.');
+                        notify('success', t('customerDetail.unlinked'));
                         if (router.canGoBack()) router.back();
                     },
                 },
@@ -111,12 +121,12 @@ export default function CustomerDetailScreen() {
     const confirmHardDelete = () => {
         if (!customerId) return;
         Alert.alert(
-            'Eliminar definitivamente',
-            'Se borra la identidad del cliente. Solo funciona si ninguna otra tienda lo usa.',
+            t('customerDetail.hardDeleteTitle'),
+            t('customerDetail.hardDeleteMessage'),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Eliminar',
+                    text: t('common:actions.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const err = await hardDeleteCustomer(customerId);
@@ -124,7 +134,7 @@ export default function CustomerDetailScreen() {
                             notify('error', err);
                             return;
                         }
-                        notify('success', 'Cliente eliminado definitivamente.');
+                        notify('success', t('customerDetail.deleted'));
                         if (router.canGoBack()) router.back();
                     },
                 },
@@ -139,8 +149,8 @@ export default function CustomerDetailScreen() {
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <CuadernoHeader
-                    title={customer?.name ?? 'Cliente'}
-                    subtitle={customer?.phone || customer?.email || 'Sin contacto'}
+                    title={customer?.name ?? t('customerDetail.title')}
+                    subtitle={customer?.phone || customer?.email || t('common.noContact')}
                 />
 
                 {loading ? (
@@ -152,14 +162,14 @@ export default function CustomerDetailScreen() {
                     >
                         {/* Resumen */}
                         <View style={styles.grid}>
-                            <StatCard label="Compras" value={String(stats?.purchase_count ?? 0)} />
-                            <StatCard label="Unidades" value={String(stats?.units_bought ?? 0)} />
+                            <StatCard label={t('customerDetail.purchases')} value={String(stats?.purchase_count ?? 0)} />
+                            <StatCard label={t('customerDetail.units')} value={String(stats?.units_bought ?? 0)} />
                             <StatCard
-                                label="Total gastado"
+                                label={t('customerDetail.totalSpent')}
                                 value={formatMoney(stats?.total_spent ?? 0, currency)}
                             />
                             <StatCard
-                                label="Ticket promedio"
+                                label={t('customerDetail.averageTicket')}
                                 value={formatMoney(stats?.average_ticket ?? 0, currency)}
                                 highlight
                             />
@@ -167,27 +177,27 @@ export default function CustomerDetailScreen() {
 
                         {/* Frecuencia */}
                         <View style={styles.card}>
-                            <TextMalet style={styles.cardTitle}>Frecuencia de compra</TextMalet>
+                            <TextMalet style={styles.cardTitle}>{t('customerDetail.frequencyTitle')}</TextMalet>
                             <TextMalet style={styles.frequency}>
                                 {stats?.average_days_between != null
-                                    ? `Compra cada ~${stats.average_days_between} días`
-                                    : 'Aún no hay suficientes compras para estimarla'}
+                                    ? t('customerDetail.frequencyValue', { days: stats.average_days_between })
+                                    : t('customerDetail.frequencyUnknown')}
                             </TextMalet>
                             <View style={styles.datesRow}>
                                 <View style={{ flex: 1 }}>
-                                    <TextMalet style={styles.metaLabel}>Primera compra</TextMalet>
+                                    <TextMalet style={styles.metaLabel}>{t('customerDetail.firstPurchase')}</TextMalet>
                                     <TextMalet style={styles.metaValue}>
                                         {stats?.first_purchase_at
                                             ? formatSaleDate(stats.first_purchase_at)
-                                            : '—'}
+                                            : t('common.notAvailable')}
                                     </TextMalet>
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <TextMalet style={styles.metaLabel}>Última compra</TextMalet>
+                                    <TextMalet style={styles.metaLabel}>{t('customerDetail.lastPurchase')}</TextMalet>
                                     <TextMalet style={styles.metaValue}>
                                         {stats?.last_purchase_at
                                             ? formatSaleDate(stats.last_purchase_at)
-                                            : '—'}
+                                            : t('common.notAvailable')}
                                     </TextMalet>
                                 </View>
                             </View>
@@ -195,14 +205,14 @@ export default function CustomerDetailScreen() {
 
                         {/* Días en que compra */}
                         <View style={styles.card}>
-                            <TextMalet style={styles.cardTitle}>Días en que más compra</TextMalet>
+                            <TextMalet style={styles.cardTitle}>{t('customerDetail.weekdaysTitle')}</TextMalet>
                             <View style={styles.weekRow}>
-                                {WEEKDAYS.map((label, index) => {
+                                {WEEKDAYS.map((labelKey, index) => {
                                     const point = stats?.by_weekday.find((d) => d.weekday === index);
                                     const sales = point?.sales ?? 0;
                                     const height = Math.max(4, (sales / maxWeekday) * 54);
                                     return (
-                                        <View key={label} style={styles.weekCol}>
+                                        <View key={labelKey} style={styles.weekCol}>
                                             <TextMalet style={styles.weekValue}>
                                                 {sales > 0 ? sales : ''}
                                             </TextMalet>
@@ -216,7 +226,7 @@ export default function CustomerDetailScreen() {
                                                     },
                                                 ]}
                                             />
-                                            <TextMalet style={styles.weekLabel}>{label}</TextMalet>
+                                            <TextMalet style={styles.weekLabel}>{t(labelKey)}</TextMalet>
                                         </View>
                                     );
                                 })}
@@ -226,14 +236,14 @@ export default function CustomerDetailScreen() {
                         {/* Productos favoritos */}
                         {(stats?.top_products ?? []).length > 0 && (
                             <View style={styles.card}>
-                                <TextMalet style={styles.cardTitle}>Lo que más compra</TextMalet>
+                                <TextMalet style={styles.cardTitle}>{t('customerDetail.topProducts')}</TextMalet>
                                 {stats!.top_products.map((product) => (
                                     <View key={product.product_id} style={styles.listRow}>
                                         <TextMalet style={styles.listName} numberOfLines={1}>
                                             {product.product_name}
                                         </TextMalet>
                                         <TextMalet style={styles.listValue}>
-                                            {product.units} uds ·{' '}
+                                            {t('common.unitsShort', { count: product.units })} ·{' '}
                                             {formatMoney(product.revenue, currency)}
                                         </TextMalet>
                                     </View>
@@ -245,16 +255,15 @@ export default function CustomerDetailScreen() {
                         {(stats?.top_payment_methods ?? []).length > 0 && (
                             <View style={styles.card}>
                                 <TextMalet style={styles.cardTitle}>
-                                    Métodos de cobro que más usa
+                                    {t('customerDetail.topPayments')}
                                 </TextMalet>
                                 {stats!.top_payment_methods.map((method, index) => (
                                     <View key={`${method.payment_method_id}-${index}`} style={styles.listRow}>
                                         <TextMalet style={styles.listName}>
-                                            {method.name ?? 'Sin método'}
+                                            {method.name ?? t('common.noMethod')}
                                         </TextMalet>
                                         <TextMalet style={styles.listValue}>
-                                            {method.sales}{' '}
-                                            {method.sales === 1 ? 'venta' : 'ventas'}
+                                            {t('common.saleCount', { count: method.sales })}
                                         </TextMalet>
                                     </View>
                                 ))}
@@ -264,7 +273,7 @@ export default function CustomerDetailScreen() {
                         {/* Compras recientes */}
                         {(stats?.recent_sales ?? []).length > 0 && (
                             <View style={styles.card}>
-                                <TextMalet style={styles.cardTitle}>Compras recientes</TextMalet>
+                                <TextMalet style={styles.cardTitle}>{t('customerDetail.recentPurchases')}</TextMalet>
                                 {stats!.recent_sales.map((sale) => (
                                     <TouchableOpacity
                                         key={sale.id}
@@ -282,7 +291,7 @@ export default function CustomerDetailScreen() {
                                                 {formatSaleDate(sale.sold_at)}
                                             </TextMalet>
                                             <TextMalet style={styles.metaLabel}>
-                                                {sale.items} {sale.items === 1 ? 'unidad' : 'unidades'}
+                                                {t('common.unitCount', { count: sale.items })}
                                             </TextMalet>
                                         </View>
                                         <TextMalet style={styles.listValue}>
@@ -293,18 +302,18 @@ export default function CustomerDetailScreen() {
                             </View>
                         )}
 
-                        <Button text="Editar cliente" onPress={openEdit} style={styles.actionBtn} />
+                        <Button text={t('customerDetail.editCustomer')} onPress={openEdit} style={styles.actionBtn} />
 
                         <View style={styles.dangerZone}>
                             <Button
-                                text="Quitar de la tienda"
+                                text={t('customerDetail.removeFromStore')}
                                 onPress={confirmUnlink}
                                 style={styles.dangerBtn}
                                 labelStyle={styles.dangerLabel}
                             />
                             {isCreator && (
                                 <Button
-                                    text="Eliminar definitivamente"
+                                    text={t('customerDetail.deletePermanently')}
                                     onPress={confirmHardDelete}
                                     style={styles.dangerBtn}
                                     labelStyle={styles.dangerLabel}
@@ -316,35 +325,34 @@ export default function CustomerDetailScreen() {
             </View>
 
             <ModalOptions visible={editOpen} onClose={() => setEditOpen(false)} heightRatio={0.62}>
-                <TextMalet style={styles.modalTitle}>Editar cliente</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('customerDetail.editCustomer')}</TextMalet>
                 <View style={styles.modalBody}>
                     <InputField
-                        label="Nombre"
-                        placeholder="Ej: Ana Pérez"
+                        label={t('customerDetail.name')}
+                        placeholder={t('customerDetail.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoCapitalize="words"
                     />
                     <InputField
-                        label="Teléfono"
-                        placeholder="Ej: 0414-1234567"
+                        label={t('customerDetail.phone')}
+                        placeholder={t('customerDetail.phonePlaceholder')}
                         value={phone}
                         onChangeText={setPhone}
                         keyboardType="phone-pad"
                     />
                     <InputField
-                        label="Email"
-                        placeholder="Ej: ana@correo.com"
+                        label={t('customerDetail.email')}
+                        placeholder={t('customerDetail.emailPlaceholder')}
                         value={email}
                         onChangeText={setEmail}
                         autoCapitalize="none"
                         keyboardType="email-address"
                     />
                     <TextMalet style={styles.modalHint}>
-                        Al ser una identidad compartida, los cambios se ven en todas las tiendas
-                        donde esté el cliente.
+                        {t('customerDetail.editHint')}
                     </TextMalet>
-                    <Button text="Guardar" onPress={saveEdit} loading={saving} />
+                    <Button text={t('customerDetail.save')} onPress={saveEdit} loading={saving} />
                 </View>
             </ModalOptions>
         </LayoutAuthenticated>

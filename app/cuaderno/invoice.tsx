@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Pencil, ReceiptText, Share2, ShoppingCart, Trash2, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Alert,
     Image,
@@ -22,7 +23,6 @@ import {
     INVOICE_STATUS_OPTIONS,
     Invoice,
     InvoicePaymentResult,
-    invoiceStatusLabel,
 } from '@/shared/entities/SalesModule';
 import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
 
@@ -59,6 +59,7 @@ function LineRow({ label, value }: { label: string; value: string }) {
  * totales). Se paga desde aquí: en ese momento se crea la venta y el recibo.
  */
 export default function InvoiceScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId, id: invoiceId } = useLocalSearchParams<{
         store: string;
         id: string;
@@ -78,19 +79,19 @@ export default function InvoiceScreen() {
 
     const load = useCallback(async () => {
         if (!invoiceId) {
-            setErrorMsg('Factura no encontrada.');
+            setErrorMsg(t('invoiceScreen.notFound'));
             setLoading(false);
             return;
         }
         const { invoice: fetched, error } = await fetchInvoice(invoiceId);
         if (error || !fetched) {
-            setErrorMsg(error ?? 'Factura no encontrada.');
+            setErrorMsg(error ?? t('invoiceScreen.notFound'));
             setLoading(false);
             return;
         }
         setInvoice(fetched);
         setLoading(false);
-    }, [invoiceId, fetchInvoice]);
+    }, [invoiceId, fetchInvoice, t]);
 
     // Al volver de editar/pagar, el documento se vuelve a leer.
     useFocusEffect(
@@ -111,7 +112,7 @@ export default function InvoiceScreen() {
         setSharing(true);
         const { error } = await shareInvoicePdf({
             invoice,
-            storeName: currentStore?.name || 'Tienda',
+            storeName: currentStore?.name || t('document.storeFallback'),
             currency,
             storePhone: currentStore?.phone,
             storeEmail: currentStore?.email,
@@ -124,12 +125,12 @@ export default function InvoiceScreen() {
     const confirmCancel = () => {
         if (!invoice) return;
         Alert.alert(
-            'Cancelar factura',
-            'La factura quedará cancelada y no podrá pagarse. No se genera venta ni recibo.',
+            t('invoiceScreen.cancelTitle'),
+            t('invoiceScreen.cancelMessage'),
             [
-                { text: 'Volver', style: 'cancel' },
+                { text: t('common:actions.back'), style: 'cancel' },
                 {
-                    text: 'Cancelar factura',
+                    text: t('invoiceScreen.cancelTitle'),
                     style: 'destructive',
                     onPress: async () => {
                         setBusy(true);
@@ -139,7 +140,7 @@ export default function InvoiceScreen() {
                                 notify('error', error);
                                 return;
                             }
-                            notify('success', 'Factura cancelada.');
+                            notify('success', t('invoiceScreen.cancelledToast'));
                             await load();
                         } finally {
                             setBusy(false);
@@ -152,10 +153,10 @@ export default function InvoiceScreen() {
 
     const confirmDelete = () => {
         if (!invoice) return;
-        Alert.alert('Eliminar factura', '¿Quieres quitar esta factura del listado?', [
-            { text: 'Volver', style: 'cancel' },
+        Alert.alert(t('invoiceScreen.deleteTitle'), t('invoiceScreen.deleteMessage'), [
+            { text: t('common:actions.back'), style: 'cancel' },
             {
-                text: 'Eliminar',
+                text: t('common:actions.delete'),
                 style: 'destructive',
                 onPress: async () => {
                     setBusy(true);
@@ -165,7 +166,7 @@ export default function InvoiceScreen() {
                             notify('error', error);
                             return;
                         }
-                        notify('success', 'Factura eliminada.');
+                        notify('success', t('invoiceScreen.deleted'));
                         if (router.canGoBack()) router.back();
                     } finally {
                         setBusy(false);
@@ -188,18 +189,18 @@ export default function InvoiceScreen() {
     return (
         <LayoutAuthenticated>
             <View style={styles.container}>
-                <CuadernoHeader title="Factura" subtitle={invoice?.number ?? undefined} />
+                <CuadernoHeader title={t('invoiceScreen.title')} subtitle={invoice?.number ?? undefined} />
 
                 {loading && !invoice ? (
                     <ReceiptDocSkeleton />
                 ) : !invoice ? (
                     <View style={styles.errorBox}>
-                        <TextMalet style={styles.errorTitle}>Factura no disponible</TextMalet>
+                        <TextMalet style={styles.errorTitle}>{t('invoiceScreen.notAvailable')}</TextMalet>
                         <TextMalet style={styles.errorText}>
-                            {errorMsg ?? 'Esta factura ya no existe.'}
+                            {errorMsg ?? t('invoiceScreen.noLongerExists')}
                         </TextMalet>
                         <Button
-                            text="Volver"
+                            text={t('common:actions.back')}
                             onPress={() => {
                                 if (router.canGoBack()) router.back();
                             }}
@@ -214,24 +215,24 @@ export default function InvoiceScreen() {
                             {/* Cabecera del documento */}
                             <View style={styles.docHeader}>
                                 <View style={styles.docHeaderTexts}>
-                                    <TextMalet style={styles.docTitle}>Factura</TextMalet>
+                                    <TextMalet style={styles.docTitle}>{t('invoiceScreen.title')}</TextMalet>
                                     <MetaRow
-                                        label="Número de factura"
+                                        label={t('invoiceScreen.number')}
                                         value={invoice.number}
                                         strong
                                     />
                                     <MetaRow
-                                        label="Fecha de emisión"
+                                        label={t('invoiceScreen.issuedAt')}
                                         value={formatSaleDate(invoice.issued_at)}
                                     />
                                     {invoice.due_at ? (
                                         <MetaRow
-                                            label="Vence"
+                                            label={t('invoiceScreen.dueAt')}
                                             value={formatSaleDate(invoice.due_at)}
                                         />
                                     ) : null}
                                     <View style={styles.metaRow}>
-                                        <TextMalet style={styles.metaLabel}>Estado</TextMalet>
+                                        <TextMalet style={styles.metaLabel}>{t('invoiceScreen.status')}</TextMalet>
                                         <View
                                             style={[
                                                 styles.statusBadge,
@@ -241,7 +242,7 @@ export default function InvoiceScreen() {
                                             <TextMalet
                                                 style={[styles.statusText, { color: statusColor }]}
                                             >
-                                                {invoiceStatusLabel(invoice.status)}
+                                                {t(`invoiceStatus.${invoice.status}`)}
                                             </TextMalet>
                                         </View>
                                     </View>
@@ -255,12 +256,12 @@ export default function InvoiceScreen() {
 
                             {/* Facturar a */}
                             <View style={styles.billingBlock}>
-                                <TextMalet style={styles.billingLabel}>Facturar a</TextMalet>
+                                <TextMalet style={styles.billingLabel}>{t('document.billTo')}</TextMalet>
                                 <TextMalet style={styles.billingValue}>
-                                    {invoice.customer_name?.trim() || 'Cliente no especificado'}
+                                    {invoice.customer_name?.trim() || t('document.unspecifiedCustomer')}
                                 </TextMalet>
                                 <TextMalet style={styles.billingStore}>
-                                    {currentStore?.name || 'Tienda'}
+                                    {currentStore?.name || t('document.storeFallback')}
                                 </TextMalet>
                                 {(() => {
                                     const phone = currentStore?.phone;
@@ -290,28 +291,34 @@ export default function InvoiceScreen() {
                             </View>
 
                             <TextMalet style={styles.amountLine}>
-                                {formatMoney(invoice.total, currency)}
                                 {isPaid && invoice.paid_at
-                                    ? ` pagado el ${formatSaleDate(invoice.paid_at)}`
+                                    ? t('document.paidOn', {
+                                          amount: formatMoney(invoice.total, currency),
+                                          date: formatSaleDate(invoice.paid_at),
+                                      })
                                     : isPending
-                                      ? ' pendiente de pago'
-                                      : ' cancelada'}
+                                      ? t('document.pendingPayment', {
+                                            amount: formatMoney(invoice.total, currency),
+                                        })
+                                      : t('document.cancelled', {
+                                            amount: formatMoney(invoice.total, currency),
+                                        })}
                             </TextMalet>
 
                             {/* Tabla de conceptos */}
                             <View style={styles.table}>
                                 <View style={styles.tableHeader}>
                                     <TextMalet style={[styles.tableHeaderText, styles.colDesc]}>
-                                        Descripción
+                                        {t('document.description')}
                                     </TextMalet>
                                     <TextMalet style={[styles.tableHeaderText, styles.colCant]}>
-                                        Cant.
+                                        {t('document.qtyShort')}
                                     </TextMalet>
                                     <TextMalet style={[styles.tableHeaderText, styles.colPrice]}>
-                                        Precio unitario
+                                        {t('document.unitPrice')}
                                     </TextMalet>
                                     <TextMalet style={[styles.tableHeaderText, styles.colImporte]}>
-                                        Importe
+                                        {t('document.amount')}
                                     </TextMalet>
                                 </View>
 
@@ -325,7 +332,7 @@ export default function InvoiceScreen() {
                                                 {line.name}
                                             </TextMalet>
                                             {line.item_type === 'service' ? (
-                                                <TextMalet style={styles.cellSub}>Servicio</TextMalet>
+                                                <TextMalet style={styles.cellSub}>{t('invoiceScreen.service')}</TextMalet>
                                             ) : null}
                                         </View>
                                         <TextMalet style={[styles.cellText, styles.colCant]}>
@@ -342,23 +349,23 @@ export default function InvoiceScreen() {
 
                                 {invoice.lines.length === 0 && (
                                     <TextMalet style={styles.tableEmpty}>
-                                        Esta factura no tiene conceptos registrados.
+                                        {t('invoiceScreen.noConcepts')}
                                     </TextMalet>
                                 )}
 
                                 {/* Totales alineados a la derecha, como en el formato */}
                                 <View style={styles.totalsBlock}>
                                     <LineRow
-                                        label="Subtotal"
+                                        label={t('document.subtotal')}
                                         value={formatMoney(invoice.subtotal, currency)}
                                     />
                                     <LineRow
-                                        label="Total"
+                                        label={t('document.total')}
                                         value={formatMoney(invoice.total, currency)}
                                     />
                                     {isPaid && (
                                         <LineRow
-                                            label="Pagado"
+                                            label={t('document.paid')}
                                             value={formatMoney(invoice.total, currency)}
                                         />
                                     )}
@@ -368,7 +375,7 @@ export default function InvoiceScreen() {
                             {/* Notas */}
                             {invoice.notes ? (
                                 <View style={styles.notesBlock}>
-                                    <TextMalet style={styles.blockTitle}>Notas</TextMalet>
+                                    <TextMalet style={styles.blockTitle}>{t('document.notes')}</TextMalet>
                                     <TextMalet style={styles.notesText}>{invoice.notes}</TextMalet>
                                 </View>
                             ) : null}
@@ -376,7 +383,7 @@ export default function InvoiceScreen() {
                             {/* Documentos generados al pagar */}
                             {isPaid && (
                                 <View style={styles.block}>
-                                    <TextMalet style={styles.blockTitle}>Documentos</TextMalet>
+                                    <TextMalet style={styles.blockTitle}>{t('invoiceScreen.documents')}</TextMalet>
                                     {invoice.receipt_id && (
                                         <TouchableOpacity
                                             style={styles.docLink}
@@ -389,7 +396,7 @@ export default function InvoiceScreen() {
                                         >
                                             <ReceiptText size={15} color="#111" />
                                             <TextMalet style={styles.docLinkText}>
-                                                Ver recibo emitido
+                                                {t('invoiceScreen.viewReceipt')}
                                             </TextMalet>
                                         </TouchableOpacity>
                                     )}
@@ -405,7 +412,7 @@ export default function InvoiceScreen() {
                                         >
                                             <ShoppingCart size={15} color="#111" />
                                             <TextMalet style={styles.docLinkText}>
-                                                Ver venta asociada
+                                                {t('invoiceScreen.viewSale')}
                                             </TextMalet>
                                         </TouchableOpacity>
                                     )}
@@ -428,7 +435,7 @@ export default function InvoiceScreen() {
                                             >
                                                 <Pencil size={14} color="#111" />
                                                 <TextMalet style={styles.inlineActionText}>
-                                                    Editar
+                                                    {t('invoiceScreen.edit')}
                                                 </TextMalet>
                                             </TouchableOpacity>
                                             <TouchableOpacity
@@ -442,7 +449,7 @@ export default function InvoiceScreen() {
                                                         styles.inlineActionDanger,
                                                     ]}
                                                 >
-                                                    Cancelar
+                                                    {t('invoiceScreen.cancel')}
                                                 </TextMalet>
                                             </TouchableOpacity>
                                         </>
@@ -458,7 +465,7 @@ export default function InvoiceScreen() {
                                                 styles.inlineActionDanger,
                                             ]}
                                         >
-                                            Eliminar
+                                            {t('invoiceScreen.delete')}
                                         </TextMalet>
                                     </TouchableOpacity>
                                 </View>
@@ -469,14 +476,14 @@ export default function InvoiceScreen() {
                         <View style={styles.footer}>
                             {isPending && (
                                 <Button
-                                    text="Registrar pago"
+                                    text={t('invoiceScreen.registerPayment')}
                                     onPress={() => setPayOpen(true)}
                                     loading={busy}
                                     style={styles.saleBtn}
                                 />
                             )}
                             <Button
-                                text="Compartir PDF"
+                                text={t('invoiceScreen.sharePdf')}
                                 icon={<Share2 size={15} color="#fff" />}
                                 onPress={handleShare}
                                 loading={sharing}

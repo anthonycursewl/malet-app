@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Image,
     StyleSheet,
@@ -31,6 +32,7 @@ const MAX_AVATARS = 6;
  * `key` del padre) y guarda los cambios al pulsar el botón.
  */
 function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
+    const { t } = useTranslation('sales');
     const saving = useSalesModuleStore((s) => s.notificationsSaving);
     const saveStoreNotifications = useSalesModuleStore((s) => s.saveStoreNotifications);
 
@@ -56,7 +58,7 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
             notify('error', error);
             return;
         }
-        notify('success', 'Avisos por correo guardados.');
+        notify('success', t('notifications.saved'));
     };
 
     const enabledGroups = NOTIFICATION_GROUP_OPTIONS.filter(
@@ -72,9 +74,11 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
                 {NOTIFICATION_GROUP_OPTIONS.map((option) => (
                     <View key={option.value} style={styles.groupRow}>
                         <View style={styles.groupTexts}>
-                            <TextMalet style={styles.groupLabel}>{option.label}</TextMalet>
+                            <TextMalet style={styles.groupLabel}>
+                                {t(`notifications.groups.${option.value}.label`)}
+                            </TextMalet>
                             <TextMalet style={styles.groupDescription}>
-                                {option.description}
+                                {t(`notifications.groups.${option.value}.description`)}
                             </TextMalet>
                         </View>
                         <Switch
@@ -93,9 +97,9 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
 
             <View style={styles.digestRow}>
                 <View style={styles.groupTexts}>
-                    <TextMalet style={styles.groupLabel}>Resumen diario</TextMalet>
+                    <TextMalet style={styles.groupLabel}>{t('notifications.digest')}</TextMalet>
                     <TextMalet style={styles.groupDescription}>
-                        Un correo al final del día con las ventas de hoy (21:00).
+                        {t('notifications.digestHint')}
                     </TextMalet>
                 </View>
                 <Switch
@@ -110,12 +114,12 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
 
             <View style={styles.membersHeader}>
                 <TextMalet style={styles.sectionLabel}>
-                    Miembros que reciben los correos
+                    {t('notifications.recipients')}
                 </TextMalet>
                 <TextMalet style={styles.membersCount}>
                     {selected.length === 0
-                        ? 'Ninguno'
-                        : `${selected.length} seleccionado${selected.length === 1 ? '' : 's'}`}
+                        ? t('notifications.none')
+                        : t('notifications.selectedCount', { count: selected.length })}
                 </TextMalet>
             </View>
 
@@ -154,12 +158,12 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
                 </View>
             ) : (
                 <TextMalet style={styles.hint}>
-                    Todavía no hay miembros seleccionados para recibir los avisos.
+                    {t('notifications.noMembersSelected')}
                 </TextMalet>
             )}
 
             <Button
-                text="Elegir miembros"
+                text={t('notifications.chooseMembers')}
                 onPress={() => {
                     setPickerKey((key) => key + 1);
                     setPickerOpen(true);
@@ -170,17 +174,16 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
 
             <TextMalet style={styles.hint}>
                 {enabledGroups === 0
-                    ? 'Con todo apagado no se envía ningún correo.'
-                    : `Se avisará de ${enabledGroups} ${
-                          enabledGroups === 1 ? 'grupo' : 'grupos'
-                      } a ${selected.length} ${
-                          selected.length === 1 ? 'miembro' : 'miembros'
-                      }.`}{' '}
-                El envío no bloquea la venta ni la operación.
+                    ? t('notifications.allOff')
+                    : t('notifications.summary', {
+                          groups: t('notifications.groupCount', { count: enabledGroups }),
+                          members: t('notifications.recipientCount', { count: selected.length }),
+                      })}{' '}
+                {t('notifications.noBlock')}
             </TextMalet>
 
             <Button
-                text="Guardar avisos"
+                text={t('notifications.save')}
                 onPress={save}
                 loading={saving}
                 style={styles.saveBtn}
@@ -205,6 +208,7 @@ function NotificationsForm({ config }: { config: StoreNotificationsConfig }) {
  * miembros llega. Se guarda en la tienda (los demás no ven los emails).
  */
 export default function StoreNotificationsCard() {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const currentStore = useSalesModuleStore((s) => s.currentStore);
     const config = useSalesModuleStore((s) => s.notifications);
@@ -222,9 +226,9 @@ export default function StoreNotificationsCard() {
     if (!isOwner) {
         return (
             <View style={styles.card}>
-                <TextMalet style={styles.title}>Avisos por correo</TextMalet>
+                <TextMalet style={styles.title}>{t('notifications.title')}</TextMalet>
                 <TextMalet style={styles.hint}>
-                    Solo el dueño de la tienda puede configurar los avisos por correo.
+                    {t('notifications.ownerOnly')}
                 </TextMalet>
             </View>
         );
@@ -233,7 +237,7 @@ export default function StoreNotificationsCard() {
     if (!config) {
         return (
             <View style={styles.card}>
-                <TextMalet style={styles.title}>Avisos por correo</TextMalet>
+                <TextMalet style={styles.title}>{t('notifications.title')}</TextMalet>
 
                 {/* Skeleton con brillo: refleja la tarjeta real (grupos, fotos y botones). */}
                 <SkeletonShimmer style={styles.skeleton}>
@@ -278,10 +282,9 @@ export default function StoreNotificationsCard() {
 
     return (
         <View style={styles.card}>
-            <TextMalet style={styles.title}>Avisos por correo</TextMalet>
+            <TextMalet style={styles.title}>{t('notifications.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Elige qué se avisa y a qué miembros les llega un correo. Solo lo ves tú
-                (como dueño) y no afecta a los demás miembros.
+                {t('notifications.subtitle')}
             </TextMalet>
 
             <NotificationsForm key={formKey} config={config} />

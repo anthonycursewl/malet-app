@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { SalesDatePreset } from '@/shared/entities/SalesModule';
@@ -12,6 +13,7 @@ import { PRESET_OPTIONS, notify } from './format';
  * los demás miembros de la tienda.
  */
 export default function SalesDefaultRangeCard() {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const defaultPreset = useSalesPreferencesStore((s) => s.defaultPreset);
     const setDefaultPreset = useSalesPreferencesStore((s) => s.setDefaultPreset);
@@ -30,18 +32,17 @@ export default function SalesDefaultRangeCard() {
             notify('error', error);
             return;
         }
-        notify('success', 'Rango por defecto guardado.');
+        notify('success', t('defaultRange.saved'));
     };
 
     return (
         <View style={styles.card}>
             <View style={styles.titleRow}>
-                <TextMalet style={styles.title}>Rango por defecto de Ventas</TextMalet>
+                <TextMalet style={styles.title}>{t('defaultRange.title')}</TextMalet>
                 {saving !== null && <ActivityIndicator size="small" color="#111" />}
             </View>
             <TextMalet style={styles.subtitle}>
-                Solo para ti: al abrir una tienda, la pestaña Ventas se filtra con este
-                rango. Se guarda en este dispositivo, no en la tienda.
+                {t('defaultRange.subtitle')}
             </TextMalet>
 
             <View style={styles.chips}>
@@ -66,7 +67,7 @@ export default function SalesDefaultRangeCard() {
                                     active && styles.chipTextActive,
                                 ]}
                             >
-                                {busy ? 'Guardando…' : option.label}
+                                {busy ? t('defaultRange.saving') : t(option.labelKey)}
                             </TextMalet>
                         </TouchableOpacity>
                     );
@@ -74,8 +75,7 @@ export default function SalesDefaultRangeCard() {
             </View>
 
             <TextMalet style={styles.hint}>
-                El rango elegido se aplica la próxima vez que abras la tienda; los filtros
-                que cambies en Ventas no modifican esta preferencia.
+                {t('defaultRange.hint')}
             </TextMalet>
         </View>
     );

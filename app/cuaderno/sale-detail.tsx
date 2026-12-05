@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ReceiptText } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCode from 'react-native-qrcode-svg';
 import { Animated, Easing, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Button from '@/components/Button/Button';
@@ -43,6 +44,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
  * La edición se activa con el botón "Editar venta".
  */
 export default function SaleDetailScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId, id: saleId } = useLocalSearchParams<{ store: string; id?: string }>();
     const fetchSale = useSalesModuleStore((s) => s.fetchSale);
     const fetchSaleReceipt = useSalesModuleStore((s) => s.fetchSaleReceipt);
@@ -65,7 +67,7 @@ export default function SaleDetailScreen() {
             let mounted = true;
             (async () => {
                 if (!saleId) {
-                    setErrorMsg('Venta no encontrada.');
+                    setErrorMsg(t('saleDetail.notFound'));
                     setLoading(false);
                     return;
                 }
@@ -77,7 +79,7 @@ export default function SaleDetailScreen() {
                 ]);
                 if (!mounted) return;
                 if (saleRes.error || !saleRes.sale) {
-                    setErrorMsg(saleRes.error ?? 'Venta no encontrada.');
+                    setErrorMsg(saleRes.error ?? t('saleDetail.notFound'));
                     setLoading(false);
                     return;
                 }
@@ -89,7 +91,7 @@ export default function SaleDetailScreen() {
             return () => {
                 mounted = false;
             };
-        }, [saleId, fetchSale, fetchSaleReceipt])
+        }, [saleId, fetchSale, fetchSaleReceipt, t])
     );
 
     // Fade + leve subida al aparecer el contenido.
@@ -122,12 +124,12 @@ export default function SaleDetailScreen() {
         item.name ??
         item.product_name ??
         products.find((p) => p.id === item.product_id)?.name ??
-        'Producto';
+        t('common.productFallback');
     const paymentMethodName = sale?.payment_method_id
-        ? paymentMethods.find((m) => m.id === sale.payment_method_id)?.name ?? 'Sin método'
-        : 'Sin método';
+        ? paymentMethods.find((m) => m.id === sale.payment_method_id)?.name ?? t('common.noMethod')
+        : t('common.noMethod');
     const customerName = sale?.customer_id
-        ? customers.find((c) => c.id === sale.customer_id)?.name ?? 'Cliente'
+        ? customers.find((c) => c.id === sale.customer_id)?.name ?? t('common.customerFallback')
         : null;
     const profit = sale ? saleProfit(sale) : 0;
     const hasReference = sale?.reference_currency != null && sale?.reference_amount != null;
@@ -148,7 +150,7 @@ export default function SaleDetailScreen() {
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <CuadernoHeader
-                    title="Detalle de venta"
+                    title={t('saleDetail.title')}
                     subtitle={items[0] ? itemName(items[0]) : undefined}
                 />
 
@@ -156,12 +158,12 @@ export default function SaleDetailScreen() {
                     <SaleDetailSkeleton />
                 ) : !sale ? (
                     <View style={styles.errorBox}>
-                        <TextMalet style={styles.errorTitle}>Venta no disponible</TextMalet>
+                        <TextMalet style={styles.errorTitle}>{t('saleDetail.notAvailable')}</TextMalet>
                         <TextMalet style={styles.errorText}>
-                            {errorMsg ?? 'Esta venta ya no existe.'}
+                            {errorMsg ?? t('saleDetail.noLongerExists')}
                         </TextMalet>
                         <Button
-                            text="Volver"
+                            text={t('common:actions.back')}
                             onPress={() => {
                                 if (router.canGoBack()) router.back();
                             }}
@@ -184,23 +186,23 @@ export default function SaleDetailScreen() {
                                         'Malet Sales'
                                     ).toUpperCase()}
                                 </TextMalet>
-                                <TextMalet style={styles.ticketKind}>COMPROBANTE DE VENTA</TextMalet>
+                                <TextMalet style={styles.ticketKind}>{t('saleDetail.receiptKind')}</TextMalet>
                                 <TextMalet style={styles.ticketMeta}>
                                     {formatSaleDate(sale.sold_at)}
                                 </TextMalet>
-                                <TextMalet style={styles.ticketFolio}>Nº {folio}</TextMalet>
+                                <TextMalet style={styles.ticketFolio}>{t('saleDetail.folio', { folio })}</TextMalet>
                             </View>
 
                             <Dashed />
 
                             {/* Encabezado de la tabla */}
                             <View style={styles.tableHead}>
-                                <TextMalet style={[styles.tableHeadText, styles.colQty]}>Cant</TextMalet>
+                                <TextMalet style={[styles.tableHeadText, styles.colQty]}>{t('saleDetail.qtyShort')}</TextMalet>
                                 <TextMalet style={[styles.tableHeadText, styles.colDesc]}>
-                                    Descripción
+                                    {t('saleDetail.description')}
                                 </TextMalet>
                                 <TextMalet style={[styles.tableHeadText, styles.colAmount]}>
-                                    Importe
+                                    {t('saleDetail.amount')}
                                 </TextMalet>
                             </View>
 
@@ -229,30 +231,30 @@ export default function SaleDetailScreen() {
                             {/* Contadores */}
                             <View style={styles.counters}>
                                 <TextMalet style={styles.counterText}>
-                                    ARTÍCULOS {items.length}
+                                    {t('saleDetail.items', { count: items.length })}
                                 </TextMalet>
                                 <TextMalet style={styles.counterText}>
-                                    UNIDADES {saleUnits(sale)}
+                                    {t('saleDetail.units', { count: saleUnits(sale) })}
                                 </TextMalet>
                             </View>
 
                             {/* Totales alineados a la derecha, como en una factura */}
                             <View style={styles.totalsBlock}>
                                 <View style={styles.totalRow}>
-                                    <TextMalet style={styles.totalRowLabel}>Subtotal</TextMalet>
+                                    <TextMalet style={styles.totalRowLabel}>{t('saleDetail.subtotal')}</TextMalet>
                                     <TextMalet style={styles.totalRowValue}>
                                         {formatMoney(saleTotal(sale), currency)}
                                     </TextMalet>
                                 </View>
                                 <View style={styles.totalRule} />
                                 <View style={styles.totalRow}>
-                                    <TextMalet style={styles.grandLabel}>Total</TextMalet>
+                                    <TextMalet style={styles.grandLabel}>{t('saleDetail.total')}</TextMalet>
                                     <TextMalet style={styles.grandValue}>
                                         {formatMoney(saleTotal(sale), currency)}
                                     </TextMalet>
                                 </View>
                                 <View style={styles.totalRow}>
-                                    <TextMalet style={styles.totalRowLabel}>Ganancia</TextMalet>
+                                    <TextMalet style={styles.totalRowLabel}>{t('saleDetail.profit')}</TextMalet>
                                     <TextMalet
                                         style={[
                                             styles.totalRowValue,
@@ -268,11 +270,11 @@ export default function SaleDetailScreen() {
                             <Dashed />
 
                             {/* Datos */}
-                            {customerName && <InfoRow label="Cliente" value={customerName} />}
-                            <InfoRow label="Método de cobro" value={paymentMethodName} />
+                            {customerName && <InfoRow label={t('saleDetail.customer')} value={customerName} />}
+                            <InfoRow label={t('saleDetail.paymentMethod')} value={paymentMethodName} />
                             {hasReference && (
                                 <InfoRow
-                                    label={`Referencia (${sale.reference_currency})`}
+                                    label={t('saleDetail.reference', { currency: sale.reference_currency })}
                                     value={`≈ ${formatMoney(
                                         Number(sale.reference_amount),
                                         sale.reference_currency as StoreCurrency
@@ -292,19 +294,18 @@ export default function SaleDetailScreen() {
                                 />
                             </View>
                             <TextMalet style={styles.qrCaption}>{folio}</TextMalet>
-                            <TextMalet style={styles.thanks}>*** GRACIAS POR SU COMPRA ***</TextMalet>
+                            <TextMalet style={styles.thanks}>{t('saleDetail.thanks')}</TextMalet>
                         </View>
 
                         <TextMalet style={styles.hint}>
-                            Vista de solo lectura. Toca “Editar venta” para modificar los datos o
-                            eliminarla.
+                            {t('saleDetail.hint')}
                         </TextMalet>
                         </ScrollView>
 
                         {/* Acciones fijas abajo */}
                         <View style={styles.footer}>
                             <Button
-                                text="Editar venta"
+                                text={t('saleDetail.editSale')}
                                 onPress={() =>
                                     router.push({
                                         pathname: '/cuaderno/sale',
@@ -316,7 +317,7 @@ export default function SaleDetailScreen() {
 
                             {receipt && (
                                 <Button
-                                    text={`Ver recibo ${receipt.number}`}
+                                    text={t('saleDetail.viewReceipt', { number: receipt.number })}
                                     icon={<ReceiptText size={15} color="#fff" />}
                                     onPress={() =>
                                         router.push({

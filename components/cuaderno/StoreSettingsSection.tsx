@@ -1,6 +1,7 @@
 import { Settings } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -29,6 +30,7 @@ import SectionTitle from './SectionTitle';
  * soft-delete (cualquier miembro) y hard-delete (solo el dueño, con cascada).
  */
 export default function StoreSettingsSection() {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const currentStore = useSalesModuleStore((s) => s.currentStore);
     /** Scroll del panel: minimiza la cabecera. */
@@ -62,7 +64,7 @@ export default function StoreSettingsSection() {
         if (!currentStore) return;
         const trimmed = name.trim();
         if (!trimmed) {
-            notify('error', 'El nombre no puede quedar vacío.');
+            notify('error', t('settings.nameEmpty'));
             return;
         }
         setSaving(true);
@@ -73,17 +75,17 @@ export default function StoreSettingsSection() {
             return;
         }
         setRenameOpen(false);
-        notify('success', 'Tienda renombrada.');
+        notify('success', t('settings.renamed'));
     };
 
     const changeCurrency = (next: StoreCurrency) => {        if (!currentStore || next === currentCurrency) return;
         Alert.alert(
-            'Cambiar moneda',
-            `Los montos se seguirán mostrando tal cual, ahora con el símbolo "${next}" (sin conversión). Solo puedes cambiarla si la tienda no tiene ventas.`,
+            t('settings.changeCurrencyTitle'),
+            t('settings.changeCurrencyMessage', { currency: next }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Cambiar',
+                    text: t('settings.change'),
                     style: 'destructive',
                     onPress: async () => {
                         setSavingCurrency(next);
@@ -93,7 +95,7 @@ export default function StoreSettingsSection() {
                             notify('error', err);
                             return;
                         }
-                        notify('success', `Moneda cambiada a ${next}.`);
+                        notify('success', t('settings.currencyChanged', { currency: next }));
                     },
                 },
             ]
@@ -111,7 +113,7 @@ export default function StoreSettingsSection() {
         if (!currentStore) return;
         const trimmedEmail = email.trim();
         if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-            notify('error', 'Escribe un correo válido.');
+            notify('error', t('settings.invalidEmail'));
             return;
         }
         setSaving(true);
@@ -126,14 +128,14 @@ export default function StoreSettingsSection() {
             return;
         }
         setContactOpen(false);
-        notify('success', 'Información de la tienda actualizada.');
+        notify('success', t('settings.infoUpdated'));
     };
 
     /** Política de recibos: solo el dueño puede cambiarla. */
     const changeReceiptMode = async (mode: StoreReceiptMode) => {
         if (!currentStore) return;
         if (!isOwner) {
-            notify('error', 'Solo el dueño de la tienda puede cambiar esta opción.');
+            notify('error', t('settings.ownerOnlyReceiptOption'));
             return;
         }
         if ((currentStore.receipt_mode ?? 'ask') === mode) return;
@@ -145,18 +147,18 @@ export default function StoreSettingsSection() {
             notify('error', err);
             return;
         }
-        notify('success', 'Política de recibos actualizada.');
+        notify('success', t('settings.receiptPolicyUpdated'));
     };
 
     const confirmSoftDelete = () => {
         if (!currentStore) return;
         Alert.alert(
-            'Eliminar tienda',
-            `¿Deseas eliminar "${currentStore.name}"? Se restaura mientras la acción esté visible.`,
+            t('settings.deleteStoreTitle'),
+            t('settings.deleteStoreMessage', { name: currentStore.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Eliminar',
+                    text: t('common:actions.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const storeId = currentStore.id;
@@ -166,7 +168,7 @@ export default function StoreSettingsSection() {
                             notify('error', err);
                             return;
                         }
-                        notifyUndo(`"${storeName}" fue eliminada.`, async () => {
+                        notifyUndo(t('settings.storeDeleted', { name: storeName }), async () => {
                             const restoreErr = await restoreStore(storeId);
                             if (restoreErr) notify('error', restoreErr);
                         });
@@ -180,12 +182,12 @@ export default function StoreSettingsSection() {
     const confirmHardDelete = () => {
         if (!currentStore) return;
         Alert.alert(
-            'Eliminar definitivamente',
-            `Esta acción borra "${currentStore.name}" para siempre, incluyendo miembros, productos, métodos de cobro y ventas. No se puede deshacer.`,
+            t('settings.hardDeleteTitle'),
+            t('settings.hardDeleteMessage', { name: currentStore.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Eliminar todo',
+                    text: t('settings.deleteAll'),
                     style: 'destructive',
                     onPress: async () => {
                         const err = await hardDeleteStore(currentStore.id);
@@ -193,7 +195,7 @@ export default function StoreSettingsSection() {
                             notify('error', err);
                             return;
                         }
-                        notify('success', 'Tienda eliminada definitivamente.');
+                        notify('success', t('settings.storeDeletedPermanent'));
                         if (router.canGoBack()) router.back();
                     },
                 },
@@ -217,61 +219,60 @@ export default function StoreSettingsSection() {
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
             >
-            <SectionTitle icon={Settings}>Ajustes de la tienda</SectionTitle>
+            <SectionTitle icon={Settings}>{t('settings.title')}</SectionTitle>
 
             <TextMalet style={styles.description}>
-                Configuración general de la tienda. Cualquier miembro activo puede renombrarla,
-                cambiar su moneda (solo si no tiene ventas) o eliminarla.
+                {t('settings.description')}
             </TextMalet>
 
             <StorePhotosCard />
 
             <View style={styles.card}>
                 <View style={styles.cardTexts}>
-                    <TextMalet style={styles.cardTitle}>Nombre de la tienda</TextMalet>
+                    <TextMalet style={styles.cardTitle}>{t('settings.storeName')}</TextMalet>
                     <TextMalet style={styles.cardSub} numberOfLines={1}>
-                        {currentStore?.name ?? '—'}
+                        {currentStore?.name ?? t('common.notAvailable')}
                     </TextMalet>
                 </View>
-                <Button text="Renombrar" onPress={openRename} />
+                <Button text={t('settings.rename')} onPress={openRename} />
             </View>
 
             <View style={styles.currencyCard}>
-                <TextMalet style={styles.cardTitle}>Información de contacto</TextMalet>
+                <TextMalet style={styles.cardTitle}>{t('settings.contactInfo')}</TextMalet>
                 <TextMalet style={styles.cardSub}>
-                    Se imprime en el recibo como datos del emisor (teléfono, correo y dirección).
+                    {t('settings.contactInfoHint')}
                 </TextMalet>
                 <View style={styles.contactRows}>
                     <TextMalet style={styles.contactRow} numberOfLines={1}>
-                        <TextMalet style={styles.contactRowLabel}>Teléfono: </TextMalet>
-                        {currentStore.phone || '—'}
+                        <TextMalet style={styles.contactRowLabel}>{t('settings.phoneInline')}</TextMalet>
+                        {currentStore.phone || t('common.notAvailable')}
                     </TextMalet>
                     <TextMalet style={styles.contactRow} numberOfLines={1}>
-                        <TextMalet style={styles.contactRowLabel}>Correo: </TextMalet>
-                        {currentStore.email || '—'}
+                        <TextMalet style={styles.contactRowLabel}>{t('settings.emailInline')}</TextMalet>
+                        {currentStore.email || t('common.notAvailable')}
                     </TextMalet>
                     <TextMalet style={styles.contactRow} numberOfLines={2}>
-                        <TextMalet style={styles.contactRowLabel}>Dirección: </TextMalet>
-                        {currentStore.address || '—'}
+                        <TextMalet style={styles.contactRowLabel}>{t('settings.addressInline')}</TextMalet>
+                        {currentStore.address || t('common.notAvailable')}
                     </TextMalet>
                 </View>
                 {isOwner ? (
                     <Button
-                        text="Editar información"
+                        text={t('settings.editInfo')}
                         onPress={openContact}
                         style={styles.contactBtn}
                     />
                 ) : (
                     <TextMalet style={styles.modeHint}>
-                        Solo el dueño de la tienda puede editar esta información.
+                        {t('settings.ownerOnlyInfo')}
                     </TextMalet>
                 )}
             </View>
 
             <View style={styles.currencyCard}>
-                <TextMalet style={styles.cardTitle}>Recibos</TextMalet>
+                <TextMalet style={styles.cardTitle}>{t('settings.receipts')}</TextMalet>
                 <TextMalet style={styles.cardSub}>
-                    Define si las ventas emiten recibo. Solo el dueño de la tienda puede cambiarlo.
+                    {t('settings.receiptsHint')}
                 </TextMalet>
                 <View style={styles.modeOptions}>
                     {RECEIPT_MODE_OPTIONS.map((option) => {
@@ -298,9 +299,13 @@ export default function StoreSettingsSection() {
                                     </View>
                                 )}
                                 <View style={{ flex: 1 }}>
-                                    <TextMalet style={styles.modeLabel}>{option.label}</TextMalet>
+                                    <TextMalet style={styles.modeLabel}>
+                                        {t(`settings.receiptModes.${option.value}.label`)}
+                                    </TextMalet>
                                     <TextMalet style={styles.modeDescription}>
-                                        {saving ? 'Guardando…' : option.description}
+                                        {saving
+                                            ? t('common:states.saving')
+                                            : t(`settings.receiptModes.${option.value}.description`)}
                                     </TextMalet>
                                 </View>
                             </TouchableOpacity>
@@ -309,20 +314,20 @@ export default function StoreSettingsSection() {
                 </View>
                 {!isOwner && (
                     <TextMalet style={styles.modeHint}>
-                        Solo el dueño puede cambiar la política de recibos.
+                        {t('settings.ownerOnlyReceipt')}
                     </TextMalet>
                 )}
             </View>
 
             <View style={styles.currencyCard}>
                 <View style={styles.cardTitleRow}>
-                    <TextMalet style={styles.cardTitle}>Moneda</TextMalet>
+                    <TextMalet style={styles.cardTitle}>{t('settings.currency')}</TextMalet>
                     {savingCurrency && (
                         <ActivityIndicator size="small" color="#111" />
                     )}
                 </View>
                 <TextMalet style={styles.cardSub}>
-                    Todos los montos de la tienda se muestran en esta moneda, sin conversión.
+                    {t('settings.currencyHint')}
                 </TextMalet>
                 <View style={styles.currencyRow}>
                     {STORE_CURRENCIES.map((c) => {
@@ -351,16 +356,15 @@ export default function StoreSettingsSection() {
 
             <SalesDefaultRangeCard />
 
-            <TextMalet style={styles.dangerTitle}>Zona peligrosa</TextMalet>
+            <TextMalet style={styles.dangerTitle}>{t('settings.dangerZone')}</TextMalet>
 
             <View style={styles.dangerCard}>
-                <TextMalet style={styles.cardTitle}>Eliminar la tienda</TextMalet>
+                <TextMalet style={styles.cardTitle}>{t('settings.deleteStore')}</TextMalet>
                 <TextMalet style={styles.cardSub}>
-                    Eliminación lógica: cualquier miembro puede restaurarla con el aviso de
-                    “Deshacer”.
+                    {t('settings.deleteStoreHint')}
                 </TextMalet>
                 <Button
-                    text="Eliminar tienda"
+                    text={t('settings.deleteStoreBtn')}
                     onPress={confirmSoftDelete}
                     style={styles.dangerBtn}
                     labelStyle={styles.dangerLabel}
@@ -369,13 +373,12 @@ export default function StoreSettingsSection() {
 
             {isOwner && (
                 <View style={styles.dangerCard}>
-                    <TextMalet style={styles.cardTitle}>Borrado definitivo</TextMalet>
+                    <TextMalet style={styles.cardTitle}>{t('settings.hardDelete')}</TextMalet>
                     <TextMalet style={styles.cardSub}>
-                        Solo el dueño puede hacerlo. Elimina en cascada miembros, productos, métodos
-                        de cobro y ventas.
+                        {t('settings.hardDeleteHint')}
                     </TextMalet>
                     <Button
-                        text="Eliminar definitivamente"
+                        text={t('settings.deletePermanently')}
                         onPress={confirmHardDelete}
                         style={styles.dangerBtn}
                         labelStyle={styles.dangerLabel}
@@ -385,48 +388,48 @@ export default function StoreSettingsSection() {
             </ScrollView>
 
             <ModalOptions visible={contactOpen} onClose={() => setContactOpen(false)} heightRatio={0.72}>
-                <TextMalet style={styles.modalTitle}>Información de la tienda</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('settings.contactTitle')}</TextMalet>
                 <View style={styles.modalBody}>
                     <InputField
-                        label="Teléfono"
-                        placeholder="Ej: +58 414-1234567"
+                        label={t('settings.contactPhone')}
+                        placeholder={t('settings.contactPhonePlaceholder')}
                         value={phone}
                         onChangeText={setPhone}
                         keyboardType="phone-pad"
                     />
                     <InputField
-                        label="Correo"
-                        placeholder="Ej: tienda@correo.com"
+                        label={t('settings.contactEmail')}
+                        placeholder={t('settings.contactEmailPlaceholder')}
                         value={email}
                         onChangeText={setEmail}
                         autoCapitalize="none"
                         keyboardType="email-address"
                     />
                     <InputField
-                        label="Dirección"
-                        placeholder="Ej: Av. Principal, local 3"
+                        label={t('settings.contactAddress')}
+                        placeholder={t('settings.contactAddressPlaceholder')}
                         value={address}
                         onChangeText={setAddress}
                         autoCapitalize="sentences"
                     />
                     <TextMalet style={styles.modalHint}>
-                        Estos datos aparecen en el recibo. Deja un campo vacío para quitarlo.
+                        {t('settings.contactHint')}
                     </TextMalet>
-                    <Button text="Guardar" onPress={saveContact} loading={saving} />
+                    <Button text={t('common:actions.save')} onPress={saveContact} loading={saving} />
                 </View>
             </ModalOptions>
 
             <ModalOptions visible={renameOpen} onClose={() => setRenameOpen(false)} heightRatio={0.45}>
-                <TextMalet style={styles.modalTitle}>Renombrar tienda</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('settings.renameTitle')}</TextMalet>
                 <View style={styles.modalBody}>
                     <InputField
-                        label="Nombre de la tienda"
-                        placeholder="Ej: Panadería La Espiga"
+                        label={t('settings.nameLabel')}
+                        placeholder={t('settings.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoCapitalize="words"
                     />
-                    <Button text="Guardar" onPress={saveRename} loading={saving} />
+                    <Button text={t('common:actions.save')} onPress={saveRename} loading={saving} />
                 </View>
             </ModalOptions>
         </View>

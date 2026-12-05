@@ -1,0 +1,103 @@
+{
+  "header": {
+    "title": "S-Accounts",
+    "subtitle": "Your shared accounts"
+  },
+  "search": {
+    "placeholder": "Search by name, ID, phone, email or identification",
+    "accessibilityLabel": "Search shared accounts",
+    "clear": "Clear search"
+  },
+  "empty": {
+    "noResultsTitle": "No results",
+    "noResultsSubtitle": "We couldn't find accounts for “{{term}}”. Try another name, identification or email.",
+    "noAccountsTitle": "No S-Accounts yet",
+    "noAccountsSubtitle": "Start linking and organizing shared accounts.",
+    "clearSearch": "Clear search"
+  },
+  "error": {
+    "loadTitle": "We couldn't load the accounts"
+  },
+  "card": {
+    "openAccessibility": "Open {{name}}"
+  },
+  "details": {
+    "title": "Details",
+    "close": "Close",
+    "holder": "Account holder",
+    "accountId": "Account ID",
+    "documentId": "ID document",
+    "notProvided": "Not provided",
+    "shareWithAmount": "Share with amount (optional)",
+    "amountPlaceholder": "E.g. 50.00",
+    "shareData": "Share details",
+    "delete": "Delete",
+    "edit": "Edit"
+  },
+  "removed": {
+    "title": "Deleted",
+    "subtitle": "You can restore them or delete them permanently.",
+    "headerAccessibility": "Deleted accounts, {{count}}",
+    "count_one": "{{count}} account",
+    "count_other": "{{count}} accounts",
+    "loading": "Loading trash…",
+    "empty": "No deleted accounts.",
+    "deletedOn": "Deleted on {{date}}",
+    "restore": "Restore",
+    "restoreAccessibility": "Restore {{name}}",
+    "hardDelete": "Delete permanently",
+    "hardDeleteAccessibility": "Permanently delete {{name}}",
+    "loadMore": "Load more",
+    "loadMoreAccessibility": "Load more deleted accounts"
+  },
+  "toasts": {
+    "confirmDelete": "Delete shared account?",
+    "deleting": "Deleting...",
+    "deleted": "Account deleted",
+    "deleteError": "Couldn't delete",
+    "restored": "“{{name}}” was restored.",
+    "restoreError": "We couldn't restore the account.",
+    "hardDeleted": "“{{name}}” was permanently deleted.",
+    "hardDeleteError": "We couldn't permanently delete the account."
+  },
+  "alerts": {
+    "hardDeleteTitle": "Delete permanently",
+    "hardDeleteMessage": "“{{name}}” will be erased forever.",
+    "lastConfirmTitle": "Final confirmation",
+    "lastConfirmMessage": "This action can't be undone.",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "hardDelete": "Delete permanently"
+  },
+  "manage": {
+    "editTitle": "Edit S-Account",
+    "createTitle": "Create S-Account",
+    "subtitle": "Fill in the shared account details",
+    "name": "Name",
+    "namePlaceholder": "E.g. Rent payment",
+    "nameRequired": "Name is required",
+    "accountId": "Account ID",
+    "accountIdPlaceholder": "E.g. ABC-123-XYZ",
+    "accountIdRequired": "Account ID is required",
+    "identification": "ID document",
+    "identificationPlaceholder": "E.g. V-12345678",
+    "phone": "Associated phone",
+    "phonePlaceholder": "E.g. +123456789",
+    "email": "Associated email",
+    "emailPlaceholder": "E.g. friend@example.com",
+    "saving": "Saving...",
+    "saveChanges": "Save changes",
+    "create": "Create S-Account",
+    "optionalField": "This field is optional.",
+    "requiredField": "This field is required.",
+    "infoTitle": "Information",
+    "errorTitle": "Error"
+  },
+  "share": {
+    "header": "*Payment details - Malet*",
+    "for": "To: {{name}}",
+    "accountId": "Account ID: {{id}}",
+    "document": "Document: {{doc}}",
+    "amount": "*Amount to pay: {{amount}}*"
+  }
+}

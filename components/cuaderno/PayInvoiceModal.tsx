@@ -1,6 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Calendar, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -22,6 +23,7 @@ interface PayInvoiceModalProps {
  * emite el recibo (nunca antes).
  */
 export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: PayInvoiceModalProps) {
+    const { t } = useTranslation('sales');
     const paymentMethods = useSalesModuleStore((s) => s.paymentMethods);
     const payInvoice = useSalesModuleStore((s) => s.payInvoice);
     const currency = useSalesModuleStore((s) => currencyOf(s.currentStore));
@@ -46,11 +48,11 @@ export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: P
         setPaying(false);
 
         if (error || !result) {
-            notify('error', error ?? 'No se pudo registrar el pago.');
+            notify('error', error ?? t('payInvoice.error'));
             return;
         }
 
-        notify('success', `Pago registrado. Recibo ${result.receipt.number} emitido.`);
+        notify('success', t('payInvoice.success', { number: result.receipt.number }));
         onPaid(result);
     };
 
@@ -62,15 +64,15 @@ export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: P
                 contentContainerStyle={styles.content}
             >
                 <View style={styles.header}>
-                    <TextMalet style={styles.title}>Registrar pago</TextMalet>
+                    <TextMalet style={styles.title}>{t('payInvoice.title')}</TextMalet>
                     <TextMalet style={styles.subtitle}>
-                        Se registrará la venta y se emitirá el recibo de {invoice?.number ?? ''}.
+                        {t('payInvoice.subtitle', { number: invoice?.number ?? '' })}
                     </TextMalet>
                 </View>
 
                 {invoice && (
                     <View style={styles.amountCard}>
-                        <TextMalet style={styles.amountLabel}>Total a cobrar</TextMalet>
+                        <TextMalet style={styles.amountLabel}>{t('payInvoice.totalToCharge')}</TextMalet>
                         <TextMalet style={styles.amountValue}>
                             {formatMoney(invoice.total, currency)}
                         </TextMalet>
@@ -78,7 +80,7 @@ export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: P
                 )}
 
                 <View style={styles.group}>
-                    <TextMalet style={styles.label}>Método de pago (opcional)</TextMalet>
+                    <TextMalet style={styles.label}>{t('payInvoice.paymentMethodOptional')}</TextMalet>
                     <View style={styles.chipsRow}>
                         <TouchableOpacity
                             style={[styles.chip, methodId == null && styles.chipActive]}
@@ -87,7 +89,7 @@ export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: P
                             <TextMalet
                                 style={[styles.chipText, methodId == null && styles.chipTextActive]}
                             >
-                                Sin método
+                                {t('payInvoice.noMethod')}
                             </TextMalet>
                         </TouchableOpacity>
                         {activeMethods.map((method) => {
@@ -110,8 +112,8 @@ export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: P
                 </View>
 
                 <InputField
-                    label="Fecha de pago"
-                    placeholder="Seleccionar fecha"
+                    label={t('payInvoice.paymentDate')}
+                    placeholder={t('payInvoice.selectDate')}
                     value={formatDateShort(paidAt)}
                     onPress={() => setShowPicker(true)}
                     icon={<Calendar size={16} color="#666" />}
@@ -131,14 +133,14 @@ export default function PayInvoiceModal({ visible, invoice, onClose, onPaid }: P
                 )}
 
                 <InputField
-                    label="Facturar a (recibo)"
-                    placeholder="Nombre en el recibo"
+                    label={t('payInvoice.billToReceipt')}
+                    placeholder={t('payInvoice.receiptNamePlaceholder')}
                     value={receiptName}
                     onChangeText={setReceiptName}
                 />
 
                 <Button
-                    text="Confirmar pago"
+                    text={t('payInvoice.confirmPayment')}
                     onPress={submit}
                     loading={paying}
                     style={styles.submit}

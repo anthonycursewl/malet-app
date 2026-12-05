@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { Check, Link2, UserPlus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -28,6 +29,7 @@ export default function CustomerPickerModal({
     onClose,
     onSelect,
 }: CustomerPickerModalProps) {
+    const { t } = useTranslation('sales');
     const customers = useSalesModuleStore((s) => s.customers);
     const customersLoading = useSalesModuleStore((s) => s.customersLoading);
     const loadCustomers = useSalesModuleStore((s) => s.loadCustomers);
@@ -56,12 +58,12 @@ export default function CustomerPickerModal({
         const { customer, linkedExisting, error } = await createCustomer({ name });
         setCreating(false);
         if (error || !customer) {
-            notify('error', error ?? 'No se pudo crear el cliente.');
+            notify('error', error ?? t('customerPicker.createError'));
             return;
         }
         notify(
             'success',
-            linkedExisting ? 'Cliente existente vinculado.' : 'Cliente creado.'
+            linkedExisting ? t('customerPicker.createdExisting') : t('customerPicker.created')
         );
         setSearch('');
         onSelect(customer);
@@ -70,7 +72,7 @@ export default function CustomerPickerModal({
     const handleLink = async () => {
         const id = linkId.trim();
         if (!id) {
-            notify('error', 'Pega el ID del cliente.');
+            notify('error', t('customerPicker.pasteId'));
             return;
         }
         const err = await linkCustomer(id);
@@ -79,7 +81,7 @@ export default function CustomerPickerModal({
             return;
         }
         const linked = useSalesModuleStore.getState().customers.find((c) => c.id === id);
-        notify('success', 'Cliente vinculado a la tienda.');
+        notify('success', t('customerPicker.linked'));
         setLinkId('');
         setLinkOpen(false);
         if (linked) onSelect(linked);
@@ -87,16 +89,15 @@ export default function CustomerPickerModal({
 
     return (
         <ModalOptions visible={visible} onClose={onClose} heightRatio={0.75}>
-            <TextMalet style={styles.title}>Cliente</TextMalet>
+            <TextMalet style={styles.title}>{t('customerPicker.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Opcional. Busca uno existente, créalo al vuelo o vincula uno de otra tienda
-                por su ID.
+                {t('customerPicker.subtitle')}
             </TextMalet>
 
             <View style={styles.searchWrap}>
                 <InputField
-                    label="Buscar"
-                    placeholder="Nombre, teléfono o email"
+                    label={t('customerPicker.search')}
+                    placeholder={t('customerPicker.searchPlaceholder')}
                     value={search}
                     onChangeText={setSearch}
                     autoCapitalize="none"
@@ -105,7 +106,7 @@ export default function CustomerPickerModal({
 
             {search.trim().length > 0 && (
                 <Button
-                    text={`Crear “${search.trim()}”`}
+                    text={t('customerPicker.create', { name: search.trim() })}
                     icon={<UserPlus size={15} color="#fff" />}
                     onPress={handleCreate}
                     loading={creating}
@@ -120,20 +121,20 @@ export default function CustomerPickerModal({
             >
                 <Link2 size={14} color="#555" />
                 <TextMalet style={styles.linkToggleText}>
-                    {linkOpen ? 'Ocultar vincular por ID' : 'Vincular un cliente por ID'}
+                    {linkOpen ? t('customerPicker.hideLink') : t('customerPicker.showLink')}
                 </TextMalet>
             </TouchableOpacity>
 
             {linkOpen && (
                 <View style={styles.linkBox}>
                     <InputField
-                        label="ID del cliente"
-                        placeholder="Pega el ID (UUID)"
+                        label={t('customerPicker.customerId')}
+                        placeholder={t('customerPicker.idPlaceholder')}
                         value={linkId}
                         onChangeText={setLinkId}
                         autoCapitalize="none"
                     />
-                    <Button text="Vincular" onPress={handleLink} />
+                    <Button text={t('customerPicker.link')} onPress={handleLink} />
                 </View>
             )}
 
@@ -159,7 +160,7 @@ export default function CustomerPickerModal({
                                         {item.name}
                                     </TextMalet>
                                     <TextMalet style={styles.rowSub} numberOfLines={1}>
-                                        {item.phone || item.email || 'Sin contacto'}
+                                        {item.phone || item.email || t('common.noContact')}
                                     </TextMalet>
                                 </View>
                                 {active && <Check size={16} color="#111" />}
@@ -175,13 +176,13 @@ export default function CustomerPickerModal({
                             <View style={styles.empty}>
                                 <TextMalet style={styles.emptyTitle}>
                                     {search.trim()
-                                        ? 'Sin resultados'
-                                        : 'Aún no hay clientes'}
+                                        ? t('customerPicker.noResultsTitle')
+                                        : t('customerPicker.noCustomersTitle')}
                                 </TextMalet>
                                 <TextMalet style={styles.emptyText}>
                                     {search.trim()
-                                        ? 'Prueba con otro término o créalo con el botón de arriba.'
-                                        : 'Crea uno escribiendo su nombre en el buscador.'}
+                                        ? t('customerPicker.noResultsText')
+                                        : t('customerPicker.noCustomersText')}
                                 </TextMalet>
                             </View>
                         )
@@ -195,7 +196,7 @@ export default function CustomerPickerModal({
             </View>
 
             <Button
-                text="Sin cliente"
+                text={t('customerPicker.noCustomer')}
                 onPress={onClose}
                 style={styles.clearBtn}
                 labelStyle={styles.clearLabel}

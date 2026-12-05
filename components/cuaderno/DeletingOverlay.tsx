@@ -1,4 +1,5 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import TextMalet from '@/components/TextMalet/TextMalet';
 
 /**
@@ -7,18 +8,19 @@ import TextMalet from '@/components/TextMalet/TextMalet';
  */
 export default function DeletingOverlay({
     visible,
-    label = 'Eliminando…',
+    label,
 }: {
     visible: boolean;
     label?: string;
 }) {
+    const { t } = useTranslation('sales');
     if (!visible) return null;
 
     return (
         <View style={styles.overlay}>
             <View style={styles.card}>
                 <ActivityIndicator size="small" color="#111" />
-                <TextMalet style={styles.label}>{label}</TextMalet>
+                <TextMalet style={styles.label}>{label ?? t('deleting.default')}</TextMalet>
             </View>
         </View>
     );

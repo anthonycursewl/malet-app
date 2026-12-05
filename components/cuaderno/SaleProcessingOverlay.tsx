@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Lock } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, Modal, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import TextMalet from '@/components/TextMalet/TextMalet';
 
 /** Logo blanco de Breadriuss: el que se ve sobre el velo oscuro. */
@@ -20,6 +21,7 @@ const SHIMMER_MS = 1400;
  * aparece con un pequeño realce.
  */
 export default function SaleProcessingOverlay({ visible }: { visible: boolean }) {
+    const { t } = useTranslation('sales');
     const [scale] = useState(() => new Animated.Value(0.92));
     const [opacity] = useState(() => new Animated.Value(0));
     const [progress] = useState(() => new Animated.Value(0));
@@ -91,7 +93,7 @@ export default function SaleProcessingOverlay({ visible }: { visible: boolean })
                         <MaskedView
                             maskElement={
                                 <TextMalet style={styles.processingText}>
-                                    Procesando...
+                                    {t('saleConfirm.processing')}
                                 </TextMalet>
                             }
                         >

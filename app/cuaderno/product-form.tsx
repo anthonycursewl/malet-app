@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Alert,
     KeyboardAvoidingView,
@@ -31,6 +32,7 @@ const sanitizeDecimal = (text: string): string => {
  * el backend responde 409 si el producto tiene ventas).
  */
 export default function ProductFormScreen() {
+    const { t } = useTranslation('sales');
     const { id: productId } = useLocalSearchParams<{ store: string; id?: string }>();
     const user = useAuthStore((s) => s.user);
     const products = useSalesModuleStore((s) => s.products);
@@ -57,15 +59,15 @@ export default function ProductFormScreen() {
     const submit = async () => {
         const trimmed = name.trim();
         if (!trimmed) {
-            notify('error', 'Escribe el nombre del producto.');
+            notify('error', t('productForm.nameRequired'));
             return;
         }
         if (!Number.isFinite(parsedCost) || parsedCost < 0) {
-            notify('error', 'Escribe un costo válido (>= 0).');
+            notify('error', t('productForm.invalidCost'));
             return;
         }
         if (!Number.isFinite(parsedPvp) || parsedPvp < 0) {
-            notify('error', 'Escribe un PVP válido (>= 0).');
+            notify('error', t('productForm.invalidPvp'));
             return;
         }
 
@@ -79,16 +81,16 @@ export default function ProductFormScreen() {
             notify('error', err);
             return;
         }
-        notify('success', isEdit ? 'Producto actualizado.' : 'Producto creado.');
+        notify('success', isEdit ? t('productForm.updated') : t('productForm.created'));
         if (router.canGoBack()) router.back();
     };
 
     const confirmSoftDelete = () => {
         if (!productId || !existing) return;
-        Alert.alert('Eliminar producto', `¿Deseas eliminar "${existing.name}"?`, [
-            { text: 'Cancelar', style: 'cancel' },
+        Alert.alert(t('productForm.deleteTitle'), t('productForm.deleteMessage', { name: existing.name }), [
+            { text: t('common:actions.cancel'), style: 'cancel' },
             {
-                text: 'Eliminar',
+                text: t('common:actions.delete'),
                 style: 'destructive',
                 onPress: async () => {
                     const err = await deleteProduct(productId);
@@ -96,7 +98,7 @@ export default function ProductFormScreen() {
                         notify('error', err);
                         return;
                     }
-                    notifyUndo('Producto eliminado.', async () => {
+                    notifyUndo(t('productForm.deleted'), async () => {
                         const restoreErr = await restoreProduct(productId);
                         if (restoreErr) notify('error', restoreErr);
                     });
@@ -109,12 +111,12 @@ export default function ProductFormScreen() {
     const confirmHardDelete = () => {
         if (!productId || !existing) return;
         Alert.alert(
-            'Eliminar definitivamente',
-            `¿Eliminar "${existing.name}" para siempre? Si tiene ventas registradas el backend responde 409 y no se elimina.`,
+            t('productForm.deletePermanentTitle'),
+            t('productForm.deletePermanentMessage', { name: existing.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Eliminar',
+                    text: t('common:actions.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const err = await hardDeleteProduct(productId);
@@ -122,7 +124,7 @@ export default function ProductFormScreen() {
                             notify('error', err);
                             return;
                         }
-                        notify('success', 'Producto eliminado definitivamente.');
+                        notify('success', t('productForm.deletedPermanent'));
                         if (router.canGoBack()) router.back();
                     },
                 },
@@ -140,7 +142,7 @@ export default function ProductFormScreen() {
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
             >
                 <View style={styles.headerPad}>
-                    <CuadernoHeader title={isEdit ? 'Editar producto' : 'Nuevo producto'} bleed={19} />
+                    <CuadernoHeader title={isEdit ? t('productForm.editTitle') : t('productForm.createTitle')} bleed={19} />
                 </View>
 
                 <ScrollView
@@ -150,8 +152,8 @@ export default function ProductFormScreen() {
                 >
 
                     <InputField
-                        label="Nombre"
-                        placeholder="Ej: Café americano"
+                        label={t('productForm.name')}
+                        placeholder={t('productForm.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoCapitalize="words"
@@ -160,19 +162,19 @@ export default function ProductFormScreen() {
                     <View style={styles.row2}>
                         <View style={{ flex: 1 }}>
                             <InputField
-                                label={`Costo (${currency})`}
+                                label={t('productForm.costLabel', { currency })}
                                 placeholder="0.00"
                                 value={cost}
-                                onChangeText={(t) => setCost(sanitizeDecimal(t))}
+                                onChangeText={(text) => setCost(sanitizeDecimal(text))}
                                 keyboardType="decimal-pad"
                             />
                         </View>
                         <View style={{ flex: 1 }}>
                             <InputField
-                                label={`PVP (${currency})`}
+                                label={t('productForm.pvpLabel', { currency })}
                                 placeholder="0.00"
                                 value={pvp}
-                                onChangeText={(t) => setPvp(sanitizeDecimal(t))}
+                                onChangeText={(text) => setPvp(sanitizeDecimal(text))}
                                 keyboardType="decimal-pad"
                             />
                         </View>
@@ -180,7 +182,7 @@ export default function ProductFormScreen() {
 
                     {margin !== null && (
                         <View style={styles.marginCard}>
-                            <TextMalet style={styles.marginLabel}>Margen por unidad</TextMalet>
+                            <TextMalet style={styles.marginLabel}>{t('productForm.margin')}</TextMalet>
                             <TextMalet
                                 style={[
                                     styles.marginValue,
@@ -193,7 +195,7 @@ export default function ProductFormScreen() {
                     )}
 
                     <Button
-                        text={isEdit ? 'Guardar cambios' : 'Crear producto'}
+                        text={isEdit ? t('productForm.saveChanges') : t('productForm.create')}
                         onPress={submit}
                         loading={saving}
                         style={styles.submitBtn}
@@ -202,14 +204,14 @@ export default function ProductFormScreen() {
                     {isEdit && existing && (
                         <View style={styles.dangerZone}>
                             <Button
-                                text="Eliminar producto"
+                                text={t('productForm.delete')}
                                 onPress={confirmSoftDelete}
                                 style={styles.dangerBtn}
                                 labelStyle={styles.dangerLabel}
                             />
                             {canHardDelete && (
                                 <Button
-                                    text="Eliminar definitivamente"
+                                    text={t('productForm.deletePermanently')}
                                     onPress={confirmHardDelete}
                                     style={styles.dangerBtn}
                                     labelStyle={styles.dangerLabel}

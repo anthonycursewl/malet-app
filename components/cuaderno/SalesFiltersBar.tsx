@@ -1,6 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Check, ChevronDown, Filter, ListFilter } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import ModalOptions from '@/components/shared/ModalOptions';
@@ -16,6 +17,7 @@ type ModalKind = null | 'product' | 'payment';
  * presets, rango personalizado (from/to) y selectores de producto/método de cobro.
  */
 export default function SalesFiltersBar() {
+    const { t } = useTranslation('sales');
     const salesFilters = useSalesModuleStore((s) => s.salesFilters);
     const setSalesFilters = useSalesModuleStore((s) => s.setSalesFilters);
     const products = useSalesModuleStore((s) => s.products);
@@ -84,7 +86,7 @@ export default function SalesFiltersBar() {
                     onPress={() => applyPreset('all')}
                 >
                     <TextMalet style={[styles.chipText, salesFilters.preset == null && !hasCustomRange && styles.chipTextActive]}>
-                        Todo
+                        {t('filters.all')}
                     </TextMalet>
                 </TouchableOpacity>
 
@@ -98,7 +100,7 @@ export default function SalesFiltersBar() {
                             onPress={() => applyPreset(opt.value)}
                         >
                             <TextMalet style={[styles.chipText, active && styles.chipTextActive]}>
-                                {opt.label}
+                                {t(opt.labelKey)}
                             </TextMalet>
                         </TouchableOpacity>
                     );
@@ -110,7 +112,7 @@ export default function SalesFiltersBar() {
                     onPress={enableCustom}
                 >
                     <TextMalet style={[styles.chipText, hasCustomRange && styles.chipTextActive]}>
-                        Personalizado
+                        {t('filters.custom')}
                     </TextMalet>
                 </TouchableOpacity>
             </ScrollView>
@@ -119,11 +121,11 @@ export default function SalesFiltersBar() {
             {hasCustomRange && (
                 <View style={styles.datesRow}>
                     <TouchableOpacity style={styles.dateBtn} onPress={() => setShowFromPicker(true)}>
-                        <TextMalet style={styles.dateBtnLabel}>Desde</TextMalet>
+                        <TextMalet style={styles.dateBtnLabel}>{t('filters.from')}</TextMalet>
                         <TextMalet style={styles.dateBtnValue}>{formatDateShort(fromDate)}</TextMalet>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.dateBtn} onPress={() => setShowToPicker(true)}>
-                        <TextMalet style={styles.dateBtnLabel}>Hasta</TextMalet>
+                        <TextMalet style={styles.dateBtnLabel}>{t('filters.to')}</TextMalet>
                         <TextMalet style={styles.dateBtnValue}>{formatDateShort(toDate)}</TextMalet>
                     </TouchableOpacity>
                 </View>
@@ -166,12 +168,12 @@ export default function SalesFiltersBar() {
                         color={selectedProduct ? '#111' : 'rgba(0,0,0,0.4)'}
                     />
                     <View style={styles.selectorTexts}>
-                        <TextMalet style={styles.selectorCaption}>Producto</TextMalet>
+                        <TextMalet style={styles.selectorCaption}>{t('filters.product')}</TextMalet>
                         <TextMalet
                             style={[styles.selectorValue, !!selectedProduct && styles.selectorValueActive]}
                             numberOfLines={1}
                         >
-                            {selectedProduct ? selectedProduct.name : 'Todos'}
+                            {selectedProduct ? selectedProduct.name : t('filters.all')}
                         </TextMalet>
                     </View>
                     <ChevronDown size={16} color="rgba(0,0,0,0.35)" />
@@ -184,12 +186,12 @@ export default function SalesFiltersBar() {
                 >
                     <Filter size={15} color={selectedMethod ? '#111' : 'rgba(0,0,0,0.4)'} />
                     <View style={styles.selectorTexts}>
-                        <TextMalet style={styles.selectorCaption}>Cobro</TextMalet>
+                        <TextMalet style={styles.selectorCaption}>{t('filters.payment')}</TextMalet>
                         <TextMalet
                             style={[styles.selectorValue, !!selectedMethod && styles.selectorValueActive]}
                             numberOfLines={1}
                         >
-                            {selectedMethod ? selectedMethod.name : 'Todos'}
+                            {selectedMethod ? selectedMethod.name : t('filters.all')}
                         </TextMalet>
                     </View>
                     <ChevronDown size={16} color="rgba(0,0,0,0.35)" />
@@ -200,9 +202,9 @@ export default function SalesFiltersBar() {
                 <View style={styles.modalHeader}>
                     <ListFilter size={18} color="#111" />
                     <View style={{ flex: 1 }}>
-                        <TextMalet style={styles.modalTitle}>Filtrar por producto</TextMalet>
+                        <TextMalet style={styles.modalTitle}>{t('filters.filterByProductTitle')}</TextMalet>
                         <TextMalet style={styles.modalSubtitle}>
-                            Acota ventas, resumen y gráfica a un producto.
+                            {t('filters.filterByProductSubtitle')}
                         </TextMalet>
                     </View>
                 </View>
@@ -220,7 +222,7 @@ export default function SalesFiltersBar() {
                                 salesFilters.product_id == null && styles.modalRowTextSelected,
                             ]}
                         >
-                            Todos los productos
+                            {t('filters.allProducts')}
                         </TextMalet>
                         {salesFilters.product_id == null && <Check size={16} color="#111" />}
                     </TouchableOpacity>
@@ -246,7 +248,7 @@ export default function SalesFiltersBar() {
                         );
                     })}
                     {products.length === 0 && (
-                        <TextMalet style={styles.modalEmpty}>No hay productos todavía.</TextMalet>
+                        <TextMalet style={styles.modalEmpty}>{t('filters.noProducts')}</TextMalet>
                     )}
                 </ScrollView>
             </ModalOptions>
@@ -255,9 +257,9 @@ export default function SalesFiltersBar() {
                 <View style={styles.modalHeader}>
                     <Filter size={18} color="#111" />
                     <View style={{ flex: 1 }}>
-                        <TextMalet style={styles.modalTitle}>Filtrar por cobro</TextMalet>
+                        <TextMalet style={styles.modalTitle}>{t('filters.filterByPaymentTitle')}</TextMalet>
                         <TextMalet style={styles.modalSubtitle}>
-                            Acota ventas, resumen y gráfica a un método de cobro.
+                            {t('filters.filterByPaymentSubtitle')}
                         </TextMalet>
                     </View>
                 </View>
@@ -278,7 +280,7 @@ export default function SalesFiltersBar() {
                                 salesFilters.payment_method_id == null && styles.modalRowTextSelected,
                             ]}
                         >
-                            Todos los métodos
+                            {t('filters.allMethods')}
                         </TextMalet>
                         {salesFilters.payment_method_id == null && <Check size={16} color="#111" />}
                     </TouchableOpacity>
@@ -302,14 +304,14 @@ export default function SalesFiltersBar() {
                                     numberOfLines={1}
                                 >
                                     {m.name}
-                                    {!m.active ? ' (inactivo)' : ''}
+                                    {!m.active ? ` ${t('filters.inactive')}` : ''}
                                 </TextMalet>
                                 {active && <Check size={16} color="#111" />}
                             </TouchableOpacity>
                         );
                     })}
                     {paymentMethods.length === 0 && (
-                        <TextMalet style={styles.modalEmpty}>No hay métodos de cobro todavía.</TextMalet>
+                        <TextMalet style={styles.modalEmpty}>{t('filters.noMethods')}</TextMalet>
                     )}
                 </ScrollView>
             </ModalOptions>

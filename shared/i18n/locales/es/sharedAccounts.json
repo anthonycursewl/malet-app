@@ -1,0 +1,103 @@
+{
+  "header": {
+    "title": "S-Accounts",
+    "subtitle": "Tus cuentas compartidas"
+  },
+  "search": {
+    "placeholder": "Buscar por nombre, ID, teléfono, email o identificación",
+    "accessibilityLabel": "Buscar cuentas compartidas",
+    "clear": "Limpiar búsqueda"
+  },
+  "empty": {
+    "noResultsTitle": "Sin resultados",
+    "noResultsSubtitle": "No encontramos cuentas para “{{term}}”. Prueba con otro nombre, identificación o correo.",
+    "noAccountsTitle": "No hay S-Accounts",
+    "noAccountsSubtitle": "Comienza vinculando y organizando cuentas compartidas.",
+    "clearSearch": "Limpiar búsqueda"
+  },
+  "error": {
+    "loadTitle": "No pudimos cargar las cuentas"
+  },
+  "card": {
+    "openAccessibility": "Abrir {{name}}"
+  },
+  "details": {
+    "title": "Detalles",
+    "close": "Cerrar",
+    "holder": "Titular",
+    "accountId": "ID de Cuenta",
+    "documentId": "Doc. Identidad",
+    "notProvided": "No proporcionado",
+    "shareWithAmount": "Compartir con monto (Opcional)",
+    "amountPlaceholder": "Ej: 50.00",
+    "shareData": "Compartir Datos",
+    "delete": "Eliminar",
+    "edit": "Editar"
+  },
+  "removed": {
+    "title": "Eliminadas",
+    "subtitle": "Puedes restaurarlas o borrarlas definitivamente.",
+    "headerAccessibility": "Cuentas eliminadas, {{count}}",
+    "count_one": "{{count}} cuenta",
+    "count_other": "{{count}} cuentas",
+    "loading": "Cargando papelera…",
+    "empty": "No hay cuentas eliminadas.",
+    "deletedOn": "Eliminada el {{date}}",
+    "restore": "Restaurar",
+    "restoreAccessibility": "Restaurar {{name}}",
+    "hardDelete": "Borrar definitivo",
+    "hardDeleteAccessibility": "Eliminar definitivamente {{name}}",
+    "loadMore": "Cargar más",
+    "loadMoreAccessibility": "Cargar más cuentas eliminadas"
+  },
+  "toasts": {
+    "confirmDelete": "¿Eliminar cuenta compartida?",
+    "deleting": "Eliminando...",
+    "deleted": "Cuenta eliminada",
+    "deleteError": "Error al eliminar",
+    "restored": "“{{name}}” se restauró.",
+    "restoreError": "No pudimos restaurar la cuenta.",
+    "hardDeleted": "“{{name}}” se eliminó definitivamente.",
+    "hardDeleteError": "No pudimos eliminar definitivamente la cuenta."
+  },
+  "alerts": {
+    "hardDeleteTitle": "Eliminar definitivamente",
+    "hardDeleteMessage": "“{{name}}” se borrará para siempre.",
+    "lastConfirmTitle": "Última confirmación",
+    "lastConfirmMessage": "Esta acción no se puede deshacer.",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "hardDelete": "Eliminar definitivamente"
+  },
+  "manage": {
+    "editTitle": "Editar S-Account",
+    "createTitle": "Crear S-Account",
+    "subtitle": "Completa los datos de la cuenta compartida",
+    "name": "Nombre",
+    "namePlaceholder": "Ej: Pago de Alquiler",
+    "nameRequired": "El nombre es obligatorio",
+    "accountId": "ID de Cuenta",
+    "accountIdPlaceholder": "Ej: ABC-123-XYZ",
+    "accountIdRequired": "El ID de Cuenta es obligatorio",
+    "identification": "Documento de Identidad",
+    "identificationPlaceholder": "Ej: V-12345678",
+    "phone": "Teléfono asociado",
+    "phonePlaceholder": "Ej: +123456789",
+    "email": "Email asociado",
+    "emailPlaceholder": "Ej: amigo@example.com",
+    "saving": "Guardando...",
+    "saveChanges": "Guardar Cambios",
+    "create": "Crear S-Account",
+    "optionalField": "Este campo es opcional.",
+    "requiredField": "Este campo es obligatorio.",
+    "infoTitle": "Información",
+    "errorTitle": "Error"
+  },
+  "share": {
+    "header": "*Detalles de Pago - Malet*",
+    "for": "Para: {{name}}",
+    "accountId": "ID de Cuenta: {{id}}",
+    "document": "Documento: {{doc}}",
+    "amount": "*Monto a pagar: {{amount}}*"
+  }
+}

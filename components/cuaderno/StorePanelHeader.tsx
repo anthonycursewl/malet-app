@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Animated,
     ColorValue,
@@ -106,6 +107,7 @@ export default function StorePanelHeader({
     bleed = 18,
     scrollY,
 }: StorePanelHeaderProps) {
+    const { t } = useTranslation('sales');
     const insets = useSafeAreaInsets();
     const [failed, setFailed] = useState<FailedPhotos>({
         avatar: false,
@@ -165,9 +167,9 @@ export default function StorePanelHeader({
         ? null
         : storePhotoUrl(store, 'banner', 'medium');
 
-    const name = store?.name ?? 'Tienda';
+    const name = store?.name ?? t('header.storeFallback');
     const subtitle = store
-        ? `${memberCount} ${memberCount === 1 ? 'miembro' : 'miembros'}`
+        ? t('common.memberCount', { count: memberCount })
         : null;
 
     const goBack = () => {
@@ -227,6 +229,8 @@ export default function StorePanelHeader({
                     onPress={goBack}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common:accessibility.goBack')}
                 >
                     <ChevronLeft size={24} color="#1f1f1f" />
                 </TouchableOpacity>

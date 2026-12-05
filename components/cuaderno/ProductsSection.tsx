@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { Package, Plus } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -13,6 +14,7 @@ import SectionTitle from './SectionTitle';
 
 /** Listado paginado de productos con acceso a crear/editar. */
 export default function ProductsSection({ storeId }: { storeId: string }) {
+    const { t } = useTranslation('sales');
     const products = useSalesModuleStore((s) => s.products);
     /** Scroll de la lista: minimiza la cabecera del panel. */
     const headerScroll = useStoreHeaderScroll();
@@ -23,18 +25,17 @@ export default function ProductsSection({ storeId }: { storeId: string }) {
     const header = (
         <View style={styles.header}>
             <TextMalet style={styles.description}>
-                Productos de la tienda. El costo y el PVP se usan como valores por defecto al
-                registrar una venta.
+                {t('productsSection.description')}
             </TextMalet>
             <Button
-                text="Nuevo producto"
+                text={t('productsSection.newProduct')}
                 icon={<Plus size={14} color="#fff" />}
                 style={styles.newBtn}
                 onPress={() =>
                     router.push({ pathname: '/cuaderno/product-form', params: { store: storeId } } as any)
                 }
             />
-            <SectionTitle icon={Package}>Productos</SectionTitle>
+            <SectionTitle icon={Package}>{t('productsSection.title')}</SectionTitle>
         </View>
     );
 
@@ -54,8 +55,10 @@ export default function ProductsSection({ storeId }: { storeId: string }) {
                     {item.name}
                 </TextMalet>
                 <TextMalet style={styles.rowSub}>
-                    Costo {formatMoney(Number(item.cost ?? 0), currency)} → PVP{' '}
-                    {formatMoney(Number(item.pvp ?? 0), currency)}
+                    {t('productsSection.costPvp', {
+                        cost: formatMoney(Number(item.cost ?? 0), currency),
+                        pvp: formatMoney(Number(item.pvp ?? 0), currency),
+                    })}
                 </TextMalet>
             </View>
             <TextMalet style={styles.chevron}>›</TextMalet>
@@ -80,9 +83,9 @@ export default function ProductsSection({ storeId }: { storeId: string }) {
                     <ListRowsSkeleton rows={5} />
                 ) : (
                     <View style={styles.empty}>
-                        <TextMalet style={styles.emptyTitle}>Aún no hay productos</TextMalet>
+                        <TextMalet style={styles.emptyTitle}>{t('productsSection.emptyTitle')}</TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            Crea tu primer producto para poder registrar ventas.
+                            {t('productsSection.emptyText')}
                         </TextMalet>
                     </View>
                 )

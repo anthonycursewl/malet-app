@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import BarChart from '@/components/Analytics/BarChart';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { SeriesPeriod } from '@/shared/entities/SalesModule';
@@ -6,14 +7,15 @@ import { useSalesModuleStore } from '@/shared/stores/useSalesModuleStore';
 import { currencyOf, formatBucketLabel, formatMoneyCompact } from './format';
 import { ChartSkeleton } from './Skeletons';
 
-const PERIODS: { value: SeriesPeriod; label: string }[] = [
-    { value: 'day', label: 'Día' },
-    { value: 'week', label: 'Semana' },
-    { value: 'month', label: 'Mes' },
+const PERIODS: { value: SeriesPeriod; labelKey: string }[] = [
+    { value: 'day', labelKey: 'chart.periods.day' },
+    { value: 'week', labelKey: 'chart.periods.week' },
+    { value: 'month', labelKey: 'chart.periods.month' },
 ];
 
 /** Gráfica de ingresos por bucket (GET /sales/series) con selector de periodo. */
 export default function SeriesChartCard() {
+    const { t } = useTranslation('sales');
     const series = useSalesModuleStore((s) => s.series);
     const seriesPeriod = useSalesModuleStore((s) => s.seriesPeriod);
     const setSeriesPeriod = useSalesModuleStore((s) => s.setSeriesPeriod);
@@ -24,12 +26,14 @@ export default function SeriesChartCard() {
         value: Number(b.revenue ?? 0),
     }));
 
-    const periodLabel = PERIODS.find((p) => p.value === seriesPeriod)?.label ?? 'Día';
+    const periodKey =
+        PERIODS.find((p) => p.value === seriesPeriod)?.labelKey ?? 'chart.periods.day';
+    const periodLabel = t(periodKey).toLowerCase();
 
     return (
         <View>
             <View style={styles.header}>
-                <TextMalet style={styles.title}>Ingresos por {periodLabel.toLowerCase()}</TextMalet>
+                <TextMalet style={styles.title}>{t('chart.title', { period: periodLabel })}</TextMalet>
                 <View style={styles.periods}>
                     {PERIODS.map((p) => {
                         const active = p.value === seriesPeriod;
@@ -40,7 +44,7 @@ export default function SeriesChartCard() {
                                 onPress={() => setSeriesPeriod(p.value)}
                             >
                                 <TextMalet style={[styles.periodText, active && styles.periodTextActive]}>
-                                    {p.label}
+                                    {t(p.labelKey)}
                                 </TextMalet>
                             </TouchableOpacity>
                         );

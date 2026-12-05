@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { Check } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Image,
@@ -32,6 +33,7 @@ interface MembersPickerProps {
  * a cada miembro de un vistazo.
  */
 function MembersPicker({ selectedIds, onConfirm, onClose }: MembersPickerProps) {
+    const { t } = useTranslation('sales');
     const members = useSalesModuleStore((s) => s.members);
     const membersLoading = useSalesModuleStore((s) => s.membersLoading);
     const loadMembers = useSalesModuleStore((s) => s.loadMembers);
@@ -58,7 +60,7 @@ function MembersPicker({ selectedIds, onConfirm, onClose }: MembersPickerProps) 
                     keyExtractor={(item) => item.id}
                     renderItem={({ item }) => {
                         const active = selected.includes(item.user_id);
-                        const label = item.name ?? 'Miembro';
+                        const label = item.name ?? t('notificationsMembers.memberFallback');
 
                         return (
                             <TouchableOpacity
@@ -98,7 +100,7 @@ function MembersPicker({ selectedIds, onConfirm, onClose }: MembersPickerProps) 
                                         />
                                     </View>
                                     <TextMalet style={styles.rowSub} numberOfLines={1}>
-                                        Miembro de la tienda
+                                        {t('notificationsMembers.storeMember')}
                                     </TextMalet>
                                 </View>
 
@@ -124,7 +126,7 @@ function MembersPicker({ selectedIds, onConfirm, onClose }: MembersPickerProps) 
                             <MembersSkeleton rows={6} />
                         ) : (
                             <TextMalet style={styles.empty}>
-                                Todavía no hay miembros con los que compartir los avisos.
+                                {t('notificationsMembers.empty')}
                             </TextMalet>
                         )
                     }
@@ -132,9 +134,9 @@ function MembersPicker({ selectedIds, onConfirm, onClose }: MembersPickerProps) 
             </View>
 
             <View style={styles.actions}>
-                <Button text="Cancelar" onPress={onClose} style={styles.action} />
+                <Button text={t('common:actions.cancel')} onPress={onClose} style={styles.action} />
                 <Button
-                    text={`Listo (${selected.length})`}
+                    text={t('notificationsMembers.done', { count: selected.length })}
                     onPress={() => onConfirm(selected)}
                     style={styles.action}
                 />
@@ -161,11 +163,13 @@ export default function StoreNotificationMembersModal({
     onConfirm,
     onClose,
 }: StoreNotificationMembersModalProps) {
+    const { t } = useTranslation('sales');
+
     return (
         <ModalOptions visible={visible} onClose={onClose} heightRatio={0.82}>
-            <TextMalet style={styles.title}>Miembros que reciben los correos</TextMalet>
+            <TextMalet style={styles.title}>{t('notificationsMembers.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Toca a los miembros que quieras avisar. La lista se carga por páginas.
+                {t('notificationsMembers.subtitle')}
             </TextMalet>
 
             <MembersPicker

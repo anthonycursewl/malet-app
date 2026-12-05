@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { QrCode, UserCheck } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -38,6 +39,7 @@ function memberLabel(m: StoreMember): string {
  * verificación, invitación por QR, alta manual y baja/restauración.
  */
 export default function MembersSection({ storeId }: { storeId: string }) {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const currentStore = useSalesModuleStore((s) => s.currentStore);
     const members = useSalesModuleStore((s) => s.members);
@@ -58,7 +60,7 @@ export default function MembersSection({ storeId }: { storeId: string }) {
     const handleAdd = async () => {
         const value = userId.trim();
         if (!value) {
-            notify('error', 'Pega el ID del usuario que quieres agregar.');
+            notify('error', t('members.pasteId'));
             return;
         }
         setAdding(true);
@@ -69,21 +71,21 @@ export default function MembersSection({ storeId }: { storeId: string }) {
             return;
         }
         setUserId('');
-        notify('success', 'Miembro agregado a la tienda.');
+        notify('success', t('members.added'));
     };
 
     const onPressMember = (m: StoreMember) => {
         if (m.user_id === currentStore?.user_id) {
-            Alert.alert('Miembro', 'Esta persona es la dueña de la tienda y no puede quitarse.');
+            Alert.alert(t('common.member'), t('members.ownerAlert'));
             return;
         }
         const label = memberLabel(m);
         const canHardDelete = (m.added_by ?? m.created_by ?? null) === user?.id;
 
         const buttons: { text: string; style?: 'cancel' | 'destructive'; onPress?: () => void }[] = [
-            { text: 'Cancelar', style: 'cancel' },
+            { text: t('common:actions.cancel'), style: 'cancel' },
             {
-                text: 'Quitar de la tienda',
+                text: t('members.removeFromStore'),
                 style: 'destructive',
                 onPress: async () => {
                     const err = await removeMember(m.id);
@@ -91,22 +93,22 @@ export default function MembersSection({ storeId }: { storeId: string }) {
                         notify('error', err);
                         return;
                     }
-                    notifyUndo(`${label} fue quitado de la tienda.`, async () => {
+                    notifyUndo(t('members.removed', { name: label }), async () => {
                         const restoreErr = await restoreMember(m.id);
                         if (restoreErr) notify('error', restoreErr);
-                        else notify('success', 'Miembro restaurado.');
+                        else notify('success', t('members.restored'));
                     });
                 },
             },
         ];
         if (canHardDelete) {
             buttons.push({
-                text: 'Eliminar definitivamente',
+                text: t('members.deletePermanently'),
                 style: 'destructive',
                 onPress: async () => {
                     const err = await hardDeleteMember(m.id);
                     if (err) notify('error', err);
-                    else notify('success', 'Membresía eliminada definitivamente.');
+                    else notify('success', t('members.deletedPermanent'));
                 },
             });
         }
@@ -116,21 +118,19 @@ export default function MembersSection({ storeId }: { storeId: string }) {
     const header = (
         <View style={styles.header}>
             <TextMalet style={styles.description}>
-                Cualquier miembro activo puede administrar productos, métodos de cobro y ventas de
-                la tienda.
+                {t('members.description')}
             </TextMalet>
 
             {isOwner && (
                 <View style={styles.inviteCard}>
                     <View style={styles.inviteTexts}>
-                        <TextMalet style={styles.inviteTitle}>Invitar con QR</TextMalet>
+                        <TextMalet style={styles.inviteTitle}>{t('members.inviteTitle')}</TextMalet>
                         <TextMalet style={styles.inviteSub}>
-                            Genera un código que se renueva solo cada minuto. La otra persona lo
-                            escanea desde la app y acepta la invitación.
+                            {t('members.inviteSub')}
                         </TextMalet>
                     </View>
                     <Button
-                        text="Abrir QR"
+                        text={t('members.openQr')}
                         icon={<QrCode size={14} color="#fff" />}
                         onPress={() =>
                             router.push({ pathname: '/cuaderno/invite', params: { store: storeId } } as any)
@@ -140,16 +140,15 @@ export default function MembersSection({ storeId }: { storeId: string }) {
             )}
 
             <View style={styles.addCard}>
-                <TextMalet style={styles.addTitle}>Agregar por ID</TextMalet>
+                <TextMalet style={styles.addTitle}>{t('members.addById')}</TextMalet>
                 <TextMalet style={styles.addSub}>
-                    Pega el ID (UUID) del usuario de Malet. Si ya fue removido, se restaura su
-                    membresía.
+                    {t('members.addByIdSub')}
                 </TextMalet>
                 <View style={styles.addRow}>
                     <View style={{ flex: 1 }}>
                         <InputField
-                            label="ID del usuario"
-                            placeholder="Pega el ID (UUID)"
+                            label={t('members.userId')}
+                            placeholder={t('members.idPlaceholder')}
                             value={userId}
                             onChangeText={setUserId}
                             autoCapitalize="none"
@@ -158,13 +157,13 @@ export default function MembersSection({ storeId }: { storeId: string }) {
                     {adding ? (
                         <ActivityIndicator size="small" color="#000" style={styles.addSpinner} />
                     ) : (
-                        <Button text="Agregar" onPress={handleAdd} />
+                        <Button text={t('members.add')} onPress={handleAdd} />
                     )}
                 </View>
             </View>
 
             <SectionTitle icon={UserCheck}>
-                Miembros {members.length > 0 ? `(${members.length})` : ''}
+                {t('members.title')} {members.length > 0 ? `(${members.length})` : ''}
             </SectionTitle>
         </View>
     );
@@ -213,13 +212,13 @@ export default function MembersSection({ storeId }: { storeId: string }) {
                             </View>
                         </View>
                         <TextMalet style={styles.rowSub}>
-                            {owner ? 'Dueño' : 'Miembro · toca para opciones'}
+                            {owner ? t('common.owner') : t('members.memberTap')}
                         </TextMalet>
                     </View>
 
                     {owner && (
                         <View style={styles.ownerBadge}>
-                            <TextMalet style={styles.ownerBadgeText}>Dueño</TextMalet>
+                            <TextMalet style={styles.ownerBadgeText}>{t('common.owner')}</TextMalet>
                         </View>
                     )}
                 </View>
@@ -247,7 +246,7 @@ export default function MembersSection({ storeId }: { storeId: string }) {
                         <MembersSkeleton />
                     ) : (
                         <View style={styles.empty}>
-                            <TextMalet style={styles.emptyTitle}>Aún no hay miembros</TextMalet>
+                            <TextMalet style={styles.emptyTitle}>{t('members.emptyTitle')}</TextMalet>
                         </View>
                     )
                 }

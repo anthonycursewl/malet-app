@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { Search, X } from 'lucide-react-native';
 import { styles } from './SearchBar.styles';
@@ -20,6 +21,8 @@ export const SearchBar = memo(function SearchBar({
     onClear,
     searching = false,
 }: SearchBarProps) {
+    const { t } = useTranslation('sharedAccounts');
+
     return (
         <View style={styles.container}>
             <Search size={16} color="#6b7280" />
@@ -27,9 +30,9 @@ export const SearchBar = memo(function SearchBar({
                 style={styles.input}
                 value={value}
                 onChangeText={onChangeText}
-                placeholder="Buscar por nombre, ID, teléfono, email o identificación"
+                placeholder={t('search.placeholder')}
                 placeholderTextColor="#9ca3af"
-                accessibilityLabel="Buscar cuentas compartidas"
+                accessibilityLabel={t('search.accessibilityLabel')}
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="off"
@@ -42,7 +45,7 @@ export const SearchBar = memo(function SearchBar({
                 <TouchableOpacity
                     onPress={onClear}
                     style={styles.clearButton}
-                    accessibilityLabel="Limpiar búsqueda"
+                    accessibilityLabel={t('search.clear')}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                     <X size={15} color="#6b7280" />

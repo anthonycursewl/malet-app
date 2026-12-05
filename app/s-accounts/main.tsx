@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus } from 'lucide-react-native';
@@ -49,6 +50,7 @@ const ListSkeleton = memo(function ListSkeleton() {
 });
 
 export default function SAccounts() {
+    const { t } = useTranslation('sharedAccounts');
     const {
         sharedAccounts,
         removedAccounts,
@@ -144,7 +146,12 @@ export default function SAccounts() {
                 />
             </View>
 
-            <TouchableOpacity onPress={openCreateModal} style={styles.fab}>
+            <TouchableOpacity
+                onPress={openCreateModal}
+                style={styles.fab}
+                accessibilityRole="button"
+                accessibilityLabel={t('manage.createTitle')}
+            >
                 <Plus size={24} color="#fff" />
             </TouchableOpacity>
 

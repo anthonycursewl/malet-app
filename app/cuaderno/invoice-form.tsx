@@ -2,6 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Calendar, ChevronDown, Plus, Sparkles, Trash2, UserRound } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -44,6 +45,7 @@ const conceptKey = () => `concept-${Date.now()}-${Math.random().toString(36).sli
  * genera venta ni recibo hasta que el cliente paga (desde el detalle).
  */
 export default function InvoiceFormScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId, id: invoiceId } = useLocalSearchParams<{
         store: string;
         id?: string;
@@ -88,12 +90,12 @@ export default function InvoiceFormScreen() {
             const { invoice, error } = await fetchInvoice(invoiceId);
             if (!mounted) return;
             if (error || !invoice) {
-                notify('error', error ?? 'Factura no encontrada.');
+                notify('error', error ?? t('invoiceForm.notFound'));
                 if (router.canGoBack()) router.back();
                 return;
             }
             if (invoice.status !== 'pending') {
-                notify('error', 'Solo las facturas pendientes se pueden editar.');
+                notify('error', t('invoiceForm.onlyPendingEditable'));
                 router.replace({
                     pathname: '/cuaderno/invoice',
                     params: { store: storeId, id: invoice.id },
@@ -125,12 +127,12 @@ export default function InvoiceFormScreen() {
         return () => {
             mounted = false;
         };
-    }, [invoiceId, fetchInvoice, storeId]);
+    }, [invoiceId, fetchInvoice, storeId, t]);
 
     const customer: Customer | null = customerId
         ? (customers.find((c) => c.id === customerId) ?? {
               id: customerId,
-              name: 'Cliente',
+              name: t('common.customerFallback'),
           })
         : null;
 
@@ -144,8 +146,8 @@ export default function InvoiceFormScreen() {
 
     /** Nombre visible de una línea (con fallback al snapshot si el producto se borró). */
     const lineName = (line: CartLine): string => {
-        if (!line.productId) return line.name.trim() || 'Concepto';
-        return products.find((p) => p.id === line.productId)?.name ?? (line.name.trim() || 'Producto');
+        if (!line.productId) return line.name.trim() || t('common.conceptFallback');
+        return products.find((p) => p.id === line.productId)?.name ?? (line.name.trim() || t('common.productFallback'));
     };
 
     const addProduct = (product: StoreProduct) => {
@@ -175,22 +177,22 @@ export default function InvoiceFormScreen() {
     const addConcept = () => {
         const name = conceptName.trim();
         if (!name) {
-            notify('error', 'Escribe el nombre del concepto.');
+            notify('error', t('invoiceForm.conceptNameRequired'));
             return;
         }
         const price = parseDecimal(conceptPrice);
         if (!Number.isFinite(price) || price < 0) {
-            notify('error', 'Escribe un precio válido para el concepto.');
+            notify('error', t('invoiceForm.conceptPriceInvalid'));
             return;
         }
         const cost = conceptCost.trim() ? parseDecimal(conceptCost) : 0;
         if (!Number.isFinite(cost) || cost < 0) {
-            notify('error', 'Escribe un costo válido para el concepto.');
+            notify('error', t('invoiceForm.conceptCostInvalid'));
             return;
         }
         const qty = parseInt(conceptQty, 10) || 0;
         if (qty < 1) {
-            notify('error', 'La cantidad debe ser al menos 1.');
+            notify('error', t('invoiceForm.qtyAtLeastOne'));
             return;
         }
 
@@ -223,26 +225,26 @@ export default function InvoiceFormScreen() {
     /** Valida el carrito y devuelve las líneas para la API. */
     const buildItems = (): SaleItemInput[] | null => {
         if (lines.length === 0) {
-            notify('error', 'Agrega al menos un producto o concepto.');
+            notify('error', t('invoiceForm.addAtLeastOne'));
             return null;
         }
 
         for (const line of lines) {
             const label = lineName(line);
             if (!line.productId && !line.name.trim()) {
-                notify('error', 'Cada concepto necesita un nombre.');
+                notify('error', t('invoiceForm.everyConceptName'));
                 return null;
             }
             if (lineQty(line) < 1) {
-                notify('error', `La cantidad debe ser al menos 1 en ${label}.`);
+                notify('error', t('invoiceForm.qtyAtLeastOneFor', { name: label }));
                 return null;
             }
             if (!Number.isFinite(linePrice(line)) || linePrice(line) < 0) {
-                notify('error', `Escribe un precio válido para ${label}.`);
+                notify('error', t('invoiceForm.invalidPriceFor', { name: label }));
                 return null;
             }
             if (!Number.isFinite(lineCost(line)) || lineCost(line) < 0) {
-                notify('error', `Escribe un costo válido para ${label}.`);
+                notify('error', t('invoiceForm.invalidCostFor', { name: label }));
                 return null;
             }
         }
@@ -252,7 +254,7 @@ export default function InvoiceFormScreen() {
                 const exists = products.some((p) => p.id === line.productId);
                 if (!exists) {
                     return {
-                        name: line.name.trim() || 'Producto',
+                        name: line.name.trim() || t('common.productFallback'),
                         item_type: 'service' as const,
                         quantity: lineQty(line),
                         unit_price: linePrice(line),
@@ -297,7 +299,7 @@ export default function InvoiceFormScreen() {
                 notify('error', error);
                 return;
             }
-            notify('success', 'Factura actualizada.');
+            notify('success', t('invoiceForm.updated'));
             router.replace({
                 pathname: '/cuaderno/invoice',
                 params: { store: storeId, id: invoiceId },
@@ -308,10 +310,10 @@ export default function InvoiceFormScreen() {
         const { invoice, error } = await createInvoice(body);
         setSaving(false);
         if (error || !invoice) {
-            notify('error', error ?? 'Error al crear la factura');
+            notify('error', error ?? t('invoiceForm.createError'));
             return;
         }
-        notify('success', `Factura ${invoice.number} creada.`);
+        notify('success', t('invoiceForm.created', { number: invoice.number }));
         router.replace({
             pathname: '/cuaderno/invoice',
             params: { store: storeId, id: invoice.id },
@@ -327,7 +329,7 @@ export default function InvoiceFormScreen() {
             <LayoutAuthenticated>
                 <View style={styles.container}>
                     <View style={styles.headerPad}>
-                        <CuadernoHeader title="Editar factura" bleed={19} />
+                        <CuadernoHeader title={t('invoiceForm.editTitle')} bleed={19} />
                     </View>
                     <SaleFormSkeleton />
                 </View>
@@ -343,7 +345,7 @@ export default function InvoiceFormScreen() {
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
             >
                 <View style={styles.headerPad}>
-                    <CuadernoHeader title={isEdit ? 'Editar factura' : 'Nueva factura'} bleed={19} />
+                    <CuadernoHeader title={isEdit ? t('invoiceForm.editTitle') : t('invoiceForm.createTitle')} bleed={19} />
                 </View>
 
                 <ScrollView
@@ -354,17 +356,17 @@ export default function InvoiceFormScreen() {
                     {/* Conceptos */}
                     <View style={styles.group}>
                         <View style={styles.productsHeader}>
-                            <TextMalet style={styles.label}>Conceptos</TextMalet>
+                            <TextMalet style={styles.label}>{t('invoiceForm.concepts')}</TextMalet>
                             {lines.length > 0 && (
                                 <TextMalet style={styles.productsCount}>
-                                    {lines.length} {lines.length === 1 ? 'concepto' : 'conceptos'}
+                                    {t('common.conceptCount', { count: lines.length })}
                                 </TextMalet>
                             )}
                         </View>
 
                         {lines.length === 0 && (
                             <TextMalet style={styles.hintSmall}>
-                                Agrega productos del catálogo o servicios libres (sin crear un producto).
+                                {t('invoiceForm.emptyHint')}
                             </TextMalet>
                         )}
 
@@ -376,7 +378,7 @@ export default function InvoiceFormScreen() {
                                             {lineName(line)}
                                         </TextMalet>
                                         {!line.productId && (
-                                            <TextMalet style={styles.serviceBadge}>Servicio</TextMalet>
+                                            <TextMalet style={styles.serviceBadge}>{t('invoiceForm.service')}</TextMalet>
                                         )}
                                     </View>
                                     <TouchableOpacity
@@ -389,8 +391,8 @@ export default function InvoiceFormScreen() {
 
                                 {!line.productId && (
                                     <InputField
-                                        label="Concepto"
-                                        placeholder="Ej. Desarrollo de app"
+                                        label={t('invoiceForm.conceptLabel')}
+                                        placeholder={t('invoiceForm.conceptPlaceholder')}
                                         value={line.name}
                                         onChangeText={(text) => updateLine(line.key, { name: text })}
                                     />
@@ -399,7 +401,7 @@ export default function InvoiceFormScreen() {
                                 <View style={styles.lineInputs}>
                                     <View style={{ width: 74 }}>
                                         <InputField
-                                            label="Cant."
+                                            label={t('invoiceForm.qtyShort')}
                                             placeholder="1"
                                             value={line.quantity}
                                             onChangeText={(text) =>
@@ -412,7 +414,7 @@ export default function InvoiceFormScreen() {
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <InputField
-                                            label="Precio"
+                                            label={t('invoiceForm.price')}
                                             placeholder="0.00"
                                             value={line.unitPrice}
                                             onChangeText={(text) =>
@@ -425,7 +427,7 @@ export default function InvoiceFormScreen() {
                                     </View>
                                     <View style={{ flex: 1 }}>
                                         <InputField
-                                            label="Costo"
+                                            label={t('invoiceForm.cost')}
                                             placeholder="0.00"
                                             value={line.unitCost}
                                             onChangeText={(text) =>
@@ -446,13 +448,13 @@ export default function InvoiceFormScreen() {
 
                         <View style={styles.addButtons}>
                             <Button
-                                text="Agregar producto"
+                                text={t('invoiceForm.addProduct')}
                                 icon={<Plus size={15} color="#fff" />}
                                 onPress={() => setProductModalOpen(true)}
                                 style={styles.addButton}
                             />
                             <Button
-                                text="Agregar concepto"
+                                text={t('invoiceForm.addConcept')}
                                 icon={<Sparkles size={15} color="#fff" />}
                                 onPress={() => setConceptModalOpen(true)}
                                 style={styles.addButton}
@@ -462,8 +464,8 @@ export default function InvoiceFormScreen() {
 
                     {/* Cliente */}
                     <InputField
-                        label="Cliente (opcional)"
-                        placeholder="Seleccionar cliente"
+                        label={t('invoiceForm.customerOptional')}
+                        placeholder={t('invoiceForm.selectCustomer')}
                         value={customer?.name}
                         onPress={() => setCustomerModalOpen(true)}
                         icon={<UserRound size={16} color="#666" />}
@@ -472,24 +474,24 @@ export default function InvoiceFormScreen() {
                     />
 
                     <InputField
-                        label="Facturar a (opcional)"
-                        placeholder="Nombre en la factura"
+                        label={t('invoiceForm.billToOptional')}
+                        placeholder={t('invoiceForm.billToPlaceholder')}
                         value={customerName}
                         onChangeText={setCustomerName}
                     />
 
                     {/* Notas */}
                     <InputField
-                        label="Notas (opcional)"
-                        placeholder="Alcance, condiciones, etc."
+                        label={t('invoiceForm.notesOptional')}
+                        placeholder={t('invoiceForm.notesPlaceholder')}
                         value={notes}
                         onChangeText={setNotes}
                     />
 
                     {/* Fechas */}
                     <InputField
-                        label="Fecha de emisión"
-                        placeholder="Seleccionar fecha"
+                        label={t('invoiceForm.issuedAt')}
+                        placeholder={t('invoiceForm.selectDate')}
                         value={formatDateShort(issuedAt)}
                         onPress={() => setShowIssuedPicker(true)}
                         icon={<Calendar size={16} color="#666" />}
@@ -498,8 +500,8 @@ export default function InvoiceFormScreen() {
                     />
 
                     <InputField
-                        label="Vencimiento (opcional)"
-                        placeholder="Sin vencimiento"
+                        label={t('invoiceForm.dueOptional')}
+                        placeholder={t('invoiceForm.noDue')}
                         value={dueAt ? formatDateShort(dueAt) : ''}
                         onPress={() => setShowDuePicker(true)}
                         icon={<Calendar size={16} color="#666" />}
@@ -508,7 +510,7 @@ export default function InvoiceFormScreen() {
                     />
                     {dueAt && (
                         <TouchableOpacity onPress={() => setDueAt(null)} style={styles.clearDue}>
-                            <TextMalet style={styles.clearDueText}>Quitar vencimiento</TextMalet>
+                            <TextMalet style={styles.clearDueText}>{t('invoiceForm.removeDue')}</TextMalet>
                         </TouchableOpacity>
                     )}
 
@@ -538,18 +540,18 @@ export default function InvoiceFormScreen() {
                     {/* Total */}
                     <View style={styles.previewCard}>
                         <View style={styles.previewRow}>
-                            <TextMalet style={styles.previewLabel}>Total de la factura</TextMalet>
+                            <TextMalet style={styles.previewLabel}>{t('invoiceForm.total')}</TextMalet>
                             <TextMalet style={styles.previewValue}>{formatMoney(total, currency)}</TextMalet>
                         </View>
                         <TextMalet style={styles.hintSmall}>
-                            Este documento no genera ingreso ni recibo hasta que se pague.
+                            {t('invoiceForm.totalHint')}
                         </TextMalet>
                     </View>
                 </ScrollView>
 
                 <View style={styles.footer}>
                     <Button
-                        text={isEdit ? 'Guardar cambios' : 'Crear factura'}
+                        text={isEdit ? t('invoiceForm.saveChanges') : t('invoiceForm.create')}
                         onPress={submit}
                         loading={saving}
                         style={styles.submitBtn}
@@ -577,10 +579,10 @@ export default function InvoiceFormScreen() {
                 }}
                 heightRatio={0.7}
             >
-                <TextMalet style={styles.modalTitle}>Seleccionar producto</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('invoiceForm.selectProductTitle')}</TextMalet>
                 <InputField
-                    label="Buscar"
-                    placeholder="Buscar producto..."
+                    label={t('invoiceForm.search')}
+                    placeholder={t('invoiceForm.searchProductPlaceholder')}
                     value={productSearch}
                     onChangeText={setProductSearch}
                     autoCapitalize="none"
@@ -595,8 +597,10 @@ export default function InvoiceFormScreen() {
                             <View style={{ flex: 1 }}>
                                 <TextMalet style={styles.modalRowTitle}>{p.name}</TextMalet>
                                 <TextMalet style={styles.modalRowSub}>
-                                    PVP {formatMoney(Number(p.pvp ?? 0), currency)} · Costo{' '}
-                                    {formatMoney(Number(p.cost ?? 0), currency)}
+                                    {t('invoiceForm.pvpCost', {
+                                        pvp: formatMoney(Number(p.pvp ?? 0), currency),
+                                        cost: formatMoney(Number(p.cost ?? 0), currency),
+                                    })}
                                 </TextMalet>
                             </View>
                             {lines.some((line) => line.productId === p.id) && (
@@ -606,7 +610,7 @@ export default function InvoiceFormScreen() {
                     ))}
                     {visibleProducts.length === 0 && (
                         <TextMalet style={styles.modalEmpty}>
-                            No hay productos. Puedes agregar un concepto libre.
+                            {t('invoiceForm.noProducts')}
                         </TextMalet>
                     )}
                 </ScrollView>
@@ -624,22 +628,22 @@ export default function InvoiceFormScreen() {
                     contentContainerStyle={styles.conceptContent}
                 >
                     <View style={styles.conceptHeader}>
-                        <TextMalet style={styles.conceptTitle}>Agregar concepto</TextMalet>
+                        <TextMalet style={styles.conceptTitle}>{t('invoiceForm.addConceptTitle')}</TextMalet>
                         <TextMalet style={styles.hintSmall}>
-                            Para servicios: no se crea nada en el catálogo de productos.
+                            {t('invoiceForm.conceptHint')}
                         </TextMalet>
                     </View>
 
                     <InputField
-                        label="Concepto"
-                        placeholder="Ej. Desarrollo de app"
+                        label={t('invoiceForm.conceptLabel')}
+                        placeholder={t('invoiceForm.conceptPlaceholder')}
                         value={conceptName}
                         onChangeText={setConceptName}
                     />
                     <View style={styles.lineInputs}>
                         <View style={{ flex: 1 }}>
                             <InputField
-                                label="Precio"
+                                label={t('invoiceForm.price')}
                                 placeholder="0.00"
                                 value={conceptPrice}
                                 onChangeText={(text) => setConceptPrice(sanitizeDecimal(text))}
@@ -648,7 +652,7 @@ export default function InvoiceFormScreen() {
                         </View>
                         <View style={{ flex: 1 }}>
                             <InputField
-                                label="Costo (opcional)"
+                                label={t('invoiceForm.costOptional')}
                                 placeholder="0.00"
                                 value={conceptCost}
                                 onChangeText={(text) => setConceptCost(sanitizeDecimal(text))}
@@ -658,7 +662,7 @@ export default function InvoiceFormScreen() {
                     </View>
                     <View style={{ width: 90 }}>
                         <InputField
-                            label="Cantidad"
+                            label={t('invoiceForm.quantity')}
                             placeholder="1"
                             value={conceptQty}
                             onChangeText={(text) => setConceptQty(text.replace(/[^0-9]/g, ''))}
@@ -666,7 +670,7 @@ export default function InvoiceFormScreen() {
                         />
                     </View>
 
-                    <Button text="Agregar" onPress={addConcept} style={styles.conceptSubmit} />
+                    <Button text={t('invoiceForm.add')} onPress={addConcept} style={styles.conceptSubmit} />
                 </ScrollView>
             </ModalOptions>
         </LayoutAuthenticated>

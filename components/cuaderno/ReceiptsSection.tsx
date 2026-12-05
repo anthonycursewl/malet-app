@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ReceiptText } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { Receipt } from '@/shared/entities/SalesModule';
@@ -55,6 +56,7 @@ function ReceiptRow({ receipt, productLabel, currency, onPress, onLongPress }: R
  * El dueño de la tienda puede eliminar uno manteniéndolo pulsado.
  */
 export default function ReceiptsSection({ storeId }: { storeId: string }) {
+    const { t } = useTranslation('sales');
     const receipts = useSalesModuleStore((s) => s.receipts);
     /** Scroll de la lista: minimiza la cabecera del panel. */
     const headerScroll = useStoreHeaderScroll();
@@ -69,27 +71,27 @@ export default function ReceiptsSection({ storeId }: { storeId: string }) {
         const line = receipt.lines?.[0];
         if (line?.product_name) return line.product_name;
         const sale = sales.find((s) => s.id === receipt.sale_id);
-        if (!sale) return 'Venta';
+        if (!sale) return t('receiptsSection.saleFallback');
         const firstItem = sale.items?.[0];
         return (
             firstItem?.name ??
             firstItem?.product_name ??
             products.find((p) => p.id === firstItem?.product_id)?.name ??
-            'Venta'
+            t('receiptsSection.saleFallback')
         );
     };
 
     const header = (
         <View style={styles.header}>
             <TextMalet style={styles.description}>
-                Recibos emitidos con folio de Breadriuss. Cada uno queda ligado a su venta.
+                {t('receiptsSection.description')}
             </TextMalet>
             {isOwner && (
                 <TextMalet style={styles.hint}>
-                    Mantén pulsado un recibo para eliminarlo (solo el dueño puede hacerlo).
+                    {t('receiptsSection.ownerHint')}
                 </TextMalet>
             )}
-            <SectionTitle icon={ReceiptText}>Recibos</SectionTitle>
+            <SectionTitle icon={ReceiptText}>{t('receiptsSection.title')}</SectionTitle>
         </View>
     );
 
@@ -125,16 +127,16 @@ export default function ReceiptsSection({ storeId }: { storeId: string }) {
                     <ListRowsSkeleton rows={4} />
                 ) : (
                     <View style={styles.empty}>
-                        <TextMalet style={styles.emptyTitle}>Aún no hay recibos</TextMalet>
+                        <TextMalet style={styles.emptyTitle}>{t('receiptsSection.emptyTitle')}</TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            Activa “Generar recibo” al registrar una venta para emitir su folio.
+                            {t('receiptsSection.emptyText')}
                         </TextMalet>
                     </View>
                 )
             }
         />
 
-            <DeletingOverlay visible={deleting} label="Eliminando recibo…" />
+            <DeletingOverlay visible={deleting} label={t('receiptsSection.deleting')} />
         </View>
     );
 }

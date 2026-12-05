@@ -1,5 +1,6 @@
 import { BadgeCheck, ReceiptText } from 'lucide-react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dimensions, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -66,6 +67,7 @@ export default function SaleConfirmModal({
     existingReceiptNumber,
     receiptMode = 'ask',
 }: SaleConfirmModalProps) {
+    const { t } = useTranslation('sales');
     const hasReference =
         draft?.referenceCurrency != null && draft?.referenceAmount != null;
 
@@ -105,9 +107,9 @@ export default function SaleConfirmModal({
 
     return (
         <ModalOptions visible={visible && draft !== null} onClose={handleCancel} heightRatio={0.66}>
-            <TextMalet style={styles.title}>Confirmar venta</TextMalet>
+            <TextMalet style={styles.title}>{t('saleConfirm.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Revisa los datos antes de registrarla. Después podrás editarla o eliminarla.
+                {t('saleConfirm.subtitle')}
             </TextMalet>
 
             {draft && (
@@ -141,18 +143,18 @@ export default function SaleConfirmModal({
                             ))}
                             <Divider />
                             <Row
-                                label="Método de cobro"
-                                value={draft.paymentMethodName ?? 'Sin método'}
+                                label={t('saleConfirm.paymentMethod')}
+                                value={draft.paymentMethodName ?? t('common.noMethod')}
                             />
                             <Divider />
-                            <Row label="Cliente" value={draft.customerName ?? 'Sin cliente'} />
+                            <Row label={t('saleConfirm.customer')} value={draft.customerName ?? t('common.noCustomer')} />
                             <Divider />
-                            <Row label="Fecha" value={draft.soldAtLabel} />
+                            <Row label={t('saleConfirm.date')} value={draft.soldAtLabel} />
                             {hasReference && (
                                 <>
                                     <Divider />
                                     <Row
-                                        label={`Referencia (${draft.referenceCurrency})`}
+                                        label={t('saleConfirm.reference', { currency: draft.referenceCurrency })}
                                         value={`≈ ${formatMoney(
                                             Number(draft.referenceAmount),
                                             draft.referenceCurrency as StoreCurrency
@@ -164,14 +166,14 @@ export default function SaleConfirmModal({
 
                         <View style={styles.totals}>
                             <View style={styles.totalsRow}>
-                                <TextMalet style={styles.totalsLabel}>Total</TextMalet>
+                                <TextMalet style={styles.totalsLabel}>{t('saleConfirm.total')}</TextMalet>
                                 <TextMalet style={styles.totalsValue}>
                                     {formatMoney(draft.total, draft.currency)}
                                 </TextMalet>
                             </View>
                             <View style={styles.totalsDivider} />
                             <View style={styles.totalsRow}>
-                                <TextMalet style={styles.totalsLabel}>Ganancia</TextMalet>
+                                <TextMalet style={styles.totalsLabel}>{t('saleConfirm.profit')}</TextMalet>
                                 <TextMalet
                                     style={[
                                         styles.totalsValue,
@@ -191,7 +193,7 @@ export default function SaleConfirmModal({
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <TextMalet style={styles.receiptTitle}>
-                                        Recibo emitido
+                                        {t('saleConfirm.receiptIssued')}
                                     </TextMalet>
                                     <TextMalet style={styles.receiptSub}>
                                         {existingReceiptNumber}
@@ -205,13 +207,12 @@ export default function SaleConfirmModal({
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <TextMalet style={styles.receiptTitle}>
-                                        {effectiveEnabled ? 'Recibo automático' : 'Sin recibo'}
+                                        {effectiveEnabled ? t('saleConfirm.autoReceipt') : t('saleConfirm.noReceipt')}
                                     </TextMalet>
                                     <TextMalet style={styles.receiptSub}>
                                         {effectiveEnabled
-                                            ? 'Esta tienda está configurada para generar recibo en todas las ventas.'
-                                            : 'Esta tienda está configurada para no generar recibo.'}
-                                        {' · Solo el dueño puede cambiarlo.'}
+                                            ? t('saleConfirm.autoReceiptHint')
+                                            : t('saleConfirm.noReceiptHint')}
                                     </TextMalet>
                                 </View>
                                 <Switch
@@ -228,11 +229,10 @@ export default function SaleConfirmModal({
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <TextMalet style={styles.receiptTitle}>
-                                        Generar recibo
+                                        {t('saleConfirm.generateReceipt')}
                                     </TextMalet>
                                     <TextMalet style={styles.receiptSub}>
-                                        Se emitirá un folio único de Breadriuss al registrar la
-                                        venta.
+                                        {t('saleConfirm.generateReceiptHint')}
                                     </TextMalet>
                                 </View>
                                 <Switch
@@ -246,8 +246,8 @@ export default function SaleConfirmModal({
 
                         {!receiptLocked && effectiveEnabled && (
                             <InputField
-                                label="Facturar a (opcional)"
-                                placeholder="Nombre del cliente"
+                                label={t('saleConfirm.billToOptional')}
+                                placeholder={t('saleConfirm.customerNamePlaceholder')}
                                 value={customerName}
                                 onChangeText={setCustomerName}
                                 autoCapitalize="words"
@@ -257,14 +257,14 @@ export default function SaleConfirmModal({
 
                     <View style={styles.actions}>
                         <Button
-                            text="Registrar venta"
+                            text={t('saleConfirm.registerSale')}
                             icon={<BadgeCheck size={16} color="#fff" />}
                             onPress={handleConfirm}
                             loading={submitting}
                             style={styles.confirmBtn}
                         />
                         <Button
-                            text="Volver a editar"
+                            text={t('saleConfirm.backToEdit')}
                             onPress={onCancel}
                             style={styles.cancelBtn}
                             labelStyle={styles.cancelLabel}

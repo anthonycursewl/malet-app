@@ -1,6 +1,7 @@
 import * as ImgPicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -58,6 +59,7 @@ async function preparePhoto(
  * Tocar el preview abre la foto en grande (resolución `large`).
  */
 export default function StorePhotosCard() {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const currentStore = useSalesModuleStore((s) => s.currentStore);
     const uploadStorePhoto = useSalesModuleStore((s) => s.uploadStorePhoto);
@@ -92,15 +94,15 @@ export default function StorePhotosCard() {
 
     const pickPhoto = async (kind: StorePhotoKind) => {
         if (!canEdit(kind)) {
-            notify('error', 'No tienes permiso para cambiar esta foto.');
+            notify('error', t('photos.noPermission'));
             return;
         }
 
         const permission = await ImgPicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
             Alert.alert(
-                'Malet | Error',
-                'Tienes que proporcionar permisos para ver la galeria.'
+                t('common.errorTitle'),
+                t('photos.galleryPermission')
             );
             return;
         }
@@ -137,11 +139,11 @@ export default function StorePhotosCard() {
             notify(
                 'success',
                 kind === 'avatar'
-                    ? 'Foto de la tienda actualizada.'
-                    : 'Banner actualizado.'
+                    ? t('photos.updatedPhoto')
+                    : t('photos.updatedBanner')
             );
         } catch {
-            notify('error', 'No se pudo procesar la imagen.');
+            notify('error', t('photos.processError'));
         } finally {
             setBusy(null);
             setProgress(0);
@@ -163,7 +165,7 @@ export default function StorePhotosCard() {
             notify('error', error);
             return;
         }
-        notify('success', 'Permiso actualizado.');
+        notify('success', t('photos.permissionUpdated'));
     };
 
     if (!currentStore) return null;
@@ -186,7 +188,7 @@ export default function StorePhotosCard() {
                     </TouchableOpacity>
                 ) : (
                     <View style={[styles.banner, styles.bannerFallback]}>
-                        <TextMalet style={styles.bannerHint}>Sin banner</TextMalet>
+                        <TextMalet style={styles.bannerHint}>{t('photos.noBanner')}</TextMalet>
                     </View>
                 )}
 
@@ -218,24 +220,23 @@ export default function StorePhotosCard() {
                         <ActivityIndicator color="#fff" />
                         <TextMalet style={styles.overlayText}>
                             {progress > 0
-                                ? `Subiendo… ${Math.round(progress * 100)}%`
-                                : 'Optimizando…'}
+                                ? t('photos.uploading', { percent: Math.round(progress * 100) })
+                                : t('photos.optimizing')}
                         </TextMalet>
                     </View>
                 )}
             </View>
 
-            <TextMalet style={styles.title}>Foto y banner</TextMalet>
+            <TextMalet style={styles.title}>{t('photos.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Se usan en la lista de tiendas y en el panel. El servidor genera las
-                resoluciones: 96/256/512 px para la foto y 480/960/1600 px para el banner.
+                {t('photos.subtitle')}
             </TextMalet>
 
             {canEditAvatar || canEditBanner ? (
                 <View style={styles.actions}>
                     {canEditAvatar && (
                         <Button
-                            text={avatarUrl ? 'Cambiar foto' : 'Añadir foto'}
+                            text={avatarUrl ? t('photos.changePhoto') : t('photos.addPhoto')}
                             onPress={() => pickPhoto('avatar')}
                             disabled={busy !== null}
                             style={styles.action}
@@ -243,7 +244,7 @@ export default function StorePhotosCard() {
                     )}
                     {canEditBanner && (
                         <Button
-                            text={bannerUrl ? 'Cambiar banner' : 'Añadir banner'}
+                            text={bannerUrl ? t('photos.changeBanner') : t('photos.addBanner')}
                             onPress={() => pickPhoto('banner')}
                             disabled={busy !== null}
                             style={styles.action}
@@ -252,7 +253,7 @@ export default function StorePhotosCard() {
                 </View>
             ) : (
                 <TextMalet style={styles.hint}>
-                    Solo el dueño de la tienda puede cambiar las fotos.
+                    {t('photos.ownerOnly')}
                 </TextMalet>
             )}
 
@@ -260,22 +261,22 @@ export default function StorePhotosCard() {
             {isOwner && currentStore ? (
                 <View style={styles.permissions}>
                     <TextMalet style={styles.permissionsTitle}>
-                        ¿Quién puede cambiar las fotos?
+                        {t('photos.whoCanChange')}
                     </TextMalet>
 
                     <PermissionPicker
-                        label="Foto de perfil"
+                        label={t('photos.profilePhoto')}
                         value={avatarMode}
                         onChange={(mode) => changeMode('avatar', mode)}
                     />
                     <PermissionPicker
-                        label="Banner"
+                        label={t('photos.banner')}
                         value={bannerMode}
                         onChange={(mode) => changeMode('banner', mode)}
                     />
 
                     <TextMalet style={styles.hint}>
-                        Solo el dueño puede cambiar estos permisos.
+                        {t('photos.ownerOnlyPermissions')}
                     </TextMalet>
                 </View>
             ) : null}
@@ -299,7 +300,7 @@ export default function StorePhotosCard() {
                             onError={() => setViewer(null)}
                         />
                     ) : null}
-                    <TextMalet style={styles.viewerHint}>Toca para cerrar</TextMalet>
+                    <TextMalet style={styles.viewerHint}>{t('photos.tapToClose')}</TextMalet>
                 </Pressable>
             </Modal>
         </View>
@@ -316,6 +317,8 @@ function PermissionPicker({
     value: StorePhotoEditMode;
     onChange: (mode: StorePhotoEditMode) => void;
 }) {
+    const { t } = useTranslation('sales');
+
     return (
         <View style={styles.permissionRow}>
             <TextMalet style={styles.permissionLabel}>{label}</TextMalet>
@@ -338,7 +341,7 @@ function PermissionPicker({
                                     active && styles.permissionChipTextActive,
                                 ]}
                             >
-                                {option.label}
+                                {t(`photos.editModes.${option.value}`)}
                             </TextMalet>
                         </TouchableOpacity>
                     );

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 
@@ -30,6 +31,7 @@ export default function CuadernoHeader({
     bleed = 18,
     style,
 }: CuadernoHeaderProps) {
+    const { t } = useTranslation('sales');
     const goBack =
         onBack ??
         (() => (router.canGoBack() ? router.back() : router.replace('/cuaderno' as any)));
@@ -47,6 +49,8 @@ export default function CuadernoHeader({
                 style={styles.backButton}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('common:accessibility.goBack')}
             >
                 <ChevronLeft size={24} color="#1f1f1f" />
             </TouchableOpacity>

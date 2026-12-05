@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pencil, Share2, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -46,6 +47,7 @@ function LineRow({ label, value }: { label: string; value: string }) {
 
 /** Documento del recibo con el formato impreso (folio R-BRD-…). */
 export default function ReceiptScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId, id: receiptId } = useLocalSearchParams<{ store: string; id?: string }>();
     const fetchReceipt = useSalesModuleStore((s) => s.fetchReceipt);
     const currentStore = useSalesModuleStore((s) => s.currentStore);
@@ -78,7 +80,7 @@ export default function ReceiptScreen() {
         }
         setReceipt((prev) => (prev ? { ...prev, customer_name: value || null } : prev));
         setCustomerEditOpen(false);
-        notify('success', 'Nombre del cliente corregido.');
+        notify('success', t('receiptScreen.customerCorrected'));
     };
 
     const handleShare = async () => {
@@ -86,7 +88,7 @@ export default function ReceiptScreen() {
         setSharing(true);
         const { error } = await shareReceiptPdf({
             receipt,
-            storeName: receipt.store_name?.trim() || currentStore?.name || 'Tienda',
+            storeName: receipt.store_name?.trim() || currentStore?.name || t('document.storeFallback'),
             currency: receipt.currency ?? 'Bs',
             storePhone: receipt.store_phone ?? currentStore?.phone,
             storeEmail: receipt.store_email ?? currentStore?.email,
@@ -100,14 +102,14 @@ export default function ReceiptScreen() {
         let mounted = true;
         (async () => {
             if (!receiptId) {
-                setErrorMsg('Recibo no encontrado.');
+                setErrorMsg(t('receiptScreen.notFound'));
                 setLoading(false);
                 return;
             }
             const res = await fetchReceipt(receiptId);
             if (!mounted) return;
             if (res.error || !res.receipt) {
-                setErrorMsg(res.error ?? 'Recibo no encontrado.');
+                setErrorMsg(res.error ?? t('receiptScreen.notFound'));
                 setLoading(false);
                 return;
             }
@@ -117,7 +119,7 @@ export default function ReceiptScreen() {
         return () => {
             mounted = false;
         };
-    }, [receiptId, fetchReceipt]);
+    }, [receiptId, fetchReceipt, t]);
 
     const currency: StoreCurrency = receipt?.currency ?? 'Bs';
     const lines = receipt?.lines ?? [];
@@ -126,18 +128,18 @@ export default function ReceiptScreen() {
     return (
         <LayoutAuthenticated>
             <View style={styles.container}>
-                <CuadernoHeader title="Recibo" subtitle={receipt?.number ?? undefined} />
+                <CuadernoHeader title={t('receiptScreen.title')} subtitle={receipt?.number ?? undefined} />
 
                 {loading && !receipt ? (
                     <ReceiptDocSkeleton />
                 ) : !receipt ? (
                     <View style={styles.errorBox}>
-                        <TextMalet style={styles.errorTitle}>Recibo no disponible</TextMalet>
+                        <TextMalet style={styles.errorTitle}>{t('receiptScreen.notAvailable')}</TextMalet>
                         <TextMalet style={styles.errorText}>
-                            {errorMsg ?? 'Este recibo ya no existe.'}
+                            {errorMsg ?? t('receiptScreen.noLongerExists')}
                         </TextMalet>
                         <Button
-                            text="Volver"
+                            text={t('common:actions.back')}
                             onPress={() => {
                                 if (router.canGoBack()) router.back();
                             }}
@@ -152,10 +154,10 @@ export default function ReceiptScreen() {
                         {/* Cabecera del documento */}
                         <View style={styles.docHeader}>
                             <View style={styles.docHeaderTexts}>
-                                <TextMalet style={styles.docTitle}>Recibo</TextMalet>
-                                <MetaRow label="Número de recibo" value={receipt.number} strong />
+                                <TextMalet style={styles.docTitle}>{t('receiptScreen.title')}</TextMalet>
+                                <MetaRow label={t('receiptScreen.number')} value={receipt.number} strong />
                                 <MetaRow
-                                    label="Fecha de pago"
+                                    label={t('receiptScreen.paidAt')}
                                     value={formatSaleDate(receipt.issued_at)}
                                 />
                             </View>
@@ -169,7 +171,7 @@ export default function ReceiptScreen() {
                         {/* Facturar a */}
                         <View style={styles.billingBlock}>
                             <View style={styles.billingHeader}>
-                                <TextMalet style={styles.billingLabel}>Facturar a</TextMalet>
+                                <TextMalet style={styles.billingLabel}>{t('document.billTo')}</TextMalet>
                                 <TouchableOpacity
                                     onPress={openCustomerEdit}
                                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -178,12 +180,12 @@ export default function ReceiptScreen() {
                                 </TouchableOpacity>
                             </View>
                             <TextMalet style={styles.billingValue}>
-                                {receipt.customer_name?.trim() || 'Cliente no especificado'}
+                                {receipt.customer_name?.trim() || t('document.unspecifiedCustomer')}
                             </TextMalet>
                             <TextMalet style={styles.billingStore}>
                                 {receipt.store_name?.trim() ||
                                     currentStore?.name ||
-                                    'Tienda'}
+                                    t('document.storeFallback')}
                             </TextMalet>
                             {(() => {
                                 const phone = receipt.store_phone ?? currentStore?.phone;
@@ -207,24 +209,26 @@ export default function ReceiptScreen() {
                         </View>
 
                         <TextMalet style={styles.amountLine}>
-                            {formatMoney(receipt.total, currency)} pagado el{' '}
-                            {formatSaleDate(receipt.issued_at)}
+                            {t('document.paidOn', {
+                                amount: formatMoney(receipt.total, currency),
+                                date: formatSaleDate(receipt.issued_at),
+                            })}
                         </TextMalet>
 
                         {/* Tabla de conceptos */}
                         <View style={styles.table}>
                             <View style={styles.tableHeader}>
                                 <TextMalet style={[styles.tableHeaderText, styles.colDesc]}>
-                                    Descripción
+                                    {t('document.description')}
                                 </TextMalet>
                                 <TextMalet style={[styles.tableHeaderText, styles.colCant]}>
-                                    Cant.
+                                    {t('document.qtyShort')}
                                 </TextMalet>
                                 <TextMalet style={[styles.tableHeaderText, styles.colPrice]}>
-                                    Precio unitario
+                                    {t('document.unitPrice')}
                                 </TextMalet>
                                 <TextMalet style={[styles.tableHeaderText, styles.colImporte]}>
-                                    Importe
+                                    {t('document.amount')}
                                 </TextMalet>
                             </View>
 
@@ -249,22 +253,22 @@ export default function ReceiptScreen() {
 
                             {lines.length === 0 && (
                                 <TextMalet style={styles.tableEmpty}>
-                                    Esta venta no tiene líneas registradas.
+                                    {t('receiptScreen.noLines')}
                                 </TextMalet>
                             )}
 
                             {/* Totales alineados a la derecha, como en el formato */}
                             <View style={styles.totalsBlock}>
                                 <LineRow
-                                    label="Subtotal"
+                                    label={t('document.subtotal')}
                                     value={formatMoney(receipt.subtotal, currency)}
                                 />
                                 <LineRow
-                                    label="Total"
+                                    label={t('document.total')}
                                     value={formatMoney(receipt.total, currency)}
                                 />
                                 <LineRow
-                                    label="Importe pagado"
+                                    label={t('document.paidAmount')}
                                     value={formatMoney(receipt.paid_amount, currency)}
                                 />
                             </View>
@@ -273,22 +277,22 @@ export default function ReceiptScreen() {
                         {/* Historial de pagos */}
                         {payments.length > 0 && (
                             <View style={styles.historyBlock}>
-                                <TextMalet style={styles.historyTitle}>Historial de pagos</TextMalet>
+                                <TextMalet style={styles.historyTitle}>{t('document.paymentHistory')}</TextMalet>
                                 <View style={styles.historyHeader}>
                                     <TextMalet style={[styles.tableHeaderText, styles.colDesc]}>
-                                        Método de pago
+                                        {t('document.paymentMethod')}
                                     </TextMalet>
                                     <TextMalet style={[styles.tableHeaderText, styles.colImporte]}>
-                                        Fecha
+                                        {t('document.date')}
                                     </TextMalet>
                                     <TextMalet style={[styles.tableHeaderText, styles.colImporte]}>
-                                        Importe pagado
+                                        {t('document.paidAmount')}
                                     </TextMalet>
                                 </View>
                                 {payments.map((payment, index) => (
                                     <View key={index} style={styles.historyRow}>
                                         <TextMalet style={[styles.cellText, styles.colDesc]}>
-                                            {payment.payment_method_name ?? 'Sin método'}
+                                            {payment.payment_method_name ?? t('common.noMethod')}
                                         </TextMalet>
                                         <TextMalet style={[styles.cellText, styles.colImporte]}>
                                             {formatSaleDate(payment.paid_at)}
@@ -302,7 +306,7 @@ export default function ReceiptScreen() {
                         )}
 
                         <Button
-                            text="Ver venta asociada"
+                            text={t('receiptScreen.viewSale')}
                             onPress={() =>
                                 router.push({
                                     pathname: '/cuaderno/sale-detail',
@@ -316,7 +320,7 @@ export default function ReceiptScreen() {
                     {/* Acciones fijas abajo */}
                     <View style={styles.footer}>
                         <Button
-                            text="Compartir PDF"
+                            text={t('receiptScreen.sharePdf')}
                             icon={<Share2 size={15} color="#fff" />}
                             onPress={handleShare}
                             loading={sharing}
@@ -324,7 +328,7 @@ export default function ReceiptScreen() {
                         />
                         {isOwner && (
                             <Button
-                                text="Eliminar recibo"
+                                text={t('receiptScreen.deleteReceipt')}
                                 icon={<Trash2 size={15} color="#dc2626" />}
                                 onPress={() => confirmDelete(receipt, () => router.back())}
                                 loading={deleting}
@@ -334,7 +338,7 @@ export default function ReceiptScreen() {
                         )}
                     </View>
 
-                    <DeletingOverlay visible={deleting} label="Eliminando recibo…" />
+                    <DeletingOverlay visible={deleting} label={t('receiptScreen.deleting')} />
                     </>
                 )}
             </View>
@@ -344,20 +348,19 @@ export default function ReceiptScreen() {
                 onClose={() => setCustomerEditOpen(false)}
                 heightRatio={0.45}
             >
-                <TextMalet style={styles.editTitle}>Corregir “Facturar a”</TextMalet>
+                <TextMalet style={styles.editTitle}>{t('receiptScreen.editTitle')}</TextMalet>
                 <View style={styles.editBody}>
                     <InputField
-                        label="Nombre del cliente"
-                        placeholder="Ej: Ana Pérez"
+                        label={t('receiptScreen.customerName')}
+                        placeholder={t('receiptScreen.customerNamePlaceholder')}
                         value={customerName}
                         onChangeText={setCustomerName}
                         autoCapitalize="words"
                     />
                     <TextMalet style={styles.editHint}>
-                        Solo se corrige el nombre: los importes y las líneas del recibo no cambian.
-                        La corrección queda auditada.
+                        {t('receiptScreen.editHint')}
                     </TextMalet>
-                    <Button text="Guardar" onPress={saveCustomer} loading={savingCustomer} />
+                    <Button text={t('common:actions.save')} onPress={saveCustomer} loading={savingCustomer} />
                 </View>
             </ModalOptions>
         </LayoutAuthenticated>

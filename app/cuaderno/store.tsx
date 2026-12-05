@@ -11,6 +11,7 @@ import {
     Users,
 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Animated, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import LayoutAuthenticated, {
     LAYOUT_HORIZONTAL_PADDING,
@@ -46,15 +47,15 @@ const SCREEN_PADDING = 4;
 /** Sangrado de la cabecera: compensa el layout + el padding de esta pantalla. */
 const HEADER_BLEED = LAYOUT_HORIZONTAL_PADDING + SCREEN_PADDING;
 
-const TABS: { value: Tab; label: string; icon: LucideIcon }[] = [
-    { value: 'ventas', label: 'Ventas', icon: ShoppingCart },
-    { value: 'facturas', label: 'Facturas', icon: FileText },
-    { value: 'recibos', label: 'Recibos', icon: ReceiptText },
-    { value: 'productos', label: 'Productos', icon: Package },
-    { value: 'pagos', label: 'Métodos de cobro', icon: CreditCard },
-    { value: 'clientes', label: 'Clientes', icon: Users },
-    { value: 'miembros', label: 'Miembros', icon: UserCheck },
-    { value: 'ajustes', label: 'Ajustes', icon: Settings },
+const TABS: { value: Tab; labelKey: string; icon: LucideIcon }[] = [
+    { value: 'ventas', labelKey: 'tabs.sales', icon: ShoppingCart },
+    { value: 'facturas', labelKey: 'tabs.invoices', icon: FileText },
+    { value: 'recibos', labelKey: 'tabs.receipts', icon: ReceiptText },
+    { value: 'productos', labelKey: 'tabs.products', icon: Package },
+    { value: 'pagos', labelKey: 'tabs.payments', icon: CreditCard },
+    { value: 'clientes', labelKey: 'tabs.customers', icon: Users },
+    { value: 'miembros', labelKey: 'tabs.members', icon: UserCheck },
+    { value: 'ajustes', labelKey: 'tabs.settings', icon: Settings },
 ];
 
 /**
@@ -62,6 +63,7 @@ const TABS: { value: Tab; label: string; icon: LucideIcon }[] = [
  * (ventas, productos, cobros, miembros y ajustes).
  */
 export default function StorePanelScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId } = useLocalSearchParams<{ store: string }>();
     const loading = useSalesModuleStore((s) => s.loading);
     const error = useSalesModuleStore((s) => s.error);
@@ -95,8 +97,8 @@ export default function StorePanelScreen() {
     }, [storeId, enterStore]);
 
     useEffect(() => {
-        if (error) Alert.alert('Malet | Error', error);
-    }, [error]);
+        if (error) Alert.alert(t('common.errorTitle'), error);
+    }, [error, t]);
 
     const memberCount = currentStore?.member_count ?? members.length;
 
@@ -134,15 +136,15 @@ export default function StorePanelScreen() {
                     style={styles.tabsScroll}
                     contentContainerStyle={styles.tabsRow}
                 >
-                    {TABS.map((t) => {
-                        const active = t.value === tab;
-                        const Icon = t.icon;
+                    {TABS.map((tabItem) => {
+                        const active = tabItem.value === tab;
+                        const Icon = tabItem.icon;
                         return (
                             <TouchableOpacity
-                                key={t.value}
-                                onLayout={onChipLayout(t.value)}
+                                key={tabItem.value}
+                                onLayout={onChipLayout(tabItem.value)}
                                 style={[styles.tab, active && styles.tabActive]}
-                                onPress={() => selectTab(t.value)}
+                                onPress={() => selectTab(tabItem.value)}
                             >
                                 <View style={styles.tabContent}>
                                     <Icon
@@ -152,7 +154,7 @@ export default function StorePanelScreen() {
                                     <TextMalet
                                         style={[styles.tabText, active && styles.tabTextActive]}
                                     >
-                                        {t.label}
+                                        {t(tabItem.labelKey)}
                                     </TextMalet>
                                 </View>
                             </TouchableOpacity>

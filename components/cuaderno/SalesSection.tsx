@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { Plus, ShoppingCart } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -24,6 +25,7 @@ const DASHBOARD_SALES_LIMIT = 10;
  * Va dentro del panel de tienda (app/cuaderno/store.tsx).
  */
 export default function SalesSection({ storeId }: { storeId: string }) {
+    const { t } = useTranslation('sales');
     const sales = useSalesModuleStore((s) => s.sales);
     /** Scroll de la lista: minimiza la cabecera del panel. */
     const headerScroll = useStoreHeaderScroll();
@@ -38,7 +40,7 @@ export default function SalesSection({ storeId }: { storeId: string }) {
     const header = (
         <View style={styles.header}>
             <Button
-                text="Nueva venta"
+                text={t('salesSection.newSale')}
                 icon={<Plus size={14} color="#fff" />}
                 style={styles.newSaleBtn}
                 onPress={() =>
@@ -48,7 +50,7 @@ export default function SalesSection({ storeId }: { storeId: string }) {
             <SalesFiltersBar />
             <SummaryCards />
             <SeriesChartCard />
-            <SectionTitle icon={ShoppingCart}>Ventas</SectionTitle>
+            <SectionTitle icon={ShoppingCart}>{t('salesSection.sectionTitle')}</SectionTitle>
         </View>
     );
 
@@ -93,9 +95,9 @@ export default function SalesSection({ storeId }: { storeId: string }) {
                     <ListRowsSkeleton rows={4} />
                 ) : (
                     <View style={styles.empty}>
-                        <TextMalet style={styles.emptyTitle}>Aún no hay ventas</TextMalet>
+                        <TextMalet style={styles.emptyTitle}>{t('salesSection.emptyTitle')}</TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            Registra tu primera venta con el botón “Nueva venta”.
+                            {t('salesSection.emptyText')}
                         </TextMalet>
                     </View>
                 )
@@ -103,7 +105,7 @@ export default function SalesSection({ storeId }: { storeId: string }) {
             ListFooterComponent={
                 visibleSales.length > 0 ? (
                     <Button
-                        text="Ver todas las ventas"
+                        text={t('salesSection.viewAll')}
                         onPress={() =>
                             router.push({
                                 pathname: '/cuaderno/sales',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { TouchableOpacity, View } from 'react-native';
 import { SearchX, Users } from 'lucide-react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -11,6 +12,7 @@ interface EmptyStateProps {
 }
 
 export const EmptyState = ({ search, onClearSearch }: EmptyStateProps) => {
+    const { t } = useTranslation('sharedAccounts');
     const term = (search ?? '').trim();
     const hasSearch = term.length > 0;
 
@@ -24,16 +26,16 @@ export const EmptyState = ({ search, onClearSearch }: EmptyStateProps) => {
                 )}
             </View>
             <TextMalet style={styles.title}>
-                {hasSearch ? 'Sin resultados' : 'No hay S-Accounts'}
+                {hasSearch ? t('empty.noResultsTitle') : t('empty.noAccountsTitle')}
             </TextMalet>
             <TextMalet style={styles.subtitle}>
                 {hasSearch
-                    ? `No encontramos cuentas para “${term}”. Prueba con otro nombre, identificación o correo.`
-                    : 'Comienza vinculando y organizando cuentas compartidas.'}
+                    ? t('empty.noResultsSubtitle', { term })
+                    : t('empty.noAccountsSubtitle')}
             </TextMalet>
             {hasSearch && onClearSearch && (
                 <TouchableOpacity style={styles.action} onPress={onClearSearch}>
-                    <TextMalet style={styles.actionText}>Limpiar búsqueda</TextMalet>
+                    <TextMalet style={styles.actionText}>{t('empty.clearSearch')}</TextMalet>
                 </TouchableOpacity>
             )}
         </View>

@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import {
@@ -25,14 +26,15 @@ interface SaleRowProps {
  * (el `onPress` del padre se memoiza con `useCallback`).
  */
 function SaleRow({ sale, paymentMethodName, currency, onPress }: SaleRowProps) {
+    const { t } = useTranslation('sales');
     const items = sale.items ?? [];
     const first = items[0];
     const extra = items.length - 1;
     const units = saleUnits(sale);
-    const baseName = first?.name ?? first?.product_name ?? 'Producto';
+    const baseName = first?.name ?? first?.product_name ?? t('common.productFallback');
     const title =
         extra > 0
-            ? `${baseName} +${extra} ${extra === 1 ? 'producto' : 'productos'}`
+            ? `${baseName} ${t('saleRow.productExtra', { count: extra })}`
             : baseName;
     const hasReference =
         sale.reference_currency != null && sale.reference_amount != null;
@@ -47,7 +49,7 @@ function SaleRow({ sale, paymentMethodName, currency, onPress }: SaleRowProps) {
                 <TextMalet style={styles.rowSub} numberOfLines={1}>
                     {formatSaleDate(sale.sold_at)}
                     {paymentMethodName ? ` · ${paymentMethodName}` : ''}
-                    {extra > 0 ? ` · ${units} uds` : ''}
+                    {extra > 0 ? ` · ${t('common.unitsShort', { count: units })}` : ''}
                 </TextMalet>
             </View>
 

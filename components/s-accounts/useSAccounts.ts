@@ -1,14 +1,17 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Share } from 'react-native';
 import { router } from 'expo-router';
 import { useSharedAccountStore } from '@/shared/stores/useSharedAccountStore';
 import { useToastStore } from '@/shared/stores/useToastStore';
+import { formatNumber } from '@/shared/i18n/format';
 import { SharedAccount } from '@/shared/entities/SharedAccount';
 
 /** Espera a que el usuario deje de escribir antes de consultar al backend. */
 const SEARCH_DEBOUNCE_MS = 320;
 
 export const useSAccounts = () => {
+    const { t } = useTranslation('sharedAccounts');
     const {
         fetchSharedAccounts,
         fetchRemovedSharedAccounts,
@@ -86,15 +89,15 @@ export const useSAccounts = () => {
     const handleDelete = (id: string) => {
         const toastId = useToastStore.getState().add({
             type: 'info',
-            message: '¿Eliminar cuenta compartida?',
-            actionLabel: 'Eliminar',
+            message: t('toasts.confirmDelete'),
+            actionLabel: t('details.delete'),
             onAction: async () => {
-                useToastStore.getState().update(toastId, { type: 'loading', message: 'Eliminando...', actionLabel: undefined });
+                useToastStore.getState().update(toastId, { type: 'loading', message: t('toasts.deleting'), actionLabel: undefined });
                 const success = await deleteSharedAccount(id);
                 if (success) {
-                    useToastStore.getState().update(toastId, { type: 'success', message: 'Cuenta eliminada', duration: 2000, actionLabel: undefined });
+                    useToastStore.getState().update(toastId, { type: 'success', message: t('toasts.deleted'), duration: 2000, actionLabel: undefined });
                 } else {
-                    useToastStore.getState().update(toastId, { type: 'error', message: 'Error al eliminar', duration: 3000, actionLabel: undefined });
+                    useToastStore.getState().update(toastId, { type: 'error', message: t('toasts.deleteError'), duration: 3000, actionLabel: undefined });
                 }
                 setModalVisible(false);
             },
@@ -111,11 +114,11 @@ export const useSAccounts = () => {
         useToastStore.getState().add({
             type: success ? 'success' : 'error',
             message: success
-                ? `“${account.name}” se restauró.`
-                : 'No pudimos restaurar la cuenta.',
+                ? t('toasts.restored', { name: account.name })
+                : t('toasts.restoreError'),
             duration: success ? 2200 : 3200,
         });
-    }, [busyRemovedId, restoreSharedAccount]);
+    }, [busyRemovedId, restoreSharedAccount, t]);
 
     const runHardDelete = useCallback(async (account: SharedAccount) => {
         if (busyRemovedId) return;
@@ -127,30 +130,30 @@ export const useSAccounts = () => {
         useToastStore.getState().add({
             type: success ? 'success' : 'error',
             message: success
-                ? `“${account.name}” se eliminó definitivamente.`
-                : 'No pudimos eliminar definitivamente la cuenta.',
+                ? t('toasts.hardDeleted', { name: account.name })
+                : t('toasts.hardDeleteError'),
             duration: success ? 2200 : 3200,
         });
-    }, [busyRemovedId, hardDeleteSharedAccount]);
+    }, [busyRemovedId, hardDeleteSharedAccount, t]);
 
     /** Dos confirmaciones explícitas antes de borrar de forma irreversible. */
     const handleHardDelete = useCallback((account: SharedAccount) => {
         Alert.alert(
-            'Eliminar definitivamente',
-            `“${account.name}” se borrará para siempre.`,
+            t('alerts.hardDeleteTitle'),
+            t('alerts.hardDeleteMessage', { name: account.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('alerts.cancel'), style: 'cancel' },
                 {
-                    text: 'Continuar',
+                    text: t('alerts.continue'),
                     style: 'destructive',
                     onPress: () => {
                         Alert.alert(
-                            'Última confirmación',
-                            'Esta acción no se puede deshacer.',
+                            t('alerts.lastConfirmTitle'),
+                            t('alerts.lastConfirmMessage'),
                             [
-                                { text: 'Cancelar', style: 'cancel' },
+                                { text: t('alerts.cancel'), style: 'cancel' },
                                 {
-                                    text: 'Eliminar definitivamente',
+                                    text: t('alerts.hardDelete'),
                                     style: 'destructive',
                                     onPress: () => void runHardDelete(account),
                                 },
@@ -160,18 +163,24 @@ export const useSAccounts = () => {
                 },
             ]
         );
-    }, [runHardDelete]);
+    }, [runHardDelete, t]);
 
     const handleShare = async () => {
         if (!selectedAccount) return;
 
-        let message = `*Detalles de Pago - Malet*\n\n`;
-        message += `Para: ${selectedAccount.name}\n`;
-        if (selectedAccount.account_id) message += `ID de Cuenta: ${selectedAccount.account_id}\n`;
-        message += `Documento: ${selectedAccount.identification_number}\n`;
+        let message = `${t('share.header')}\n\n`;
+        message += `${t('share.for', { name: selectedAccount.name })}\n`;
+        if (selectedAccount.account_id) {
+            message += `${t('share.accountId', { id: selectedAccount.account_id })}\n`;
+        }
+        message += `${t('share.document', { doc: selectedAccount.identification_number })}\n`;
 
         if (shareAmount.trim()) {
-            message += `\n*Monto a pagar: ${Number(shareAmount).toFixed(2)}*\n`;
+            const amount = formatNumber(Number(shareAmount), {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+            message += `\n${t('share.amount', { amount })}\n`;
         }
 
         try {

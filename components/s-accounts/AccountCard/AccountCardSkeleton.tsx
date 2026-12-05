@@ -7,8 +7,7 @@ interface AccountCardSkeletonProps {
     delay?: number;
 }
 
-export const AccountCardSkeleton = memo(({ delay = 0 }: AccountCardSkeletonProps) => {
-    const fadeAnim = useRef(new Animated.Value(0)).current;
+export const AccountCardSkeleton = memo(({ delay = 0 }: AccountCardSkeletonProps) => {    const fadeAnim = useRef(new Animated.Value(0)).current;
 
     useEffect(() => {
         const timeout = setTimeout(() => {
@@ -34,3 +33,5 @@ export const AccountCardSkeleton = memo(({ delay = 0 }: AccountCardSkeletonProps
         </Animated.View>
     );
 });
+
+AccountCardSkeleton.displayName = 'AccountCardSkeleton';

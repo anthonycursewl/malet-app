@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Plus, ScanLine } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -25,6 +26,7 @@ import {
  * respaldo cuando no hay foto o la imagen no carga.
  */
 function StoreRow({ store, onPress }: { store: SalesStore; onPress: () => void }) {
+    const { t } = useTranslation('sales');
     const [failed, setFailed] = useState({ avatar: false, banner: false });
     const avatarUrl = failed.avatar ? null : storePhotoUrl(store, 'avatar', 'small');
     // El banner ocupa casi todo el ancho de la tarjeta: necesita la resolución
@@ -74,8 +76,8 @@ function StoreRow({ store, onPress }: { store: SalesStore; onPress: () => void }
                     style={[styles.storeSub, bannerUrl ? styles.storeSubOnBanner : null]}
                 >
                     {store.member_count != null
-                        ? `${store.member_count} ${store.member_count === 1 ? 'miembro' : 'miembros'}`
-                        : 'Miembro activo'}
+                        ? t('common.memberCount', { count: store.member_count })
+                        : t('stores.activeMember')}
                     {' · '}
                     {store.currency ?? 'Bs'}
                 </TextMalet>
@@ -93,6 +95,7 @@ function StoreRow({ store, onPress }: { store: SalesStore; onPress: () => void }
  * Lista de tiendas del Cuaderno de Ventas: crear, entrar y escanear invitaciones QR.
  */
 export default function CuadernoVentasScreen() {
+    const { t } = useTranslation('sales');
     const stores = useSalesModuleStore((s) => s.stores);
     const storesLoading = useSalesModuleStore((s) => s.storesLoading);
     const error = useSalesModuleStore((s) => s.error);
@@ -109,13 +112,13 @@ export default function CuadernoVentasScreen() {
     }, [loadStores]);
 
     useEffect(() => {
-        if (error) Alert.alert('Malet | Error', error);
-    }, [error]);
+        if (error) Alert.alert(t('common.errorTitle'), error);
+    }, [error, t]);
 
     const submitCreate = async () => {
         const trimmed = name.trim();
         if (!trimmed) {
-            notify('error', 'Escribe el nombre de la tienda.');
+            notify('error', t('stores.nameRequired'));
             return;
         }
         setCreating(true);
@@ -128,7 +131,7 @@ export default function CuadernoVentasScreen() {
         setName('');
         setCurrency('Bs');
         setModalOpen(false);
-        notify('success', 'Tienda creada.');
+        notify('success', t('stores.created'));
     };
 
     const renderStore = ({ item }: { item: SalesStore }) => (
@@ -144,27 +147,27 @@ export default function CuadernoVentasScreen() {
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <CuadernoHeader
-                    title="Malet Sales"
-                    subtitle="Tiendas, productos, cobros y ventas"
+                    title={t('stores.title')}
+                    subtitle={t('stores.subtitle')}
                     style={styles.header}
                 />
 
                 <View style={styles.actionsRow}>
                     <Button
-                        text="Escanear QR"
+                        text={t('stores.scanQr')}
                         icon={<ScanLine size={14} color="#fff" />}
                         style={styles.actionBtn}
                         onPress={() => router.push('/cuaderno/scan' as any)}
                     />
                     <Button
-                        text="Nueva tienda"
+                        text={t('stores.newStore')}
                         icon={<Plus size={14} color="#fff" />}
                         style={styles.actionBtn}
                         onPress={() => setModalOpen(true)}
                     />
                 </View>
 
-                <TextMalet style={styles.sectionTitle}>Mis tiendas</TextMalet>
+                <TextMalet style={styles.sectionTitle}>{t('stores.myStores')}</TextMalet>
 
                 {storesLoading && stores.length === 0 ? (
                     <StoresSkeleton />
@@ -183,10 +186,9 @@ export default function CuadernoVentasScreen() {
                         refreshing={storesLoading && stores.length > 0}
                         ListEmptyComponent={
                             <View style={styles.empty}>
-                                <TextMalet style={styles.emptyTitle}>Aún no tienes tiendas</TextMalet>
+                                <TextMalet style={styles.emptyTitle}>{t('stores.emptyTitle')}</TextMalet>
                                 <TextMalet style={styles.emptyText}>
-                                    Crea una tienda o escanea el QR de invitación de un dueño para
-                                    empezar.
+                                    {t('stores.emptyText')}
                                 </TextMalet>
                             </View>
                         }
@@ -195,17 +197,17 @@ export default function CuadernoVentasScreen() {
             </View>
 
             <ModalOptions visible={modalOpen} onClose={() => setModalOpen(false)} heightRatio={0.55}>
-                <TextMalet style={styles.modalTitle}>Nueva tienda</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('stores.createTitle')}</TextMalet>
                 <View style={styles.modalBody}>
                     <InputField
-                        label="Nombre de la tienda"
-                        placeholder="Ej: Panadería La Espiga"
+                        label={t('stores.nameLabel')}
+                        placeholder={t('stores.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoCapitalize="words"
                     />
                     <View style={styles.currencyGroup}>
-                        <TextMalet style={styles.currencyLabel}>Moneda</TextMalet>
+                        <TextMalet style={styles.currencyLabel}>{t('stores.currency')}</TextMalet>
                         <View style={styles.currencyRow}>
                             {STORE_CURRENCIES.map((c) => {
                                 const active = c === currency;
@@ -228,14 +230,13 @@ export default function CuadernoVentasScreen() {
                             })}
                         </View>
                         <TextMalet style={styles.modalHint}>
-                            Todos los montos de la tienda se mostrarán en esta moneda y no hay
-                            conversión entre ellas.
+                            {t('stores.currencyHint')}
                         </TextMalet>
                     </View>
                     <TextMalet style={styles.modalHint}>
-                        Quedarás como dueño y miembro activo de la tienda.
+                        {t('stores.ownerHint')}
                     </TextMalet>
-                    <Button text="Crear tienda" onPress={submitCreate} loading={creating} />
+                    <Button text={t('stores.create')} onPress={submitCreate} loading={creating} />
                 </View>
             </ModalOptions>
         </LayoutAuthenticated>

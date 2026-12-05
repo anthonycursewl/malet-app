@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CreditCard } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -19,6 +20,7 @@ type ModalState = { mode: 'create' } | { mode: 'edit'; method: PaymentMethod } |
  * soft-delete con "Deshacer" y hard-delete (solo el creador).
  */
 export default function PaymentMethodsSection() {
+    const { t } = useTranslation('sales');
     const user = useAuthStore((s) => s.user);
     const paymentMethods = useSalesModuleStore((s) => s.paymentMethods);
     const paymentMethodsLoading = useSalesModuleStore((s) => s.paymentMethodsLoading);
@@ -50,7 +52,7 @@ export default function PaymentMethodsSection() {
         if (!modal) return;
         const trimmed = name.trim();
         if (!trimmed) {
-            notify('error', 'Escribe un nombre para el método de cobro.');
+            notify('error', t('paymentMethods.nameRequired'));
             return;
         }
         setSaving(true);
@@ -64,7 +66,7 @@ export default function PaymentMethodsSection() {
             return;
         }
         setModal(null);
-        notify('success', modal.mode === 'create' ? 'Método de cobro creado.' : 'Método de cobro actualizado.');
+        notify('success', modal.mode === 'create' ? t('paymentMethods.created') : t('paymentMethods.updated'));
     };
 
     const toggleActive = async (method: PaymentMethod) => {
@@ -79,21 +81,21 @@ export default function PaymentMethodsSection() {
             return;
         }
         setModal(null);
-        notifyUndo('Método de cobro eliminado', async () => {
+        notifyUndo(t('paymentMethods.deleted'), async () => {
             const restoreErr = await restorePaymentMethod(method.id);
             if (restoreErr) notify('error', restoreErr);
-            else notify('success', 'Método de cobro restaurado.');
+            else notify('success', t('paymentMethods.restored'));
         });
     };
 
     const confirmHardDelete = (method: PaymentMethod) => {
         Alert.alert(
-            'Eliminar definitivamente',
-            `¿Eliminar "${method.name}" para siempre? Las ventas que lo referencien pueden impedirlo (409).`,
+            t('paymentMethods.deleteTitle'),
+            t('paymentMethods.deleteMessage', { name: method.name }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Eliminar',
+                    text: t('common:actions.delete'),
                     style: 'destructive',
                     onPress: async () => {
                         const err = await hardDeletePaymentMethod(method.id);
@@ -102,7 +104,7 @@ export default function PaymentMethodsSection() {
                             return;
                         }
                         setModal(null);
-                        notify('success', 'Método de cobro eliminado definitivamente.');
+                        notify('success', t('paymentMethods.deletedPermanent'));
                     },
                 },
             ]
@@ -115,26 +117,25 @@ export default function PaymentMethodsSection() {
     return (
         <View style={styles.wrap}>
             <TextMalet style={styles.description}>
-                Formas de cobro aceptadas en la tienda. Desactivarlos no borra las ventas que ya los
-                usan.
+                {t('paymentMethods.description')}
             </TextMalet>
 
             <Button
-                text="Nuevo método de cobro"
+                text={t('paymentMethods.new')}
                 icon={<TextMalet style={styles.plus}>＋</TextMalet>}
                 style={styles.newBtn}
                 onPress={openCreate}
             />
 
-            <SectionTitle icon={CreditCard}>Métodos de cobro</SectionTitle>
+            <SectionTitle icon={CreditCard}>{t('paymentMethods.title')}</SectionTitle>
 
             {paymentMethodsLoading && paymentMethods.length === 0 ? (
                 <PaymentMethodsSkeleton />
             ) : paymentMethods.length === 0 ? (
                 <View style={styles.empty}>
-                    <TextMalet style={styles.emptyTitle}>Aún no hay métodos de cobro</TextMalet>
+                    <TextMalet style={styles.emptyTitle}>{t('paymentMethods.emptyTitle')}</TextMalet>
                     <TextMalet style={styles.emptyText}>
-                        Crea efectivo, transferencia, tarjeta, etc.
+                        {t('paymentMethods.emptyText')}
                     </TextMalet>
                 </View>
             ) : (
@@ -151,7 +152,9 @@ export default function PaymentMethodsSection() {
                                     {m.name}
                                 </TextMalet>
                                 <TextMalet style={styles.rowSub}>
-                                    {m.active ? 'Activo' : 'Inactivo'} · toca para editar
+                                    {t('paymentMethods.statusTap', {
+                                        status: m.active ? t('paymentMethods.active') : t('paymentMethods.inactive'),
+                                    })}
                                 </TextMalet>
                             </View>
                             <Switch
@@ -167,13 +170,13 @@ export default function PaymentMethodsSection() {
 
             <ModalOptions visible={modal !== null} onClose={() => setModal(null)} heightRatio={modalRatio}>
                 <TextMalet style={styles.modalTitle}>
-                    {modal?.mode === 'edit' ? 'Editar método de cobro' : 'Nuevo método de cobro'}
+                    {modal?.mode === 'edit' ? t('paymentMethods.editTitle') : t('paymentMethods.createTitle')}
                 </TextMalet>
 
                 <View style={styles.modalBody}>
                     <InputField
-                        label="Nombre"
-                        placeholder="Ej: Efectivo, Pago Móvil"
+                        label={t('paymentMethods.name')}
+                        placeholder={t('paymentMethods.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoCapitalize="sentences"
@@ -182,9 +185,9 @@ export default function PaymentMethodsSection() {
                     {editing && (
                         <View style={styles.activeRow}>
                             <View style={{ flex: 1 }}>
-                                <TextMalet style={styles.inputLabel}>Estado</TextMalet>
+                                <TextMalet style={styles.inputLabel}>{t('paymentMethods.status')}</TextMalet>
                                 <TextMalet style={styles.rowSub}>
-                                    {editing.active ? 'Disponible para nuevas ventas' : 'Oculto al registrar ventas'}
+                                    {editing.active ? t('paymentMethods.available') : t('paymentMethods.hidden')}
                                 </TextMalet>
                             </View>
                             <Switch
@@ -197,7 +200,7 @@ export default function PaymentMethodsSection() {
                     )}
 
                     <Button
-                        text={modal?.mode === 'edit' ? 'Guardar cambios' : 'Crear método'}
+                        text={modal?.mode === 'edit' ? t('paymentMethods.saveChanges') : t('paymentMethods.create')}
                         onPress={save}
                         loading={saving}
                         style={styles.saveBtn}
@@ -206,14 +209,14 @@ export default function PaymentMethodsSection() {
                     {editing && (
                         <View style={styles.dangerZone}>
                             <Button
-                                text="Eliminar método de cobro"
+                                text={t('paymentMethods.delete')}
                                 onPress={() => softDelete(editing)}
                                 labelStyle={styles.dangerLabel}
                                 style={styles.dangerBtn}
                             />
                             {canHardDelete && (
                                 <Button
-                                    text="Eliminar definitivamente"
+                                    text={t('paymentMethods.deletePermanently')}
                                     onPress={() => confirmHardDelete(editing)}
                                     labelStyle={styles.dangerLabel}
                                     style={styles.dangerBtn}

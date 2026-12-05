@@ -1,7 +1,8 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Alert, Platform } from 'react-native';
-import { Invoice, InvoiceStatus, StoreCurrency, invoiceStatusLabel } from '@/shared/entities/SalesModule';
+import i18n from '@/shared/i18n';
+import { Invoice, InvoiceStatus, StoreCurrency } from '@/shared/entities/SalesModule';
 import { formatMoney, formatSaleDate } from './format';
 import { getReceiptLogoUri, RECEIPT_LOGO_FALLBACK_URL } from './receiptPdf';
 
@@ -90,31 +91,31 @@ export function buildInvoiceHtml(
         </tr>`,
               )
               .join('')
-        : `<tr><td colspan="4" class="empty">Esta factura no tiene conceptos registrados.</td></tr>`;
+        : `<tr><td colspan="4" class="empty">${esc(i18n.t('sales:pdf.invoice.noConcepts'))}</td></tr>`;
 
-    const status = invoiceStatusLabel(invoice.status);
+    const status = i18n.t(`sales:invoiceStatus.${invoice.status}`);
     const statusColor = STATUS_COLOR[invoice.status] ?? '#6b7280';
 
     return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${i18n.language?.toLowerCase().startsWith('es') ? 'es' : 'en'}">
 <head><meta charset="utf-8" /><style>${INVOICE_CSS}</style></head>
 <body>
   <div class="header">
     <div>
-      <div class="doc-title">Factura
+      <div class="doc-title">${esc(i18n.t('sales:pdf.invoice.title'))}
         <span class="status" style="color:${statusColor};background:${statusColor}18">${esc(status)}</span>
       </div>
       <div class="meta">
-        <span class="meta-label">Número de factura</span>&nbsp;
+        <span class="meta-label">${esc(i18n.t('sales:pdf.invoice.number'))}</span>&nbsp;
         <span class="meta-value">${esc(invoice.number)}</span>
       </div>
       <div class="meta">
-        <span class="meta-label">Fecha de emisión</span>&nbsp;
+        <span class="meta-label">${esc(i18n.t('sales:pdf.invoice.issuedAt'))}</span>&nbsp;
         <span class="meta-value">${esc(formatSaleDate(invoice.issued_at))}</span>
       </div>
       ${
           invoice.due_at
-              ? `<div class="meta"><span class="meta-label">Vence</span>&nbsp;<span class="meta-value">${esc(formatSaleDate(invoice.due_at))}</span></div>`
+              ? `<div class="meta"><span class="meta-label">${esc(i18n.t('sales:pdf.invoice.due'))}</span>&nbsp;<span class="meta-value">${esc(formatSaleDate(invoice.due_at))}</span></div>`
               : ''
       }
     </div>
@@ -123,18 +124,18 @@ export function buildInvoiceHtml(
 
   <div class="divider"></div>
 
-  <div class="billing-label">Facturar a</div>
-  <div class="billing-name">${esc(invoice.customer_name?.trim() || 'Cliente no especificado')}</div>
+  <div class="billing-label">${esc(i18n.t('sales:pdf.billTo'))}</div>
+  <div class="billing-name">${esc(invoice.customer_name?.trim() || i18n.t('sales:pdf.unspecifiedCustomer'))}</div>
   <div class="billing-store">${esc(storeName)}</div>
   ${issuerLines}
 
   <table>
     <thead>
       <tr>
-        <th>Descripción</th>
-        <th class="center" style="width:42px">Cant.</th>
-        <th class="num" style="width:96px">Precio unitario</th>
-        <th class="num" style="width:96px">Importe</th>
+        <th>${esc(i18n.t('sales:pdf.description'))}</th>
+        <th class="center" style="width:42px">${esc(i18n.t('sales:pdf.qtyShort'))}</th>
+        <th class="num" style="width:96px">${esc(i18n.t('sales:pdf.unitPrice'))}</th>
+        <th class="num" style="width:96px">${esc(i18n.t('sales:pdf.amount'))}</th>
       </tr>
     </thead>
     <tbody>${lineRows}</tbody>
@@ -142,18 +143,18 @@ export function buildInvoiceHtml(
 
   <div class="totals">
     <div class="totals-row">
-      <span class="totals-label">Subtotal</span>
+      <span class="totals-label">${esc(i18n.t('sales:pdf.subtotal'))}</span>
       <span class="totals-value">${esc(formatMoney(invoice.subtotal, currency))}</span>
     </div>
     <div class="totals-row">
-      <span class="totals-label">Total</span>
+      <span class="totals-label">${esc(i18n.t('sales:pdf.total'))}</span>
       <span class="totals-value">${esc(formatMoney(invoice.total, currency))}</span>
     </div>
   </div>
 
-  ${invoice.notes ? `<div class="notes-title">Notas</div><div class="notes">${esc(invoice.notes)}</div>` : ''}
+  ${invoice.notes ? `<div class="notes-title">${esc(i18n.t('sales:pdf.invoice.notes'))}</div><div class="notes">${esc(invoice.notes)}</div>` : ''}
 
-  <div class="footer">Documento generado por Malet · Breadriuss</div>
+  <div class="footer">${esc(i18n.t('sales:pdf.generatedBy'))}</div>
 </body>
 </html>`;
 }
@@ -173,15 +174,15 @@ export async function shareInvoicePdf(data: InvoicePdfData): Promise<{ error: st
 
         await Sharing.shareAsync(uri, {
             mimeType: 'application/pdf',
-            dialogTitle: `Factura ${data.invoice.number}`,
+            dialogTitle: i18n.t('sales:pdf.shareInvoice', { number: data.invoice.number }),
             UTI: 'com.adobe.pdf',
         });
 
         return { error: null };
     } catch (e: any) {
-        const message = e?.message ?? 'No se pudo generar el PDF de la factura.';
+        const message = e?.message ?? i18n.t('sales:pdf.invoiceError');
         if (!message.includes('did not share')) {
-            Alert.alert('Malet | Error', message);
+            Alert.alert(i18n.t('sales:common.errorTitle'), message);
             return { error: message };
         }
         return { error: null };

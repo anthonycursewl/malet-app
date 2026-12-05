@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { Link2, UserPlus, Users } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -19,6 +20,7 @@ const UUID_PATTERN =
 
 /** Sección "Clientes": buscador con paginación keyset, alta y vínculo por ID. */
 export default function CustomersSection({ storeId }: { storeId: string }) {
+    const { t } = useTranslation('sales');
     const customers = useSalesModuleStore((s) => s.customers);
     /** Scroll de la lista: minimiza la cabecera del panel. */
     const headerScroll = useStoreHeaderScroll();
@@ -50,7 +52,7 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
     const handleCreate = async () => {
         const trimmed = name.trim();
         if (!trimmed) {
-            notify('error', 'Escribe el nombre del cliente.');
+            notify('error', t('customersSection.nameRequired'));
             return;
         }
         setSaving(true);
@@ -67,8 +69,8 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
         notify(
             'success',
             linkedExisting
-                ? 'Ese teléfono ya existía: se vinculó el cliente.'
-                : 'Cliente creado.'
+                ? t('customersSection.createdExisting')
+                : t('customersSection.created')
         );
         setName('');
         setPhone('');
@@ -80,11 +82,11 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
         const id = linkId.trim();
         setLinkError(null);
         if (!id) {
-            setLinkError('Pega el ID del cliente que quieres vincular.');
+            setLinkError(t('customersSection.pasteId'));
             return;
         }
         if (!UUID_PATTERN.test(id)) {
-            setLinkError('El ID no tiene un formato válido. Debe ser un UUID.');
+            setLinkError(t('customersSection.invalidId'));
             return;
         }
         setLinking(true);
@@ -95,7 +97,7 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
             notify('error', err);
             return;
         }
-        notify('success', 'Cliente vinculado a la tienda.');
+        notify('success', t('customersSection.linked'));
         setLinkId('');
         setLinkOpen(false);
     };
@@ -103,13 +105,12 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
     const header = (
         <View style={styles.header}>
             <TextMalet style={styles.description}>
-                Cartera de la tienda. Un mismo cliente puede estar en varias tiendas sin
-                duplicar datos.
+                {t('customersSection.description')}
             </TextMalet>
 
             <InputField
-                label="Buscar"
-                placeholder="Nombre, teléfono o email"
+                label={t('customersSection.search')}
+                placeholder={t('customersSection.searchPlaceholder')}
                 value={search}
                 onChangeText={setSearch}
                 autoCapitalize="none"
@@ -117,12 +118,12 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
 
             <View style={styles.actions}>
                 <Button
-                    text="Nuevo cliente"
+                    text={t('customersSection.newCustomer')}
                     icon={<UserPlus size={15} color="#fff" />}
                     onPress={() => setCreateOpen(true)}
                 />
                 <Button
-                    text="Vincular ID"
+                    text={t('customersSection.linkId')}
                     icon={<Link2 size={14} color="#fff" />}
                     onPress={() => {
                         setLinkId('');
@@ -133,7 +134,7 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
             </View>
 
             <SectionTitle icon={Users}>
-                Clientes {customers.length > 0 ? `(${customers.length})` : ''}
+                {t('customersSection.title')} {customers.length > 0 ? `(${customers.length})` : ''}
             </SectionTitle>
         </View>
     );
@@ -159,7 +160,7 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
                     {item.name}
                 </TextMalet>
                 <TextMalet style={styles.rowSub} numberOfLines={1}>
-                    {item.phone || item.email || 'Sin contacto'}
+                    {item.phone || item.email || t('common.noContact')}
                 </TextMalet>
             </View>
             <TextMalet style={styles.chevron}>›</TextMalet>
@@ -187,12 +188,12 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
                     ) : (
                         <View style={styles.empty}>
                             <TextMalet style={styles.emptyTitle}>
-                                {search.trim() ? 'Sin resultados' : 'Aún no hay clientes'}
+                                {search.trim() ? t('customersSection.noResultsTitle') : t('customersSection.emptyTitle')}
                             </TextMalet>
                             <TextMalet style={styles.emptyText}>
                                 {search.trim()
-                                    ? 'Prueba con otro término.'
-                                    : 'Crea tu primer cliente para asociarlo a las ventas.'}
+                                    ? t('customersSection.noResultsText')
+                                    : t('customersSection.emptyText')}
                             </TextMalet>
                         </View>
                     )
@@ -206,45 +207,44 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
 
             {/* Alta de cliente */}
             <ModalOptions visible={createOpen} onClose={() => setCreateOpen(false)} heightRatio={0.62}>
-                <TextMalet style={styles.modalTitle}>Nuevo cliente</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('customersSection.newCustomerTitle')}</TextMalet>
                 <View style={styles.modalBody}>
                     <InputField
-                        label="Nombre"
-                        placeholder="Ej: Ana Pérez"
+                        label={t('customersSection.name')}
+                        placeholder={t('customersSection.namePlaceholder')}
                         value={name}
                         onChangeText={setName}
                         autoCapitalize="words"
                     />
                     <InputField
-                        label="Teléfono (opcional)"
-                        placeholder="Ej: 0414-1234567"
+                        label={t('customersSection.phoneOptional')}
+                        placeholder={t('customersSection.phonePlaceholder')}
                         value={phone}
                         onChangeText={setPhone}
                         keyboardType="phone-pad"
                     />
                     <InputField
-                        label="Email (opcional)"
-                        placeholder="Ej: ana@correo.com"
+                        label={t('customersSection.emailOptional')}
+                        placeholder={t('customersSection.emailPlaceholder')}
                         value={email}
                         onChangeText={setEmail}
                         autoCapitalize="none"
                         keyboardType="email-address"
                     />
                     <TextMalet style={styles.modalHint}>
-                        Si el teléfono ya existe en alguna de tus tiendas, se vincula ese cliente
-                        en vez de crear uno repetido.
+                        {t('customersSection.createHint')}
                     </TextMalet>
-                    <Button text="Crear cliente" onPress={handleCreate} loading={saving} />
+                    <Button text={t('customersSection.create')} onPress={handleCreate} loading={saving} />
                 </View>
             </ModalOptions>
 
             {/* Vínculo por ID (compartir entre tiendas) */}
             <ModalOptions visible={linkOpen} onClose={() => setLinkOpen(false)} heightRatio={0.45}>
-                <TextMalet style={styles.modalTitle}>Vincular cliente por ID</TextMalet>
+                <TextMalet style={styles.modalTitle}>{t('customersSection.linkTitle')}</TextMalet>
                 <View style={styles.modalBody}>
                     <InputField
-                        label="ID del cliente"
-                        placeholder="Pega el ID (UUID)"
+                        label={t('customersSection.customerId')}
+                        placeholder={t('customersSection.idPlaceholder')}
                         value={linkId}
                         onChangeText={(text) => {
                             setLinkId(text);
@@ -254,9 +254,9 @@ export default function CustomersSection({ storeId }: { storeId: string }) {
                         error={linkError ?? undefined}
                     />
                     <TextMalet style={styles.modalHint}>
-                        Úsalo para compartir un cliente que ya existe en otra tienda.
+                        {t('customersSection.linkHint')}
                     </TextMalet>
-                    <Button text="Vincular" onPress={handleLink} loading={linking} />
+                    <Button text={t('customersSection.link')} onPress={handleLink} loading={linking} />
                 </View>
             </ModalOptions>
         </View>

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import QRCode from 'react-native-qrcode-svg';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -19,6 +20,7 @@ const ROTATION_MS = 45000;
  * automáticamente cada ~45 s como WhatsApp Web y permite revocarlo.
  */
 export default function StoreInviteScreen() {
+    const { t } = useTranslation('sales');
     const { store: storeId } = useLocalSearchParams<{ store: string }>();
     const currentStore = useSalesModuleStore((s) => s.currentStore);
     const generateInvite = useSalesModuleStore((s) => s.generateInvite);
@@ -36,12 +38,12 @@ export default function StoreInviteScreen() {
         const { invite: newInvite, error } = await generateInvite(storeId);
         setBusy(false);
         if (error || !newInvite) {
-            setErrorMsg(error ?? 'No se pudo generar la invitación.');
+            setErrorMsg(error ?? t('invite.generatingError'));
             return;
         }
         setInvite(newInvite);
         setSecondsLeft(secondsUntil(newInvite.expires_at));
-    }, [storeId, generateInvite]);
+    }, [storeId, generateInvite, t]);
 
     // Generar al abrir
     useEffect(() => {
@@ -52,7 +54,7 @@ export default function StoreInviteScreen() {
             if (!mounted) return;
             setBusy(false);
             if (res.error || !res.invite) {
-                setErrorMsg(res.error ?? 'No se pudo generar la invitación.');
+                setErrorMsg(res.error ?? t('invite.generatingError'));
                 return;
             }
             setInvite(res.invite);
@@ -61,7 +63,7 @@ export default function StoreInviteScreen() {
         return () => {
             mounted = false;
         };
-    }, [storeId, generateInvite]);
+    }, [storeId, generateInvite, t]);
 
     // Conteo regresivo de vigencia (el valor inicial se calcula al generar)
     useEffect(() => {
@@ -89,7 +91,7 @@ export default function StoreInviteScreen() {
             return;
         }
         setInvite(null);
-        notify('info', 'Código revocado.');
+        notify('info', t('invite.revokedToast'));
     };
 
     const urgent = invite != null && secondsLeft <= 15;
@@ -98,8 +100,10 @@ export default function StoreInviteScreen() {
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <CuadernoHeader
-                    title="Invitar con QR"
-                    subtitle={`${currentStore?.name ?? 'Tu tienda'} · Solo el dueño puede generar invitaciones`}
+                    title={t('invite.title')}
+                    subtitle={t('invite.subtitle', {
+                        store: currentStore?.name ?? t('invite.yourStore'),
+                    })}
                     photo={storePhotoUrl(currentStore, 'avatar', 'medium')}
                     style={styles.headerSpacing}
                 />
@@ -125,15 +129,15 @@ export default function StoreInviteScreen() {
                                 <TextMalet
                                     style={[styles.expiryText, urgent && styles.expiryTextUrgent]}
                                 >
-                                    Expira en {secondsLeft}s · se renueva solo
+                                    {t('invite.expires', { seconds: secondsLeft })}
                                 </TextMalet>
                             </View>
                         </>
                     ) : (
                         <View style={styles.revokedBox}>
-                            <TextMalet style={styles.revokedTitle}>Código revocado</TextMalet>
+                            <TextMalet style={styles.revokedTitle}>{t('invite.revokedTitle')}</TextMalet>
                             <TextMalet style={styles.revokedText}>
-                                Genera uno nuevo para poder invitar.
+                                {t('invite.revokedText')}
                             </TextMalet>
                         </View>
                     )}
@@ -142,20 +146,19 @@ export default function StoreInviteScreen() {
                 {errorMsg && <TextMalet style={styles.error}>{errorMsg}</TextMalet>}
 
                 <TextMalet style={styles.hint}>
-                    La otra persona abre “Escanear QR” en Malet Sales, apunta a este código
-                    y acepta la invitación. Cada rotación invalida los códigos anteriores.
+                    {t('invite.hint')}
                 </TextMalet>
 
                 <View style={styles.actions}>
                     <Button
-                        text={invite ? 'Rotar ahora' : 'Generar código'}
+                        text={invite ? t('invite.rotateNow') : t('invite.generateCode')}
                         onPress={generate}
                         loading={busy}
                         style={styles.actionBtn}
                     />
                     {invite && (
                         <Button
-                            text="Revocar código"
+                            text={t('invite.revokeCode')}
                             onPress={handleRevoke}
                             style={styles.revokeBtn}
                             labelStyle={styles.revokeLabel}
