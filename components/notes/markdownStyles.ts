@@ -155,7 +155,9 @@ export const markdownStyles = StyleSheet.create({
         paddingHorizontal: 10,
     },
     image: {
-        width: '100%',
+        // Sin width/height explícitos: `react-native-fit-image` calcula el
+        // tamaño a partir de la imagen. Si se define solo uno, lanza
+        // "size props must be present none or both of width and height".
         borderRadius: 8,
         marginVertical: 8,
     },
