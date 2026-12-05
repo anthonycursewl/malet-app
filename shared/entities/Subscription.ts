@@ -12,17 +12,14 @@ export type BillingCycle = 'weekly' | 'monthly' | 'quarterly' | 'yearly';
 
 export type SubscriptionStatus = 'active' | 'paused' | 'cancelled';
 
-/** Categorías sugeridas por la app. El backend acepta cualquier texto. */
+/** Categorías cerradas del contrato. El backend rechaza cualquier otra. */
 export const SUBSCRIPTION_CATEGORY_VALUES = [
-  'entertainment',
-  'music',
+  'streaming',
   'software',
+  'gym',
+  'music',
   'cloud',
   'education',
-  'health',
-  'fitness',
-  'utilities',
-  'shopping',
   'other',
 ] as const;
 
@@ -35,17 +32,23 @@ export interface SubscriptionCategoryOption {
 }
 
 export const SUBSCRIPTION_CATEGORIES: SubscriptionCategoryOption[] = [
-  { value: 'entertainment', icon: 'film' },
-  { value: 'music', icon: 'music' },
+  { value: 'streaming', icon: 'film' },
   { value: 'software', icon: 'monitor' },
+  { value: 'gym', icon: 'activity' },
+  { value: 'music', icon: 'music' },
   { value: 'cloud', icon: 'cloud' },
   { value: 'education', icon: 'book-open' },
-  { value: 'health', icon: 'heart' },
-  { value: 'fitness', icon: 'activity' },
-  { value: 'utilities', icon: 'zap' },
-  { value: 'shopping', icon: 'shopping-bag' },
   { value: 'other', icon: 'grid' },
 ];
+
+/** Valores antiguos de la app que ya no acepta el backend. */
+const LEGACY_CATEGORY_ALIASES: Record<string, SubscriptionCategory> = {
+  entertainment: 'streaming',
+  health: 'gym',
+  fitness: 'gym',
+  utilities: 'software',
+  shopping: 'other',
+};
 
 export const BILLING_CYCLES: BillingCycle[] = [
   'weekly',
@@ -280,8 +283,9 @@ export function getCategoryOption(
   category?: string | null
 ): SubscriptionCategoryOption {
   const normalized = (category ?? '').trim().toLowerCase();
+  const value = LEGACY_CATEGORY_ALIASES[normalized] ?? normalized;
   return (
-    SUBSCRIPTION_CATEGORIES.find((option) => option.value === normalized) ??
+    SUBSCRIPTION_CATEGORIES.find((option) => option.value === value) ??
     SUBSCRIPTION_CATEGORIES[SUBSCRIPTION_CATEGORIES.length - 1]
   );
 }

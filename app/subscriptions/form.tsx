@@ -1,13 +1,13 @@
 import { InputField } from '@/components/AddWallet/InputField';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
+import CategorySelect from '@/components/subscriptions/CategorySelect';
 import SubscriptionIcon from '@/components/subscriptions/SubscriptionIcon';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { currencies } from '@/shared/entities/Currencies';
 import {
   BILLING_CYCLES,
   BillingCycle,
-  SUBSCRIPTION_CATEGORIES,
   SUBSCRIPTION_MAX_ALERT_DAYS,
   SubscriptionCategory,
   SubscriptionInput,
@@ -76,7 +76,7 @@ function initialFormState(): FormState {
   });
   return {
     name: '',
-    category: 'entertainment',
+    category: 'streaming',
     plan: '',
     amount: '',
     currency: 'USD',
@@ -466,34 +466,13 @@ export default function SubscriptionFormScreen() {
             autoCapitalize="sentences"
           />
 
-          <TextMalet style={styles.fieldLabel}>{t('form.category.label')}</TextMalet>
-          <View style={styles.chipGrid}>
-            {SUBSCRIPTION_CATEGORIES.map((option) => {
-              const selected = form.category === option.value;
-              return (
-                <TouchableOpacity
-                  key={option.value}
-                  style={[styles.chip, selected && styles.chipActive]}
-                  onPress={() => updateField('category', option.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={t(`category.${option.value}`)}
-                >
-                  <Feather
-                    name={
-                      option.icon as React.ComponentProps<typeof Feather>['name']
-                    }
-                    size={13}
-                    color={selected ? '#ffffff' : '#52525b'}
-                  />
-                  <TextMalet
-                    style={[styles.chipText, selected && styles.chipTextActive]}
-                  >
-                    {t(`category.${option.value}`)}
-                  </TextMalet>
-                </TouchableOpacity>
-              );
-            })}
+          <View style={styles.categoryField}>
+            <CategorySelect
+              label={t('form.category.label')}
+              value={form.category}
+              onChange={(value) => updateField('category', value)}
+              disabled={saving}
+            />
           </View>
 
           <InputField
@@ -831,10 +810,7 @@ const styles = StyleSheet.create({
     color: 'rgba(0,0,0,0.6)',
     letterSpacing: 0.3,
   },
-  chipGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7,
+  categoryField: {
     marginBottom: 14,
   },
   chipRow: {

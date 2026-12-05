@@ -41,15 +41,12 @@
     "cancelled": "Cancelled"
   },
   "category": {
-    "entertainment": "Entertainment",
-    "music": "Music",
+    "streaming": "Streaming",
     "software": "Software",
+    "gym": "Gym",
+    "music": "Music",
     "cloud": "Cloud",
     "education": "Education",
-    "health": "Health",
-    "fitness": "Fitness",
-    "utilities": "Utilities",
-    "shopping": "Shopping",
     "other": "Other"
   },
   "form": {
@@ -63,7 +60,10 @@
       "placeholder": "Netflix, Spotify, iCloud…"
     },
     "category": {
-      "label": "Category"
+      "label": "Category",
+      "pickerTitle": "Category",
+      "pickerDescription": "Choose the category that best describes the subscription.",
+      "selected": "selected"
     },
     "plan": {
       "label": "Plan",
