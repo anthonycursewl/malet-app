@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
-    InteractionManager,
     StyleSheet,
     TouchableOpacity,
     View,
@@ -70,14 +69,38 @@ export default function NotesListScreen() {
     useEffect(() => {
         if (!notesLoaded) return;
 
-        const task = InteractionManager.runAfterInteractions(() => {
+        let cancelled = false;
+        const run = () => {
+            if (cancelled) return;
             router.prefetch('/notes/help' as any);
             router.prefetch('/notes/graph' as any);
             router.prefetch('/notes/shared' as any);
             router.prefetch('/notes/trash' as any);
-        });
+        };
 
-        return () => task.cancel();
+        const idleGlobal = globalThis as typeof globalThis & {
+            requestIdleCallback?: (
+                callback: () => void,
+                options?: { timeout?: number },
+            ) => number;
+            cancelIdleCallback?: (handle: number) => void;
+        };
+
+        let cancel: () => void;
+        if (typeof idleGlobal.requestIdleCallback === 'function') {
+            const handle = idleGlobal.requestIdleCallback(run, {
+                timeout: 800,
+            });
+            cancel = () => idleGlobal.cancelIdleCallback?.(handle);
+        } else {
+            const handle = setTimeout(run, 0);
+            cancel = () => clearTimeout(handle);
+        }
+
+        return () => {
+            cancelled = true;
+            cancel();
+        };
     }, [notesLoaded]);
 
     useEffect(() => {
