@@ -22,6 +22,7 @@ import esPublicNotes from './locales/es/publicNotes.json';
 import esSales from './locales/es/sales.json';
 import esSettings from './locales/es/settings.json';
 import esSharedAccounts from './locales/es/sharedAccounts.json';
+import esSubscriptions from './locales/es/subscriptions.json';
 import esTags from './locales/es/tags.json';
 import esTools from './locales/es/tools.json';
 import esUpdates from './locales/es/updates.json';
@@ -46,6 +47,7 @@ import enPublicNotes from './locales/en/publicNotes.json';
 import enSales from './locales/en/sales.json';
 import enSettings from './locales/en/settings.json';
 import enSharedAccounts from './locales/en/sharedAccounts.json';
+import enSubscriptions from './locales/en/subscriptions.json';
 import enTags from './locales/en/tags.json';
 import enTools from './locales/en/tools.json';
 import enUpdates from './locales/en/updates.json';
@@ -74,6 +76,7 @@ export const NAMESPACES = [
   'errors',
   'sharedAccounts',
   'accounts',
+  'subscriptions',
   'tags',
   'tools',
   'garzon',
@@ -101,6 +104,7 @@ export const resources = {
     errors: esErrors,
     sharedAccounts: esSharedAccounts,
     accounts: esAccount,
+    subscriptions: esSubscriptions,
     tags: esTags,
     tools: esTools,
     garzon: esGarzon,
@@ -126,6 +130,7 @@ export const resources = {
     errors: enErrors,
     sharedAccounts: enSharedAccounts,
     accounts: enAccount,
+    subscriptions: enSubscriptions,
     tags: enTags,
     tools: enTools,
     garzon: enGarzon,

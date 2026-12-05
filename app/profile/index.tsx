@@ -170,6 +170,13 @@ export default function ProfileView() {
                 onPress: () => router.push("/notes" as any),
             },
             {
+                id: "subscriptions",
+                icon: "repeat" as const,
+                title: t('index.options.subscriptions.title'),
+                subtitle: t('index.options.subscriptions.subtitle'),
+                onPress: () => router.push("/subscriptions" as any),
+            },
+            {
                 id: "updates",
                 icon: "bell" as const,
                 title: t('index.options.updates.title'),

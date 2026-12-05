@@ -1,0 +1,179 @@
+{
+  "list": {
+    "title": "Subscriptions",
+    "add": "New subscription",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "paused": "Paused",
+      "cancelled": "Cancelled"
+    },
+    "count_one": "{{count}} subscription",
+    "count_other": "{{count}} subscriptions",
+    "upcomingTitle": "Upcoming charges",
+    "upcomingSubtitle": "Within the next {{days}} days",
+    "upcomingToday": "Charges today",
+    "upcomingIn_one": "In {{count}} day",
+    "upcomingIn_other": "In {{count}} days",
+    "alertBadge": "Charge alert",
+    "nextCharge": "Next charge",
+    "dueToday": "Charges today",
+    "dueIn_one": "In {{count}} day",
+    "dueIn_other": "In {{count}} days",
+    "overdue_one": "{{count}} day ago",
+    "overdue_other": "{{count}} days ago",
+    "emptyTitle": "No subscriptions",
+    "emptySubtitle": "Add your recurring payments so you never miss a charge.",
+    "emptyFilter": "No subscriptions in this filter.",
+    "errorLoading": "Subscriptions could not be loaded.",
+    "retry": "Retry",
+    "open": "Open subscription {{name}}"
+  },
+  "cycle": {
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "yearly": "Yearly"
+  },
+  "status": {
+    "active": "Active",
+    "paused": "Paused",
+    "cancelled": "Cancelled"
+  },
+  "category": {
+    "entertainment": "Entertainment",
+    "music": "Music",
+    "software": "Software",
+    "cloud": "Cloud",
+    "education": "Education",
+    "health": "Health",
+    "fitness": "Fitness",
+    "utilities": "Utilities",
+    "shopping": "Shopping",
+    "other": "Other"
+  },
+  "form": {
+    "createTitle": "New subscription",
+    "editTitle": "Edit subscription",
+    "sectionGeneral": "General details",
+    "sectionBilling": "Billing",
+    "sectionAlerts": "Reminders",
+    "name": {
+      "label": "Name",
+      "placeholder": "Netflix, Spotify, iCloud…"
+    },
+    "category": {
+      "label": "Category"
+    },
+    "plan": {
+      "label": "Plan",
+      "placeholder": "Premium, Family, 1 TB…",
+      "optional": "Optional"
+    },
+    "amount": {
+      "label": "Amount",
+      "placeholder": "0.00"
+    },
+    "currency": {
+      "label": "Currency"
+    },
+    "cycle": {
+      "label": "Billing cycle"
+    },
+    "activationDate": {
+      "label": "Activation date"
+    },
+    "billingDay": {
+      "label": "Billing day",
+      "placeholder": "1",
+      "hint": "Day of the month when it is charged (1–31)."
+    },
+    "nextChargeDate": {
+      "label": "Next charge",
+      "hint": "You can adjust it manually."
+    },
+    "autoRenew": {
+      "label": "Auto-renewal",
+      "hint": "The subscription renews automatically."
+    },
+    "alertDays": {
+      "label": "Reminder days",
+      "hint": "We will remind you this many days before the charge."
+    },
+    "notes": {
+      "label": "Notes",
+      "placeholder": "Details, linked account, payment method…",
+      "optional": "Optional"
+    },
+    "icon": {
+      "label": "Icon",
+      "pick": "Choose image",
+      "change": "Change image",
+      "remove": "Remove icon",
+      "uploading": "Uploading icon…"
+    },
+    "submitCreate": "Create subscription",
+    "submitSave": "Save changes",
+    "saving": "Saving…",
+    "errors": {
+      "nameRequired": "Name is required.",
+      "amountInvalid": "Enter an amount greater than zero.",
+      "billingDayInvalid": "Billing day must be between 1 and 31.",
+      "alertDaysInvalid": "Reminder days must be between 0 and 60.",
+      "dateRequired": "Select a valid date.",
+      "saveFailed": "The subscription could not be saved.",
+      "loadFailed": "The subscription could not be loaded."
+    },
+    "alerts": {
+      "permissionTitle": "Permission required",
+      "permissionMessage": "We need access to your gallery to choose the icon.",
+      "errorTitle": "Error",
+      "notFoundTitle": "Subscription not found",
+      "notFoundMessage": "It may have been deleted. Go back to the list."
+    }
+  },
+  "detail": {
+    "title": "Subscription",
+    "notFound": "We could not find this subscription.",
+    "notFoundHint": "It may have been deleted.",
+    "edit": "Edit",
+    "markCharged": "Mark as charged",
+    "markingCharged": "Marking…",
+    "pause": "Pause",
+    "activate": "Activate",
+    "delete": "Delete",
+    "restore": "Restore",
+    "restoring": "Restoring…",
+    "statusLabel": "Status",
+    "amountLabel": "Amount",
+    "nextChargeLabel": "Next charge",
+    "activationLabel": "Activation",
+    "billingDayLabel": "Billing day",
+    "autoRenewLabel": "Auto-renewal",
+    "alertDaysLabel": "Reminder days",
+    "notesLabel": "Notes",
+    "lastChargedLabel": "Last charge",
+    "createdLabel": "Created",
+    "updatedLabel": "Updated",
+    "planLabel": "Plan",
+    "yes": "Yes",
+    "no": "No",
+    "daysBefore_one": "{{count}} day before",
+    "daysBefore_other": "{{count}} days before",
+    "never": "Never",
+    "deleteTitle": "Delete subscription",
+    "deleteMessage": "Are you sure you want to delete “{{name}}”?",
+    "deleteConfirm": "Delete",
+    "deleteError": "The subscription could not be deleted.",
+    "actionError": "The action could not be completed.",
+    "markChargedSuccess": "Charge recorded. Next charge: {{date}}.",
+    "restoreSuccess": "Subscription restored.",
+    "statusChanged": "Status updated.",
+    "errorTitle": "Error"
+  },
+  "notifications": {
+    "channelName": "Subscriptions",
+    "title": "Upcoming charge: {{name}}",
+    "body": "{{amount}} will be charged on {{date}}."
+  }
+}

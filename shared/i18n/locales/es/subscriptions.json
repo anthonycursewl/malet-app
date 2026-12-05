@@ -1,0 +1,179 @@
+{
+  "list": {
+    "title": "Suscripciones",
+    "add": "Nueva suscripción",
+    "filter": {
+      "all": "Todas",
+      "active": "Activas",
+      "paused": "Pausadas",
+      "cancelled": "Canceladas"
+    },
+    "count_one": "{{count}} suscripción",
+    "count_other": "{{count}} suscripciones",
+    "upcomingTitle": "Próximos cobros",
+    "upcomingSubtitle": "En los próximos {{days}} días",
+    "upcomingToday": "Cobra hoy",
+    "upcomingIn_one": "En {{count}} día",
+    "upcomingIn_other": "En {{count}} días",
+    "alertBadge": "Aviso de cobro",
+    "nextCharge": "Próximo cobro",
+    "dueToday": "Cobra hoy",
+    "dueIn_one": "En {{count}} día",
+    "dueIn_other": "En {{count}} días",
+    "overdue_one": "Hace {{count}} día",
+    "overdue_other": "Hace {{count}} días",
+    "emptyTitle": "Sin suscripciones",
+    "emptySubtitle": "Agrega tus pagos recurrentes para no olvidar ningún cobro.",
+    "emptyFilter": "No hay suscripciones en este filtro.",
+    "errorLoading": "No se pudieron cargar las suscripciones.",
+    "retry": "Reintentar",
+    "open": "Abrir suscripción {{name}}"
+  },
+  "cycle": {
+    "weekly": "Semanal",
+    "monthly": "Mensual",
+    "quarterly": "Trimestral",
+    "yearly": "Anual"
+  },
+  "status": {
+    "active": "Activa",
+    "paused": "Pausada",
+    "cancelled": "Cancelada"
+  },
+  "category": {
+    "entertainment": "Entretenimiento",
+    "music": "Música",
+    "software": "Software",
+    "cloud": "Nube",
+    "education": "Educación",
+    "health": "Salud",
+    "fitness": "Fitness",
+    "utilities": "Servicios",
+    "shopping": "Compras",
+    "other": "Otra"
+  },
+  "form": {
+    "createTitle": "Nueva suscripción",
+    "editTitle": "Editar suscripción",
+    "sectionGeneral": "Datos generales",
+    "sectionBilling": "Facturación",
+    "sectionAlerts": "Avisos",
+    "name": {
+      "label": "Nombre",
+      "placeholder": "Netflix, Spotify, iCloud…"
+    },
+    "category": {
+      "label": "Categoría"
+    },
+    "plan": {
+      "label": "Plan",
+      "placeholder": "Premium, Familiar, 1 TB…",
+      "optional": "Opcional"
+    },
+    "amount": {
+      "label": "Importe",
+      "placeholder": "0,00"
+    },
+    "currency": {
+      "label": "Moneda"
+    },
+    "cycle": {
+      "label": "Ciclo de cobro"
+    },
+    "activationDate": {
+      "label": "Fecha de activación"
+    },
+    "billingDay": {
+      "label": "Día de corte",
+      "placeholder": "1",
+      "hint": "Día del mes en que se cobra (1–31)."
+    },
+    "nextChargeDate": {
+      "label": "Próximo cobro",
+      "hint": "Puedes ajustarlo manualmente."
+    },
+    "autoRenew": {
+      "label": "Auto-renovación",
+      "hint": "La suscripción se renueva automáticamente."
+    },
+    "alertDays": {
+      "label": "Días de aviso",
+      "hint": "Te avisaremos este número de días antes del cobro."
+    },
+    "notes": {
+      "label": "Notas",
+      "placeholder": "Detalles, cuenta asociada, método de pago…",
+      "optional": "Opcional"
+    },
+    "icon": {
+      "label": "Icono",
+      "pick": "Elegir imagen",
+      "change": "Cambiar imagen",
+      "remove": "Quitar icono",
+      "uploading": "Subiendo icono…"
+    },
+    "submitCreate": "Crear suscripción",
+    "submitSave": "Guardar cambios",
+    "saving": "Guardando…",
+    "errors": {
+      "nameRequired": "El nombre es obligatorio.",
+      "amountInvalid": "Ingresa un importe mayor que cero.",
+      "billingDayInvalid": "El día de corte debe estar entre 1 y 31.",
+      "alertDaysInvalid": "Los días de aviso deben estar entre 0 y 60.",
+      "dateRequired": "Selecciona una fecha válida.",
+      "saveFailed": "No se pudo guardar la suscripción.",
+      "loadFailed": "No se pudo cargar la suscripción."
+    },
+    "alerts": {
+      "permissionTitle": "Permiso necesario",
+      "permissionMessage": "Necesitamos acceso a tu galería para elegir el icono.",
+      "errorTitle": "Error",
+      "notFoundTitle": "Suscripción no encontrada",
+      "notFoundMessage": "Puede que se haya eliminado. Vuelve al listado."
+    }
+  },
+  "detail": {
+    "title": "Suscripción",
+    "notFound": "No encontramos esta suscripción.",
+    "notFoundHint": "Puede que se haya eliminado.",
+    "edit": "Editar",
+    "markCharged": "Marcar cobrada",
+    "markingCharged": "Marcando…",
+    "pause": "Pausar",
+    "activate": "Activar",
+    "delete": "Eliminar",
+    "restore": "Restaurar",
+    "restoring": "Restaurando…",
+    "statusLabel": "Estado",
+    "amountLabel": "Importe",
+    "nextChargeLabel": "Próximo cobro",
+    "activationLabel": "Activación",
+    "billingDayLabel": "Día de corte",
+    "autoRenewLabel": "Auto-renovación",
+    "alertDaysLabel": "Días de aviso",
+    "notesLabel": "Notas",
+    "lastChargedLabel": "Último cobro",
+    "createdLabel": "Creada",
+    "updatedLabel": "Actualizada",
+    "planLabel": "Plan",
+    "yes": "Sí",
+    "no": "No",
+    "daysBefore_one": "{{count}} día antes",
+    "daysBefore_other": "{{count}} días antes",
+    "never": "Nunca",
+    "deleteTitle": "Eliminar suscripción",
+    "deleteMessage": "¿Seguro que quieres eliminar «{{name}}»?",
+    "deleteConfirm": "Eliminar",
+    "deleteError": "No se pudo eliminar la suscripción.",
+    "actionError": "No se pudo completar la acción.",
+    "markChargedSuccess": "Cobro registrado. Próximo cobro: {{date}}.",
+    "restoreSuccess": "Suscripción restaurada.",
+    "statusChanged": "Estado actualizado.",
+    "errorTitle": "Error"
+  },
+  "notifications": {
+    "channelName": "Suscripciones",
+    "title": "Cobro próximo: {{name}}",
+    "body": "Se cobrarán {{amount}} el {{date}}."
+  }
+}

@@ -34,6 +34,10 @@
         "title": "Notes",
         "subtitle": "Notion-style Markdown"
       },
+      "subscriptions": {
+        "title": "Subscriptions",
+        "subtitle": "Recurring payments and alerts"
+      },
       "updates": {
         "title": "What's new",
         "subtitle": "Latest updates"
