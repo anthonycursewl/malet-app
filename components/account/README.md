@@ -35,6 +35,6 @@ no hace falta duplicarlos en la pantalla.
 ## Flujo del backend
 
 `DELETE /users/me` requiere JWT, es idempotente, anonimiza el perfil, revoca
-tokens y elimina notas/gimnasio/tareas. Las ventas y registros contables se
+tokens y elimina notas/tareas. Las ventas y registros contables se
 conservan sin datos de contacto directos por obligación legal. La página web
 pública equivalente es `/account-deletion`.

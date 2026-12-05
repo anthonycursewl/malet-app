@@ -65,7 +65,6 @@ eas build -p android --profile production
    - Financial features: es una app de **gestión personal/contable**, no ofrece
      productos financieros, préstamos ni criptoactivos. Responder el
      cuestionario en consecuencia.
-   - Health: la sección de gimnasio es opcional y no es un producto sanitario.
 
 ## 3. Play App Signing
 

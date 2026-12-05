@@ -12,7 +12,6 @@ import { useShoppingListStore } from "./useShoppingListStore";
 import { useTagStore } from "./useTagStore";
 import { useToastStore } from "./useToastStore";
 import { useWalletStore } from "./useWalletStore";
-import { useGymStore } from "./useGymStore";
 import { useAnalyticsStore } from "./useAnalyticsStore";
 import { normalizeUserVerification } from "../utils/userVerification";
 import { sessionEpoch } from "../session/epoch";
@@ -76,7 +75,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             const normalized = normalizeUserVerification(user);
             if (state.user.id !== normalized.id) {
                 // Datos estrictamente ligados al usuario anterior.
-                useGymStore.getState().reset();
                 useAnalyticsStore.getState().reset();
                 useShoppingListStore.setState({
                     items: [],
@@ -210,7 +208,6 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
             useTagStore.getState().clearTags();
             useSharedAccountStore.getState().logoutSharedAccount();
             useShoppingListStore.setState({ items: [], loaded: false });
-            useGymStore.getState().reset();
             useAnalyticsStore.getState().reset();
         } catch (e) {
             console.error('[auth.logout] cleanup failed:', e);

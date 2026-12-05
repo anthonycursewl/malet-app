@@ -60,11 +60,6 @@ NOTAS
 • Analítica de visitas para tus notas públicas.
 • Inserta imágenes en tus notas.
 
-GIMNASIO (OPCIONAL)
-• Crea rutinas y días de entrenamiento.
-• Registra sesiones, series y repeticiones.
-• Guarda medidas corporales y consulta tu progreso.
-
 MÁS HERRAMIENTAS
 • Lista de compras.
 • Calculadora y conversor de monedas.
@@ -100,7 +95,7 @@ Play Console permite elegir etiquetas de una lista; las más cercanas:
 Primera versión pública:
 
 ```text
-Primera versión de Malet en Google Play. Incluye finanzas personales multi-moneda, ventas y facturación para pequeños negocios, notas con Markdown y analítica, gimnasio y lista de compras.
+Primera versión de Malet en Google Play. Incluye finanzas personales multi-moneda, ventas y facturación para pequeños negocios, notas con Markdown y analítica, y lista de compras.
 ```
 
 ## Gráficos

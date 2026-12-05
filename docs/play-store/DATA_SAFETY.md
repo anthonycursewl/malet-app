@@ -13,7 +13,7 @@ la política publicada en https://app.malet.app/privacy.
 - El usuario puede **solicitar el borrado** de su cuenta y datos.
 - La cuenta es obligatoria para usar la app (login con email/contraseña o
   Google Sign-In).
-- Hay datos opcionales: gimnasio, fotos, notas públicas, clientes de ventas.
+- Hay datos opcionales: fotos, notas públicas, clientes de ventas.
 
 ## Datos que se recogen
 
@@ -23,7 +23,6 @@ la política publicada en https://app.malet.app/privacy.
 | Información personal | Foto de perfil, banner, estado de verificación | Opcional | Personalización del perfil y de la tienda | Sí: hosting/DB/almacenamiento |
 | Información financiera | Cuentas, saldos, movimientos, etiquetas, créditos y notas financieras | Sí para usar finanzas | Prestar el servicio y mostrar analíticas | Sí: hosting/DB |
 | Historial de compras / otra info financiera | Tiendas, productos, clientes, ventas, facturas, recibos, métodos de pago | Opcional (Malet Sales) | Gestión del negocio y documentos | Sí: hosting/DB/almacenamiento |
-| Salud y fitness | Rutinas, ejercicios, sesiones, medidas corporales | Opcional (Gimnasio) | Registro y progreso de entrenamiento | Sí: hosting/DB |
 | Fotos y videos | Imágenes de perfil, banner, tienda, productos y notas | Opcional | Mostrar el contenido que el usuario sube | Sí: hosting/DB/almacenamiento |
 | Mensajes | Mensajes enviados al asistente de IA | Opcional | Generar respuestas del asistente | Sí: API de Malet y proveedor de IA |
 | Contenido generado por el usuario | Notas (título, cuerpo, enlaces, visibilidad) y comparticiones | Opcional | Editor de notas, enlaces y publicación | Sí: hosting/DB; público si la nota es pública |
@@ -40,7 +39,7 @@ la política publicada en https://app.malet.app/privacy.
 
 ## Para qué se usan (finalidades Play)
 
-- **Funcionalidad de la app:** cuentas, finanzas, ventas, notas, gimnasio,
+- **Funcionalidad de la app:** cuentas, finanzas, ventas, notas,
   lista de compras, calculadora, sincronización offline.
 - **Gestión de cuentas:** registro, login, verificación de correo, perfil.
 - **Analítica:** analíticas financieras del propio usuario y estadísticas
@@ -82,7 +81,7 @@ contractuales cuando corresponde. No se comparten datos con anunciantes.
 ## Conservación
 
 - Cuenta y perfil: mientras la cuenta esté activa.
-- Notas, gimnasio, tareas y lista de compras: hasta que el usuario los borra o
+- Notas, tareas y lista de compras: hasta que el usuario los borra o
   elimina la cuenta.
 - Finanzas y ventas: los registros contables/fiscales pueden conservarse hasta
   **5 años** desde la última operación, sin datos de contacto directos cuando
@@ -95,9 +94,8 @@ contractuales cuando corresponde. No se comparten datos con anunciantes.
 ## Borrado de cuenta y datos
 
 - Página web: https://app.malet.app/account-deletion
-- In-app: Ajustes → Cuenta → Eliminar cuenta (**pendiente de implementar**;
-  ver `ACCOUNT_DELETION.md`).
-- El borrado elimina/anonimiza perfil, notas, gimnasio y sesiones; los
+- In-app: Ajustes → Cuenta → Eliminar cuenta.
+- El borrado elimina/anonimiza perfil, notas y sesiones; los
   registros financieros/fiscales que la ley obligue a conservar se mantienen
   sin datos de contacto directos.
 - También se puede solicitar por correo a privacy@malet.app.

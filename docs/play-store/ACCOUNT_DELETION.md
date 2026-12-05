@@ -29,7 +29,7 @@ de privacidad.
 
 1. **Ajustes → Cuenta → Eliminar cuenta** (texto destructivo, no oculto).
 2. Pantalla/modal con:
-   - Qué se borra: perfil, notas, gimnasio, lista de compras, sesiones,
+   - Qué se borra: perfil, notas, lista de compras, sesiones,
      membresías de tiendas.
    - Qué se conserva: registros contables/fiscales hasta 5 años sin datos de
      contacto directos.
@@ -39,7 +39,7 @@ de privacidad.
 4. Llamada al backend con el token actual. El backend debe:
    - revocar tokens/sesiones,
    - anonimizar el perfil (nombre, email, avatar, banner),
-   - eliminar notas, gimnasio, lista de compras y datos personales,
+   - eliminar notas, lista de compras y datos personales,
    - conservar únicamente los registros financieros/fiscales necesarios sin
      datos de contacto directos,
    - responder 204/200.
@@ -96,9 +96,9 @@ https://app.malet.app/account-deletion
 ```text
 Eliminar cuenta
 
-Esta acción es permanente. Se borrarán tu perfil, tus notas, tus datos de
-gimnasio, tu lista de compras y tus sesiones. También se cerrará la sesión en
-todos tus dispositivos.
+Esta acción es permanente. Se borrarán tu perfil, tus notas, tu lista de
+compras y tus sesiones. También se cerrará la sesión en todos tus
+dispositivos.
 
 Los registros de ventas, facturas y contabilidad pueden conservarse hasta 5
 años por obligaciones fiscales, sin tus datos de contacto directos.
