@@ -3,6 +3,7 @@ import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
 import PrivacyToggle from "@/components/dashboard/PrivacyToggle";
 import LastTransactions from "@/components/dashboard/LastTransactions";
 import NotesEntryCard from "@/components/notes/NotesEntryCard";
+import SubscriptionsPreview from "@/components/dashboard/SubscriptionsPreview";
 import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalAccounts from "@/components/Modals/ModalAccounts/ModalAccounts";
 import UpdatesModal from "@/components/Modals/UpdatesModal/UpdatesModal";
@@ -1029,6 +1030,9 @@ export default function Dashboard() {
                         </View>
                     )}
                 </View>
+
+                {/* Suscripciones activas y próximos cobros. */}
+                <SubscriptionsPreview />
 
                 {/* Analytics Widget */}
                 <TouchableOpacity

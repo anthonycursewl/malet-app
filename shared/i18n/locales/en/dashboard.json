@@ -57,6 +57,17 @@
   "sAccounts": {
     "more": "+{{count}} more"
   },
+  "subscriptions": {
+    "title": "Subscriptions",
+    "subtitle": "Recurring charges and upcoming alerts",
+    "active": "Active",
+    "upcoming": "Upcoming",
+    "range": "Next {{days}} days",
+    "empty": "No charges scheduled in the coming days.",
+    "more": "+{{count}} more charges",
+    "open": "Open subscriptions",
+    "openHint": "Review your active subscriptions and upcoming charges"
+  },
   "error": {
     "title": "Malet | Error"
   }

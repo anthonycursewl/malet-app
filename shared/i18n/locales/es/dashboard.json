@@ -57,6 +57,17 @@
   "sAccounts": {
     "more": "+{{count}} más"
   },
+  "subscriptions": {
+    "title": "Suscripciones",
+    "subtitle": "Cobros recurrentes y próximos avisos",
+    "active": "Activas",
+    "upcoming": "Próximos",
+    "range": "Próximos {{days}} días",
+    "empty": "No hay cobros programados en los próximos días.",
+    "more": "+{{count}} cobros más",
+    "open": "Abrir suscripciones",
+    "openHint": "Revisa tus suscripciones activas y próximos cobros"
+  },
   "error": {
     "title": "Malet | Error"
   }

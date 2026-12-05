@@ -1,4 +1,5 @@
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
+import { SkeletonBlock, SkeletonShimmer } from '@/components/cuaderno/Skeletons';
 import SubscriptionIcon from '@/components/subscriptions/SubscriptionIcon';
 import SubscriptionStatusBadge from '@/components/subscriptions/SubscriptionStatusBadge';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -20,7 +21,6 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -148,6 +148,28 @@ function SubscriptionCard({
   );
 }
 
+function SubscriptionsInitialSkeleton() {
+  return (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      <SkeletonShimmer style={styles.skeletonStack}>
+        <SkeletonBlock h={108} r={18} />
+        <View style={styles.skeletonChips}>
+          {[34, 52, 58, 68].map((width) => (
+            <SkeletonBlock key={width} w={width} h={28} r={999} />
+          ))}
+        </View>
+        {[0, 1, 2, 3].map((index) => (
+          <SkeletonBlock key={index} h={96} r={16} />
+        ))}
+      </SkeletonShimmer>
+    </ScrollView>
+  );
+}
+
 export default function SubscriptionsScreen() {
   const { t } = useTranslation('subscriptions');
   const subscriptions = useSubscriptionsStore((state) => state.subscriptions);
@@ -205,8 +227,8 @@ export default function SubscriptionsScreen() {
     router.push(`/subscriptions/${id}` as never);
   }, []);
 
-  const showInitialLoading = loading && !loaded;
   const showError = Boolean(error) && subscriptions.length === 0;
+  const showInitialLoading = !loaded && !error;
 
   return (
     <LayoutAuthenticated>
@@ -241,12 +263,7 @@ export default function SubscriptionsScreen() {
         </View>
 
         {showInitialLoading ? (
-          <View style={styles.center}>
-            <ActivityIndicator size="small" color="#0f172a" />
-            <TextMalet style={styles.centerText}>
-              {t('common:states.loading')}
-            </TextMalet>
-          </View>
+          <SubscriptionsInitialSkeleton />
         ) : (
           <ScrollView
             style={styles.scroll}
@@ -417,15 +434,13 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 32,
   },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+  skeletonStack: {
+    gap: 12,
+    paddingTop: 8,
   },
-  centerText: {
-    fontSize: 13,
-    color: '#71717a',
+  skeletonChips: {
+    flexDirection: 'row',
+    gap: 7,
   },
   errorCard: {
     marginTop: 14,
