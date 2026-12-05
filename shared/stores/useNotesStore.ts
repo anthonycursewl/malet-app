@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { Note, NoteDetail, NoteInput, NoteSummary } from '../entities/Note';
 import { notesService } from '../services/notes/notes.service';
@@ -34,6 +35,55 @@ interface SearchCacheEntry {
 const SEARCH_CACHE_TTL_MS = 30_000;
 const SEARCH_CACHE_MAX = 20;
 const searchCache = new Map<string, SearchCacheEntry>();
+
+/**
+ * Primera página persistida por usuario. Permite pintar el feed al instante
+ * tras cerrar/abrir la app mientras la red refresca en segundo plano.
+ * Solo se guarda la búsqueda vacía; las búsquedas usan la caché en memoria.
+ */
+const NOTES_PERSISTED_CACHE_TTL_MS = 15 * 60_000;
+const NOTES_FRESH_MS = 10_000;
+
+interface PersistedNotesPage {
+  data: NoteSummary[];
+  nextCursor: string | null;
+  savedAt: number;
+}
+
+const persistedNotesKey = (userId: string) => `@malet_notes_first_page_${userId}`;
+
+const readPersistedNotes = async (
+  userId: string,
+): Promise<PersistedNotesPage | null> => {
+  if (!userId) return null;
+  try {
+    const raw = await AsyncStorage.getItem(persistedNotesKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PersistedNotesPage;
+    if (
+      !Array.isArray(parsed?.data) ||
+      typeof parsed.savedAt !== 'number' ||
+      Date.now() - parsed.savedAt > NOTES_PERSISTED_CACHE_TTL_MS
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
+const writePersistedNotes = (
+  userId: string,
+  data: NoteSummary[],
+  nextCursor: string | null,
+): void => {
+  if (!userId) return;
+  const payload: PersistedNotesPage = { data, nextCursor, savedAt: Date.now() };
+  void AsyncStorage.setItem(persistedNotesKey(userId), JSON.stringify(payload)).catch(
+    () => undefined,
+  );
+};
 
 const searchCacheKey = (search: string): string => {
   const userId = useAuthStore.getState().user?.id ?? 'anon';
@@ -82,6 +132,10 @@ interface NotesStore {
   notesPagination: NotesPagination;
   search: string;
   notesError: string | null;
+  /** Última carga exitosa (para no repetirla al volver a enfocar). */
+  notesLastFetchedAt: number;
+  /** Dueño del feed actual; evita reutilizar datos al cambiar de cuenta. */
+  notesOwnerId: string | null;
 
   loadNotes: (opts?: { refresh?: boolean; useCache?: boolean }) => Promise<void>;
   refreshNotes: () => Promise<void>;
@@ -110,12 +164,31 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
   notesPagination: freshPagination(),
   search: '',
   notesError: null,
+  notesLastFetchedAt: 0,
+  notesOwnerId: null,
 
   loadNotes: async (opts) => {
     const refresh = opts?.refresh ?? false;
-    const state = get();
+    const useCache = opts?.useCache !== false;
+    let state = get();
     const requestEpoch = sessionEpoch.current();
     const requestUserId = useAuthStore.getState().user?.id ?? '';
+
+    // Si cambió la cuenta, no reutilices el feed ni la caché de frescura del
+    // usuario anterior.
+    if (state.notesOwnerId !== null && state.notesOwnerId !== requestUserId) {
+      set({
+        notes: [],
+        notesLoaded: false,
+        notesLoading: false,
+        notesLoadingMore: false,
+        notesPagination: freshPagination(),
+        notesLastFetchedAt: 0,
+        notesOwnerId: requestUserId,
+      });
+      state = get();
+    }
+
     const isPagination = !refresh && state.notes.length > 0;
 
     // Evita solapar la carga inicial/refresh con otra paginación. Un refresh
@@ -124,11 +197,24 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     if (isPagination && state.notesLoadingMore) return;
     if (!refresh && state.notesPagination.isEnd) return;
 
+    // Volver a enfocar la pantalla no debe repetir una carga recién hecha.
+    // El pull-to-refresh explícito pasa `useCache: false`.
+    if (
+      refresh &&
+      useCache &&
+      state.notesLoaded &&
+      state.notes.length > 0 &&
+      state.notesLastFetchedAt > 0 &&
+      Date.now() - state.notesLastFetchedAt < NOTES_FRESH_MS
+    ) {
+      return;
+    }
+
     const requestId = ++notesRequestSeq;
     const search = state.search.trim();
 
     // Primera página desde caché (al volver a la lista o repetir una búsqueda).
-    if (refresh && opts?.useCache !== false) {
+    if (refresh && useCache) {
       const cached = readSearchCache(search);
       if (cached) {
         set({
@@ -142,15 +228,53 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
           notesLoaded: true,
           notesLoadingMore: false,
           notesError: null,
+          notesLastFetchedAt: cached.timestamp,
+          notesOwnerId: requestUserId,
         });
         return;
+      }
+    }
+
+    // Arranque en frío: pinta la última primera página persistida mientras
+    // la red refresca en segundo plano.
+    let hasCachedPage = false;
+    if (
+      refresh &&
+      useCache &&
+      !search &&
+      !state.notesLoaded &&
+      state.notes.length === 0 &&
+      !!requestUserId
+    ) {
+      const persisted = await readPersistedNotes(requestUserId);
+      if (requestId !== notesRequestSeq) return;
+      if (
+        persisted &&
+        requestEpoch === sessionEpoch.current() &&
+        requestUserId === (useAuthStore.getState().user?.id ?? '')
+      ) {
+        hasCachedPage = true;
+        set({
+          notes: persisted.data,
+          notesPagination: {
+            ...state.notesPagination,
+            cursor: persisted.nextCursor,
+            isEnd: persisted.nextCursor === null || persisted.data.length === 0,
+          },
+          notesLoading: false,
+          notesLoaded: true,
+          notesLoadingMore: false,
+          notesError: null,
+          notesLastFetchedAt: persisted.savedAt,
+          notesOwnerId: requestUserId,
+        });
       }
     }
 
     set(
       isPagination
         ? { notesLoadingMore: true }
-        : { notesLoading: true, notesLoadingMore: false }
+        : { notesLoading: !hasCachedPage, notesLoadingMore: false }
     );
 
     try {
@@ -171,7 +295,10 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
 
       const data = response?.data ?? [];
       const nextCursor = response?.nextCursor ?? null;
-      if (refresh) writeSearchCache(search, data, nextCursor);
+      if (refresh) {
+        writeSearchCache(search, data, nextCursor);
+        if (!search) writePersistedNotes(requestUserId, data, nextCursor);
+      }
 
       set((s) => ({
         notes: refresh
@@ -186,6 +313,8 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
         notesLoaded: true,
         notesLoadingMore: false,
         notesError: null,
+        notesLastFetchedAt: Date.now(),
+        notesOwnerId: requestUserId,
       }));
     } catch (e: any) {
       if (requestId !== notesRequestSeq) return;
@@ -200,7 +329,11 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
         notesLoaded: true,
         notesLoadingMore: false,
         notesPagination: { ...s.notesPagination },
-        notesError: e?.message ?? 'Error al cargar las notas',
+        // Si había caché, el refresh falló en silencio: el usuario conserva
+        // el feed y no ve un error por una recarga en segundo plano.
+        notesError: hasCachedPage
+          ? null
+          : e?.message ?? 'Error al cargar las notas',
       }));
     }
   },
@@ -215,6 +348,9 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     set({
       search,
       notesLoadingMore: false,
+      // Fuerza la carga de la nueva búsqueda aunque el feed anterior acabe de
+      // cargarse (la comprobación de frescura es por lista actual).
+      notesLastFetchedAt: 0,
       notesPagination: { ...get().notesPagination, cursor: null, isEnd: false },
     });
     await get().loadNotes({ refresh: true });

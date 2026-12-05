@@ -17,6 +17,7 @@ import { useAccountStore } from '../shared/stores/useAccountStore';
 import { useTagStore } from '../shared/stores/useTagStore';
 import { useWalletStore } from '../shared/stores/useWalletStore';
 import { useSharedAccountStore } from '../shared/stores/useSharedAccountStore';
+import { getStoredAuthToken } from '../shared/services/auth/tokenStorage';
 import { subscribeSessionExpired } from '../shared/session/authEvents';
 SplashScreen.preventAutoHideAsync();
 
@@ -86,6 +87,9 @@ export default function RootLayout() {
         // se vuelve a suscribir si cambia alguna dependencia.
         if (!didHydrateRef.current) {
             didHydrateRef.current = true;
+            // Calienta el token antes de que Notes/Wallet disparen su primer
+            // fetch; evita una lectura de SecureStore dentro de la petición.
+            void getStoredAuthToken();
             hydrateSession();
             restoreGarzonSession();
             SplashScreen.hideAsync();

@@ -3,7 +3,14 @@ import { router, useFocusEffect } from 'expo-router';
 import { BookOpen, CircleHelp, Network, Plus, Trash2, Users } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
+import {
+    ActivityIndicator,
+    Alert,
+    InteractionManager,
+    StyleSheet,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated, {
     LAYOUT_HORIZONTAL_PADDING,
@@ -53,13 +60,20 @@ export default function NotesListScreen() {
         }, [loadNotes])
     );
 
-    // Deja listas las rutas secundarias mientras el usuario lee el feed.
+    // Deja listas las rutas secundarias después de que el feed ya pintó.
+    // Prefetcharlas al montar competía con la primera petición y el render.
     useEffect(() => {
-        router.prefetch('/notes/help' as any);
-        router.prefetch('/notes/graph' as any);
-        router.prefetch('/notes/shared' as any);
-        router.prefetch('/notes/trash' as any);
-    }, []);
+        if (!notesLoaded) return;
+
+        const task = InteractionManager.runAfterInteractions(() => {
+            router.prefetch('/notes/help' as any);
+            router.prefetch('/notes/graph' as any);
+            router.prefetch('/notes/shared' as any);
+            router.prefetch('/notes/trash' as any);
+        });
+
+        return () => task.cancel();
+    }, [notesLoaded]);
 
     useEffect(() => {
         if (!notesError) return;
@@ -242,70 +256,78 @@ export default function NotesListScreen() {
                     />
                 </View>
 
-                <FlashList
-                    style={styles.list}
-                    data={notes}
-                    keyExtractor={(item) => item.id}
-                    renderItem={renderItem}
-                    contentContainerStyle={styles.listContent}
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    keyboardDismissMode="on-drag"
-                    onEndReachedThreshold={0.4}
-                    drawDistance={480}
-                    maxItemsInRecyclePool={20}
-                    onEndReached={() => {
-                        if (
-                            notes.length > 0 &&
-                            !notesLoadingMore &&
-                            !notesLoading
-                        ) {
-                            void loadNotes({ refresh: false });
+                {!notesLoaded || (notesLoading && notes.length === 0) ? (
+                    <View style={styles.skeletonWrap}>
+                        <NoteFeedSkeleton rows={6} />
+                    </View>
+                ) : (
+                    <FlashList
+                        style={styles.list}
+                        data={notes}
+                        keyExtractor={(item) => item.id}
+                        renderItem={renderItem}
+                        contentContainerStyle={styles.listContent}
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        keyboardDismissMode="on-drag"
+                        onEndReachedThreshold={0.4}
+                        drawDistance={320}
+                        maxItemsInRecyclePool={16}
+                        onEndReached={() => {
+                            if (
+                                notes.length > 0 &&
+                                !notesLoadingMore &&
+                                !notesLoading
+                            ) {
+                                void loadNotes({ refresh: false });
+                            }
+                        }}
+                        onRefresh={() =>
+                            loadNotes({ refresh: true, useCache: false })
                         }
-                    }}
-                    onRefresh={() => loadNotes({ refresh: true, useCache: false })}
-                    refreshing={notesLoading && notes.length > 0}
-                    ListFooterComponent={
-                        notesLoadingMore ? (
-                            <View
-                                accessible
-                                accessibilityLabel={t('list.loadingMore')}
-                            >
-                                <NoteFeedSkeleton rows={2} />
-                            </View>
-                        ) : null
-                    }
-                    ListEmptyComponent={
-                        !notesLoaded || notesLoading ? (
-                            <NoteFeedSkeleton rows={6} />
-                        ) : search ? (
-                            <View style={styles.empty}>
-                                <TextMalet style={styles.emptyTitle}>
-                                    {t('list.emptySearchTitle')}
-                                </TextMalet>
-                                <TextMalet style={styles.emptyText}>
-                                    {t('list.emptySearchText', { query: search })}
-                                </TextMalet>
-                            </View>
-                        ) : (
-                            <View style={styles.empty}>
-                                <TextMalet style={styles.emptyTitle}>
-                                    {t('list.emptyTitle')}
-                                </TextMalet>
-                                <TextMalet style={styles.emptyText}>
-                                    {t('list.emptyText')}
-                                </TextMalet>
-                                <Button
-                                    text={t('list.createFirst')}
-                                    onPress={() =>
-                                        router.push('/notes/note' as any)
-                                    }
-                                    style={styles.emptyButton}
-                                />
-                            </View>
-                        )
-                    }
-                />
+                        refreshing={notesLoading && notes.length > 0}
+                        ListFooterComponent={
+                            notesLoadingMore ? (
+                                <View
+                                    accessible
+                                    accessibilityLabel={t('list.loadingMore')}
+                                >
+                                    <NoteFeedSkeleton rows={2} />
+                                </View>
+                            ) : null
+                        }
+                        ListEmptyComponent={
+                            search ? (
+                                <View style={styles.empty}>
+                                    <TextMalet style={styles.emptyTitle}>
+                                        {t('list.emptySearchTitle')}
+                                    </TextMalet>
+                                    <TextMalet style={styles.emptyText}>
+                                        {t('list.emptySearchText', {
+                                            query: search,
+                                        })}
+                                    </TextMalet>
+                                </View>
+                            ) : (
+                                <View style={styles.empty}>
+                                    <TextMalet style={styles.emptyTitle}>
+                                        {t('list.emptyTitle')}
+                                    </TextMalet>
+                                    <TextMalet style={styles.emptyText}>
+                                        {t('list.emptyText')}
+                                    </TextMalet>
+                                    <Button
+                                        text={t('list.createFirst')}
+                                        onPress={() =>
+                                            router.push('/notes/note' as any)
+                                        }
+                                        style={styles.emptyButton}
+                                    />
+                                </View>
+                            )
+                        }
+                    />
+                )}
 
                 <TouchableOpacity
                     style={styles.fab}
@@ -357,6 +379,10 @@ const styles = StyleSheet.create({
     },
     listContent: {
         paddingBottom: 110,
+    },
+    skeletonWrap: {
+        flex: 1,
+        paddingTop: 4,
     },
     empty: {
         alignItems: 'center',
