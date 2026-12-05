@@ -1,5 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { ChartColumn, ChevronRight } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 
@@ -30,12 +31,14 @@ interface NoteAnalyticsButtonProps {
 export default function NoteAnalyticsButton({
   noteId,
   isPublic = true,
-  label = 'Ver analítica',
+  label,
   variant = 'outline',
   style,
 }: NoteAnalyticsButtonProps) {
+  const { t } = useTranslation('notes');
   if (!isPublic) return null;
 
+  const text = label ?? t('analytics.viewLink');
   const solid = variant === 'solid';
 
   return (
@@ -44,13 +47,13 @@ export default function NoteAnalyticsButton({
       onPress={() => openNoteAnalytics(noteId)}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={text}
     >
       <View style={styles.iconWrap}>
         <ChartColumn size={15} color={solid ? '#ffffff' : '#333333'} />
       </View>
       <TextMalet style={[styles.label, solid && styles.labelSolid]} numberOfLines={1}>
-        {label}
+        {text}
       </TextMalet>
       <ChevronRight size={15} color={solid ? '#d9d9d9' : '#9a9a9a'} />
     </TouchableOpacity>

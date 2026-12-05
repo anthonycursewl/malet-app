@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Clock, Lock } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Image,
@@ -16,16 +17,17 @@ import NotesHeader from '@/components/notes/NotesHeader';
 import { expiryLabel } from '@/components/notes/shareUtils';
 import VerificationBadge from '@/components/shared/VerificationBadge';
 import {
-    formatNoteDate,
     noteTitle,
     PrivateNoteDetail,
 } from '@/shared/entities/Note';
+import { formatNoteDate } from '@/shared/i18n/format';
 import { notesService } from '@/shared/services/notes/notes.service';
 
 const PLACEHOLDER_AVATAR = require('@/assets/images/placeholders/placeholder_avatar.png');
 
 /** Lectura de una nota privada compartida: sin edición ni acciones de dueño. */
 export default function SharedNoteScreen() {
+    const { t } = useTranslation('notes');
     const { id } = useLocalSearchParams<{ id?: string }>();
     const [note, setNote] = useState<PrivateNoteDetail | null>(null);
     const [loading, setLoading] = useState(true);
@@ -33,7 +35,7 @@ export default function SharedNoteScreen() {
 
     const load = useCallback(async () => {
         if (!id) {
-            setError('No encontramos esta nota.');
+            setError(t('sharedNote.notFound'));
             setLoading(false);
             return;
         }
@@ -45,11 +47,11 @@ export default function SharedNoteScreen() {
         setLoading(false);
 
         if (loadError || !response) {
-            setError(loadError ?? 'No encontramos esta nota.');
+            setError(loadError ?? t('sharedNote.notFound'));
             return;
         }
         setNote(response);
-    }, [id]);
+    }, [id, t]);
 
     useFocusEffect(
         useCallback(() => {
@@ -60,15 +62,19 @@ export default function SharedNoteScreen() {
     const author = note?.author ?? null;
     const share = note?.share ?? null;
     const shareLabel =
-        share?.kind === 'link' ? 'Enlace privado' : 'Compartida contigo';
+        share?.kind === 'link'
+            ? t('sharedNote.shareLink')
+            : t('sharedNote.shareDirect');
 
     return (
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <NotesHeader
-                    title="Nota compartida"
+                    title={t('sharedNote.title')}
                     subtitle={
-                        note ? `${shareLabel} · solo lectura` : undefined
+                        note
+                            ? t('sharedNote.subtitle', { label: shareLabel })
+                            : undefined
                     }
                 />
 
@@ -76,23 +82,22 @@ export default function SharedNoteScreen() {
                     <View style={styles.center}>
                         <ActivityIndicator size="small" color="#999" />
                         <TextMalet style={styles.centerText}>
-                            Cargando nota…
+                            {t('sharedNote.loading')}
                         </TextMalet>
                     </View>
                 ) : error || !note ? (
                     <View style={styles.center}>
                         <Lock size={30} color="#c4c4c4" />
                         <TextMalet style={styles.emptyTitle}>
-                            No pudimos abrir la nota
+                            {t('sharedNote.errorTitle')}
                         </TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            {error ??
-                                'Puede que el acceso haya expirado o sido revocado.'}
+                            {error ?? t('sharedNote.errorFallback')}
                         </TextMalet>
                         <View style={styles.actions}>
-                            <Button text="Reintentar" onPress={() => void load()} />
+                            <Button text={t('sharedNote.retry')} onPress={() => void load()} />
                             <Button
-                                text="Volver"
+                                text={t('sharedNote.back')}
                                 variant="pill"
                                 onPress={() =>
                                     router.canGoBack()
@@ -130,7 +135,7 @@ export default function SharedNoteScreen() {
                                         numberOfLines={1}
                                     >
                                         {author?.name?.trim() ||
-                                            'Usuario de Malet'}
+                                            t('common:states.userFallbackLong')}
                                     </TextMalet>
                                     <VerificationBadge
                                         user={author}
@@ -138,7 +143,7 @@ export default function SharedNoteScreen() {
                                     />
                                 </View>
                                 <TextMalet style={styles.meta}>
-                                    @{author?.username ?? 'cuenta'} ·{' '}
+                                    @{author?.username ?? t('common:states.accountFallback')} ·{' '}
                                     {formatNoteDate(note.updated_at)}
                                 </TextMalet>
                             </View>
@@ -147,7 +152,7 @@ export default function SharedNoteScreen() {
                         <View style={styles.readOnlyPill}>
                             <Lock size={12} color="#6b6b6b" />
                             <TextMalet style={styles.readOnlyText}>
-                                Solo lectura
+                                {t('sharedNote.readOnly')}
                             </TextMalet>
                             {share?.expiresAt ? (
                                 <>
@@ -169,14 +174,14 @@ export default function SharedNoteScreen() {
                             />
                         ) : (
                             <TextMalet style={styles.emptyNote}>
-                                Esta nota está vacía.
+                                {t('sharedNote.empty')}
                             </TextMalet>
                         )}
 
                         {note.backlinks.length > 0 ? (
                             <View style={styles.section}>
                                 <TextMalet style={styles.sectionTitle}>
-                                    Mencionada en
+                                    {t('sharedNote.backlinks')}
                                 </TextMalet>
                                 {note.backlinks.slice(0, 6).map((backlink) => (
                                     <View
@@ -195,7 +200,7 @@ export default function SharedNoteScreen() {
                                         >
                                             {formatNoteDate(
                                                 backlink.updated_at
-                                            ) || 'Nota pública'}
+                                            ) || t('sharedNote.publicNote')}
                                         </TextMalet>
                                     </View>
                                 ))}

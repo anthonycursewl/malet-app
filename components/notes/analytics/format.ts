@@ -1,52 +1,59 @@
+import i18n from '@/shared/i18n';
+import {
+  formatDate,
+  formatNumber,
+  formatPercent,
+  getFormatLocale,
+} from '@/shared/i18n/format';
 import { parseDateKey } from './range';
 
-const DEVICE_LABELS: Record<string, string> = {
-  mobile: 'Móvil',
-  tablet: 'Tablet',
-  desktop: 'Escritorio',
-  smarttv: 'TV',
-  tv: 'TV',
-  console: 'Consola',
-  bot: 'Bot',
-  unknown: 'Desconocido',
+const DEVICE_KEYS: Record<string, string> = {
+  mobile: 'mobile',
+  tablet: 'tablet',
+  desktop: 'desktop',
+  smarttv: 'tv',
+  tv: 'tv',
+  console: 'console',
+  bot: 'bot',
+  unknown: 'unknown',
 };
 
-const EVENT_LABELS: Record<string, string> = {
-  click: 'Clic',
-  view: 'Vista',
-  scroll: 'Scroll',
-  copy: 'Copiar',
-  share: 'Compartir',
-  download: 'Descarga',
-  link: 'Enlace',
-  toggle: 'Alternar',
+const EVENT_KEYS: Record<string, string> = {
+  click: 'click',
+  view: 'view',
+  scroll: 'scroll',
+  copy: 'copy',
+  share: 'share',
+  download: 'download',
+  link: 'link',
+  toggle: 'toggle',
 };
 
-const REASON_LABELS: Record<string, string> = {
-  tor: 'Tor',
-  proxy: 'Proxy',
-  vpn: 'VPN',
-  datacenter: 'Datacenter',
-  residential_proxy: 'Proxy residencial',
-  crawler: 'Crawler',
-  abuseipdb: 'AbuseIPDB',
-  fraud_score: 'Score de fraude',
-  honeypot: 'Honeypot',
-  no_js: 'Sin JS',
-  ua_mismatch: 'UA incoherente',
-  no_accept_language: 'Sin idioma',
-  velocity_ip: 'Velocidad por IP',
-  crawl_pattern: 'Patrón de scraping',
-  duplicate_events: 'Eventos duplicados',
+const REASON_KEYS: Record<string, string> = {
+  tor: 'tor',
+  proxy: 'proxy',
+  vpn: 'vpn',
+  datacenter: 'datacenter',
+  residential_proxy: 'residentialProxy',
+  crawler: 'crawler',
+  abuseipdb: 'abuseipdb',
+  fraud_score: 'fraudScore',
+  honeypot: 'honeypot',
+  no_js: 'noJs',
+  ua_mismatch: 'uaMismatch',
+  no_accept_language: 'noAcceptLanguage',
+  velocity_ip: 'velocityIp',
+  crawl_pattern: 'crawlPattern',
+  duplicate_events: 'duplicateEvents',
 };
 
-/** Entero en español; `—` cuando no hay dato. */
+/** Entero localizado; `—` cuando no hay dato. */
 export function formatCount(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return '—';
   }
 
-  return Math.round(value).toLocaleString('es-VE');
+  return formatNumber(Math.round(value));
 }
 
 /** Etiqueta corta para los ejes de la gráfica. */
@@ -54,9 +61,13 @@ export function formatCompactCount(value: number): string {
   if (!Number.isFinite(value)) return '—';
   if (Math.abs(value) < 1_000) return formatCount(value);
   if (Math.abs(value) < 1_000_000) {
-    return `${(value / 1_000).toFixed(1).replace('.', ',')} mil`;
+    return `${formatNumber(value / 1_000, {
+      maximumFractionDigits: 1,
+    })} ${i18n.t('notes:analytics.compactThousand')}`;
   }
-  return `${(value / 1_000_000).toFixed(1).replace('.', ',')} M`;
+  return `${formatNumber(value / 1_000_000, {
+    maximumFractionDigits: 1,
+  })} M`;
 }
 
 /**
@@ -88,9 +99,7 @@ export function formatDayTick(dateKey: string): string {
   const date = parseDateKey(dateKey);
   if (!date) return dateKey;
 
-  return date
-    .toLocaleDateString('es-VE', { day: 'numeric', month: 'short' })
-    .replace('.', '');
+  return formatDate(date, { day: 'numeric', month: 'short' }).replace('.', '');
 }
 
 /** Etiqueta larga para el pico: `lun, 1 nov`. */
@@ -98,13 +107,11 @@ export function formatDayLong(dateKey: string): string {
   const date = parseDateKey(dateKey);
   if (!date) return dateKey;
 
-  return date
-    .toLocaleDateString('es-VE', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    })
-    .replace(/\./g, '');
+  return formatDate(date, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).replace(/\./g, '');
 }
 
 /** Rango inclusivo legible: `1 nov 2026 – 30 nov 2026`. */
@@ -115,7 +122,7 @@ export function formatRangeLabel(from: string, to: string): string {
   if (!fromDate || !toDate) return `${from} – ${to}`;
 
   const formatter = (date: Date) =>
-    date.toLocaleDateString('es-VE', {
+    formatDate(date, {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -130,7 +137,7 @@ export function formatVisitTime(iso: string): string {
   if (Number.isNaN(date.getTime())) return '—';
 
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleString('es-VE', {
+  return date.toLocaleString(getFormatLocale(), {
     day: 'numeric',
     month: 'short',
     ...(sameYear ? {} : { year: 'numeric' as const }),
@@ -145,21 +152,26 @@ export function formatScrollDepth(value: number | null | undefined): string {
     return '—';
   }
 
-  return `${Math.round(value)}%`;
+  return formatPercent(value / 100);
 }
 
 export function formatDevice(value: string | null | undefined): string {
   if (!value) return '—';
-  return DEVICE_LABELS[value.toLowerCase()] ?? value;
+  const key = DEVICE_KEYS[value.toLowerCase()];
+  return key ? i18n.t(`notes:analytics.devices.${key}`) : value;
 }
 
 export function formatEventLabel(type: string, target: string | null): string {
-  const label = EVENT_LABELS[type.toLowerCase()] ?? type;
+  const key = EVENT_KEYS[type.toLowerCase()];
+  const label = key ? i18n.t(`notes:analytics.events.${key}`) : type;
   return target ? `${label} · ${target}` : label;
 }
 
 export function formatReason(key: string): string {
-  return REASON_LABELS[key] ?? key.replace(/_/g, ' ');
+  const mapped = REASON_KEYS[key];
+  return mapped
+    ? i18n.t(`notes:analytics.reasons.${mapped}`)
+    : key.replace(/_/g, ' ');
 }
 
 /** Host + ruta del referrer, sin protocolo ni `www`. */

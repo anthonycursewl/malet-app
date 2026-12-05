@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useFocusEffect } from 'expo-router';
 import { Inbox, RotateCcw, Trash2 } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -29,6 +30,7 @@ const TAKE = 20;
  * usan siempre el UUID (`note.id`), nunca el slug.
  */
 export default function TrashNotesScreen() {
+    const { t } = useTranslation('notes');
     const restoreNote = useNotesStore((s) => s.restoreNote);
     const hardDeleteNote = useNotesStore((s) => s.hardDeleteNote);
 
@@ -109,12 +111,12 @@ export default function TrashNotesScreen() {
             if (busyId) return;
 
             Alert.alert(
-                'Restaurar nota',
-                `¿Restaurar «${noteTitle(note)}»? Volverá a tu lista de notas.`,
+                t('trash.restoreTitle'),
+                t('trash.restoreMessage', { title: noteTitle(note) }),
                 [
-                    { text: 'Cancelar', style: 'cancel' },
+                    { text: t('common:actions.cancel'), style: 'cancel' },
                     {
-                        text: 'Restaurar',
+                        text: t('trash.restore'),
                         onPress: () => {
                             void (async () => {
                                 setBusyId(note.id);
@@ -126,14 +128,14 @@ export default function TrashNotesScreen() {
                                     return;
                                 }
                                 removeFromList(note.id);
-                                notify('success', 'Nota restaurada.');
+                                notify('success', t('trash.restored'));
                             })();
                         },
                     },
                 ]
             );
         },
-        [busyId, restoreNote, removeFromList]
+        [busyId, restoreNote, removeFromList, t]
     );
 
     const runHardDelete = useCallback(
@@ -147,9 +149,9 @@ export default function TrashNotesScreen() {
                 return;
             }
             removeFromList(note.id);
-            notify('success', 'Nota eliminada definitivamente.');
+            notify('success', t('trash.deletedForever'));
         },
-        [hardDeleteNote, removeFromList]
+        [hardDeleteNote, removeFromList, t]
     );
 
     const handleHardDelete = useCallback(
@@ -157,21 +159,24 @@ export default function TrashNotesScreen() {
             if (busyId) return;
 
             Alert.alert(
-                'Borrar definitivamente',
-                `¿Quieres borrar «${noteTitle(note)}» para siempre?`,
+                t('trash.deleteForeverTitle'),
+                t('trash.deleteForeverMessage', { title: noteTitle(note) }),
                 [
-                    { text: 'Cancelar', style: 'cancel' },
+                    { text: t('common:actions.cancel'), style: 'cancel' },
                     {
-                        text: 'Continuar',
+                        text: t('common:actions.continue'),
                         style: 'destructive',
                         onPress: () => {
                             Alert.alert(
-                                'Confirmar borrado definitivo',
-                                'Esta acción no se puede deshacer. La nota y sus imágenes se perderán.',
+                                t('trash.confirmTitle'),
+                                t('trash.confirmMessage'),
                                 [
-                                    { text: 'Cancelar', style: 'cancel' },
                                     {
-                                        text: 'Borrar para siempre',
+                                        text: t('common:actions.cancel'),
+                                        style: 'cancel',
+                                    },
+                                    {
+                                        text: t('trash.deleteForeverAction'),
                                         style: 'destructive',
                                         onPress: () => void runHardDelete(note),
                                     },
@@ -182,7 +187,7 @@ export default function TrashNotesScreen() {
                 ]
             );
         },
-        [busyId, runHardDelete]
+        [busyId, runHardDelete, t]
     );
 
     const renderItem = useCallback(
@@ -196,10 +201,12 @@ export default function TrashNotesScreen() {
                             {noteTitle(item)}
                         </TextMalet>
                         <TextMalet style={styles.excerpt} numberOfLines={2}>
-                            {item.excerpt?.trim() || 'Nota vacía'}
+                            {item.excerpt?.trim() || t('labels.emptyNote')}
                         </TextMalet>
                         <TextMalet style={styles.meta}>
-                            Eliminada · {formatNoteDate(item.updated_at)}
+                            {t('trash.deletedAt', {
+                                date: formatNoteDate(item.updated_at),
+                            })}
                         </TextMalet>
                     </View>
 
@@ -209,7 +216,9 @@ export default function TrashNotesScreen() {
                             onPress={() => handleRestore(item)}
                             disabled={isBusy}
                             activeOpacity={0.7}
-                            accessibilityLabel={`Restaurar ${noteTitle(item)}`}
+                            accessibilityLabel={t('trash.restoreAccessibility', {
+                                title: noteTitle(item),
+                            })}
                         >
                             {isBusy ? (
                                 <ActivityIndicator size="small" color="#555" />
@@ -227,7 +236,10 @@ export default function TrashNotesScreen() {
                             onPress={() => handleHardDelete(item)}
                             disabled={isBusy}
                             activeOpacity={0.7}
-                            accessibilityLabel={`Borrar definitivamente ${noteTitle(item)}`}
+                            accessibilityLabel={t(
+                                'trash.deleteForeverAccessibility',
+                                { title: noteTitle(item) }
+                            )}
                         >
                             <Trash2 size={17} color="#dc2626" />
                         </TouchableOpacity>
@@ -235,20 +247,18 @@ export default function TrashNotesScreen() {
                 </View>
             );
         },
-        [busyId, handleRestore, handleHardDelete]
+        [busyId, handleRestore, handleHardDelete, t]
     );
 
     return (
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <NotesHeader
-                    title="Eliminadas recientemente"
+                    title={t('trash.title')}
                     subtitle={
                         notes.length > 0
-                            ? `${notes.length} ${
-                                  notes.length === 1 ? 'nota' : 'notas'
-                              } en la papelera`
-                            : 'Papelera de notas'
+                            ? t('trash.subtitleCount', { count: notes.length })
+                            : t('trash.subtitleEmpty')
                     }
                 />
 
@@ -256,18 +266,18 @@ export default function TrashNotesScreen() {
                     <View style={styles.center}>
                         <ActivityIndicator size="small" color="#999" />
                         <TextMalet style={styles.centerText}>
-                            Cargando papelera…
+                            {t('trash.loading')}
                         </TextMalet>
                     </View>
                 ) : error ? (
                     <View style={styles.center}>
                         <Inbox size={30} color="#c4c4c4" />
                         <TextMalet style={styles.emptyTitle}>
-                            No pudimos cargar la papelera
+                            {t('trash.errorTitle')}
                         </TextMalet>
                         <TextMalet style={styles.emptyText}>{error}</TextMalet>
                         <Button
-                            text="Reintentar"
+                            text={t('common:actions.retry')}
                             onPress={() => void load()}
                             style={styles.retryButton}
                         />
@@ -276,11 +286,10 @@ export default function TrashNotesScreen() {
                     <View style={styles.center}>
                         <Trash2 size={30} color="#c4c4c4" />
                         <TextMalet style={styles.emptyTitle}>
-                            La papelera está vacía
+                            {t('trash.emptyTitle')}
                         </TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            Las notas que elimines aparecerán aquí para
-                            restaurarlas o borrarlas definitivamente.
+                            {t('trash.emptyText')}
                         </TextMalet>
                     </View>
                 ) : (

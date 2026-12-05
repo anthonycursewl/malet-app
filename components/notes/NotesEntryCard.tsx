@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { FileText } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useNotesPrefetch } from '@/shared/hooks/useNotesPrefetch';
 
 /** Acceso rápido a Notas en el dashboard (mismo formato que las demás). */
 export default function NotesEntryCard() {
+    const { t } = useTranslation('notes');
     useNotesPrefetch();
 
     return (
@@ -18,8 +20,8 @@ export default function NotesEntryCard() {
                 <View style={styles.row}>
                     <FileText size={18} color="#111" />
                     <View>
-                        <TextMalet style={styles.title}>Notas</TextMalet>
-                        <TextMalet style={styles.subtitle}>Markdown y apuntes</TextMalet>
+                        <TextMalet style={styles.title}>{t('entry.title')}</TextMalet>
+                        <TextMalet style={styles.subtitle}>{t('entry.subtitle')}</TextMalet>
                     </View>
                 </View>
             </View>

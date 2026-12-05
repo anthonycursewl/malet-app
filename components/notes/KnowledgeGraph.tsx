@@ -6,10 +6,12 @@ import {
     forceSimulation,
 } from 'd3-force';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { NoteGraph, NoteGraphNode } from '@/shared/entities/Note';
+import i18n from '@/shared/i18n';
 
 interface KnowledgeGraphProps {
     graph: NoteGraph;
@@ -84,7 +86,7 @@ const ZONES = 6;
 const CHUNK_SIZE = 80;
 
 const truncate = (title: string, max = 20): string => {
-    const clean = title.trim() || 'Sin título';
+    const clean = title.trim() || i18n.t('notes:labels.untitled');
     return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 };
 
@@ -104,6 +106,7 @@ export default function KnowledgeGraph({
     selectedId,
     onSelect,
 }: KnowledgeGraphProps) {
+    const { t } = useTranslation('notes');
     const layoutSize = graphLayoutSize(graph.nodes.length);
     const structureKey = useMemo(() => graphStructureKey(graph), [graph]);
     const [layout, setLayout] = useState<SimNode[] | null>(() =>
@@ -433,7 +436,7 @@ export default function KnowledgeGraph({
             <View style={styles.loading}>
                 <ActivityIndicator size="small" color="#6b6b6b" />
                 <TextMalet style={styles.loadingText}>
-                    Calculando mapa…
+                    {t('graph.calculating')}
                 </TextMalet>
             </View>
         );

@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     ScrollView,
@@ -41,6 +42,7 @@ export default function NoteLinkPickerModal({
     onSelect,
     onCreate,
 }: NoteLinkPickerModalProps) {
+    const { t } = useTranslation('notes');
     const [query, setQuery] = useState(initialQuery);
     const [results, setResults] = useState<NoteLinkTarget[]>([]);
     const [loading, setLoading] = useState(true);
@@ -90,14 +92,14 @@ export default function NoteLinkPickerModal({
 
     return (
         <ModalOptions visible={visible} onClose={onClose} heightRatio={0.544}>
-            <TextMalet style={styles.title}>Enlazar nota</TextMalet>
+            <TextMalet style={styles.title}>{t('linkPicker.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Inserta un enlace a otra nota. Si no existe, puedes crearla aquí.
+                {t('linkPicker.subtitle')}
             </TextMalet>
 
             <InputField
-                label="Buscar nota"
-                placeholder="Nombre de la nota..."
+                label={t('linkPicker.searchLabel')}
+                placeholder={t('linkPicker.searchPlaceholder')}
                 value={query}
                 onChangeText={setQuery}
                 icon={<Search size={16} color="#666" />}
@@ -116,10 +118,10 @@ export default function NoteLinkPickerModal({
                     </View>
                     <View style={{ flex: 1 }}>
                         <TextMalet style={styles.createTitle} numberOfLines={1}>
-                            Crear «{query.trim()}»
+                            {t('linkPicker.create', { title: query.trim() })}
                         </TextMalet>
                         <TextMalet style={styles.createSub}>
-                            Se creará una nota nueva con ese título
+                            {t('linkPicker.createHint')}
                         </TextMalet>
                     </View>
                 </TouchableOpacity>
@@ -134,7 +136,7 @@ export default function NoteLinkPickerModal({
                     <ActivityIndicator size="small" color="#999" style={styles.loader} />
                 ) : results.length === 0 ? (
                     <TextMalet style={styles.empty}>
-                        No hay notas que coincidan.
+                        {t('linkPicker.empty')}
                     </TextMalet>
                 ) : (
                     results.map((target) => (
@@ -145,9 +147,11 @@ export default function NoteLinkPickerModal({
                             activeOpacity={0.75}
                         >
                             <TextMalet style={styles.rowTitle} numberOfLines={1}>
-                                {target.title.trim() || 'Sin título'}
+                                {target.title.trim() || t('labels.untitled')}
                             </TextMalet>
-                            <TextMalet style={styles.rowHint}>Enlazar</TextMalet>
+                            <TextMalet style={styles.rowHint}>
+                                {t('linkPicker.link')}
+                            </TextMalet>
                         </TouchableOpacity>
                     ))
                 )}

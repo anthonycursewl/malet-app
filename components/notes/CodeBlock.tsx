@@ -3,6 +3,7 @@ import type { Root, RootContent } from 'hast';
 import { createLowlight, common } from 'lowlight';
 import { Check, Copy, FileCode2 } from 'lucide-react-native';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Platform,
     ScrollView,
@@ -132,6 +133,7 @@ interface CodeBlockProps {
 
 /** Bloque de código con highlight claro, números de línea y copiar. */
 const CodeBlock = memo(function CodeBlock({ code, language }: CodeBlockProps) {
+    const { t } = useTranslation('notes');
     const [copied, setCopied] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -162,7 +164,7 @@ const CodeBlock = memo(function CodeBlock({ code, language }: CodeBlockProps) {
             if (timerRef.current) clearTimeout(timerRef.current);
             timerRef.current = setTimeout(() => setCopied(false), 1600);
         } catch {
-            notify('error', 'No se pudo copiar el código.');
+            notify('error', t('code.copyError'));
         }
     };
 
@@ -187,12 +189,12 @@ const CodeBlock = memo(function CodeBlock({ code, language }: CodeBlockProps) {
                         activeOpacity={0.65}
                         accessibilityRole="button"
                         accessibilityLabel={
-                            copied ? 'Código copiado' : 'Copiar código'
+                            copied ? t('code.copied') : t('code.copy')
                         }
                         accessibilityHint={
                             copied
-                                ? 'El código ya está en el portapapeles'
-                                : 'Copia el bloque al portapapeles'
+                                ? t('code.copiedHint')
+                                : t('code.copyHint')
                         }
                         hitSlop={8}
                     >
@@ -205,7 +207,9 @@ const CodeBlock = memo(function CodeBlock({ code, language }: CodeBlockProps) {
                             style={[styles.copyText, copied && styles.copyTextDone]}
                             accessibilityLiveRegion="polite"
                         >
-                            {copied ? 'Copiado' : 'Copiar'}
+                            {copied
+                                ? t('common:actions.copied')
+                                : t('common:actions.copy')}
                         </TextMalet>
                     </TouchableOpacity>
                 </View>

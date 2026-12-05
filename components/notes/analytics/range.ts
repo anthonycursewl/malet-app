@@ -1,4 +1,5 @@
 import { NoteAnalyticsDay } from '@/shared/entities/NoteAnalytics';
+import i18n from '@/shared/i18n';
 
 /** Tope que valida el backend y que replicamos en el formulario. */
 export const NOTE_ANALYTICS_MAX_DAYS = 365;
@@ -112,29 +113,31 @@ export function validateAnalyticsRange(
   const fromDate = parseDateKey(from);
   const toDate = parseDateKey(to);
 
-  if (!fromDate) return { ok: false, message: 'Elige una fecha inicial válida.' };
-  if (!toDate) return { ok: false, message: 'Elige una fecha final válida.' };
+  if (!fromDate) return { ok: false, message: i18n.t('notes:analytics.range.invalidFrom') };
+  if (!toDate) return { ok: false, message: i18n.t('notes:analytics.range.invalidTo') };
 
   const todayDate = parseDateKey(today) ?? new Date();
 
   if (fromDate > toDate) {
     return {
       ok: false,
-      message: 'La fecha inicial no puede ser posterior a la final.',
+      message: i18n.t('notes:analytics.range.fromAfterTo'),
     };
   }
 
   if (toDate > todayDate) {
     return {
       ok: false,
-      message: 'El rango no puede incluir fechas futuras.',
+      message: i18n.t('notes:analytics.range.future'),
     };
   }
 
   if (rangeDayCount({ from, to }) > NOTE_ANALYTICS_MAX_DAYS) {
     return {
       ok: false,
-      message: `El rango máximo es de ${NOTE_ANALYTICS_MAX_DAYS} días.`,
+      message: i18n.t('notes:analytics.range.maxDays', {
+        max: NOTE_ANALYTICS_MAX_DAYS,
+      }),
     };
   }
 

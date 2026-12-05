@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Svg, {
     Circle,
@@ -6,6 +7,7 @@ import Svg, {
     Line,
     Text as SvgText,
 } from 'react-native-svg';
+import i18n from '@/shared/i18n';
 
 export type LocalGraphKind = 'out' | 'in';
 
@@ -21,12 +23,13 @@ interface LocalGraphProps {
 }
 
 const truncate = (title: string, max = 16): string => {
-    const clean = title.trim() || 'Sin título';
+    const clean = title.trim() || i18n.t('notes:labels.untitled');
     return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 };
 
 /** Vista local de 1 salto: nota actual + enlaces salientes y backlinks. */
 export default function LocalGraph({ nodes, onOpen }: LocalGraphProps) {
+    const { t } = useTranslation('notes');
     const visible = useMemo(() => nodes.slice(0, 8), [nodes]);
 
     const placed = useMemo(
@@ -68,7 +71,7 @@ export default function LocalGraph({ nodes, onOpen }: LocalGraphProps) {
                     fontWeight="700"
                     textAnchor="middle"
                 >
-                    Nota
+                    {t('localGraph.note')}
                 </SvgText>
 
                 {placed.map((node) => {
@@ -115,7 +118,7 @@ export default function LocalGraph({ nodes, onOpen }: LocalGraphProps) {
                         fontSize={8}
                         textAnchor="middle"
                     >
-                        +{nodes.length - 8} más
+                        {t('localGraph.more', { count: nodes.length - 8 })}
                     </SvgText>
                 )}
             </Svg>

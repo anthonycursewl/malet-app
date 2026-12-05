@@ -1,3 +1,5 @@
+import i18n from '@/shared/i18n';
+
 /** Tamaño visual de un nodo en píxeles de pantalla, no en unidades del layout. */
 export const nodeScreenRadius = (
     degree: number,
@@ -14,6 +16,6 @@ export const nodeZoomFactor = (scale: number): number =>
     Math.min(1.6, Math.max(0.9, Math.pow(scale, 0.35)));
 
 export const truncateLabel = (title: string, max = 22): string => {
-    const clean = title.trim() || 'Sin título';
+    const clean = title.trim() || i18n.t('notes:labels.untitled');
     return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 };

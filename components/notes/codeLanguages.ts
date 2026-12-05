@@ -1,3 +1,5 @@
+import i18n from '@/shared/i18n';
+
 export type CodeLanguage = {
     /** Valor canónico que se escribe en el fence del Markdown. */
     value: string;
@@ -48,8 +50,9 @@ export const CODE_LANGUAGES: readonly CodeLanguage[] = [
     { value: 'plaintext', label: 'Texto plano', extension: 'txt', aliases: ['text', 'txt', 'plain', 'none'], highlight: 'plaintext' },
 ];
 
-const DEFAULT_LABEL = 'Texto plano';
 const DEFAULT_EXTENSION = 'txt';
+
+const plainLabel = (): string => i18n.t('notes:labels.plainText');
 
 const LANGUAGES_BY_TOKEN = new Map<string, CodeLanguage>();
 
@@ -73,8 +76,10 @@ const findLanguage = (value?: string | null): CodeLanguage | undefined => {
 /** Etiqueta legible para la cabecera del bloque de código. */
 export function languageLabel(value?: string | null): string {
     const token = firstToken(value);
-    if (!token) return DEFAULT_LABEL;
-    return findLanguage(token)?.label ?? token;
+    if (!token) return plainLabel();
+    const language = findLanguage(token);
+    if (!language) return token;
+    return language.value === 'plaintext' ? plainLabel() : language.label;
 }
 
 /** Nombre de archivo ficticio que acompaña al bloque, estilo documentación. */

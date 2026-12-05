@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Platform,
@@ -55,7 +56,7 @@ import {
   validateAnalyticsRange,
 } from '@/components/notes/analytics/range';
 import { NoteDetail, noteTitle } from '@/shared/entities/Note';
-import {
+import { formatDate } from '@/shared/i18n/format';import {
   NoteAnalytics,
   NoteAnalyticsBreakdownItem,
   NoteAnalyticsCount,
@@ -69,6 +70,7 @@ const DEFAULT_RANGE = presetRange(NOTE_ANALYTICS_DEFAULT_DAYS);
 
 /** Analítica de una nota pública: rango, KPIs, calidad y visitas. */
 export default function NoteAnalyticsScreen() {
+  const { t } = useTranslation('notes');
   const { id } = useLocalSearchParams<{ id?: string }>();
 
   const [note, setNote] = useState<NoteDetail | null>(null);
@@ -101,7 +103,7 @@ export default function NoteAnalyticsScreen() {
   const loadNote = useCallback(async () => {
     if (!id) {
       setNoteLoading(false);
-      setNoteError('No se indicó qué nota consultar.');
+      setNoteError(t('analytics.noNoteId'));
       return;
     }
 
@@ -113,10 +115,10 @@ export default function NoteAnalyticsScreen() {
       setNote(response);
     } else {
       setNote(null);
-      setNoteError(error ?? 'No pudimos cargar la nota.');
+      setNoteError(error ?? t('analytics.noteLoadError'));
     }
     setNoteLoading(false);
-  }, [id]);
+  }, [id, t]);
 
   const loadAnalytics = useCallback(
     async (target: AnalyticsRange) => {
@@ -220,7 +222,7 @@ export default function NoteAnalyticsScreen() {
   };
 
   const dayCount = rangeDayCount(range);
-  const title = note ? noteTitle(note) : 'Analítica de la nota';
+  const title = note ? noteTitle(note) : t('analytics.fallbackTitle');
   const isPublic = note?.is_public === true;
   const initialLoading = !analytics && !analyticsError;
   const daily = analytics ? fillDailySeries(analytics.byDay, range) : [];
@@ -229,8 +231,8 @@ export default function NoteAnalyticsScreen() {
     <LayoutAuthenticated>
       <View style={styles.screen}>
         <NotesHeader
-          title="Analítica"
-          subtitle={noteLoading ? 'Cargando nota…' : title}
+          title={t('analytics.title')}
+          subtitle={noteLoading ? t('analytics.loadingNote') : title}
           right={
             <TouchableOpacity
               style={styles.refreshButton}
@@ -238,7 +240,7 @@ export default function NoteAnalyticsScreen() {
               disabled={refreshing || loadingAnalytics || noteLoading}
               activeOpacity={0.6}
               accessibilityRole="button"
-              accessibilityLabel="Actualizar analítica"
+              accessibilityLabel={t('analytics.refreshAccessibility')}
             >
               {refreshing || loadingAnalytics ? (
                 <ActivityIndicator size="small" color="#555555" />
@@ -263,7 +265,7 @@ export default function NoteAnalyticsScreen() {
         >
           {noteError ? (
             <ErrorPanel
-              title="No pudimos cargar la nota"
+              title={t('analytics.noteErrorTitle')}
               message={noteError}
               onRetry={() => void loadNote()}
               onBack={() => router.back()}
@@ -326,7 +328,7 @@ export default function NoteAnalyticsScreen() {
                   <AnalyticsSkeleton />
                 ) : analyticsError && !analytics ? (
                   <ErrorPanel
-                    title="No pudimos cargar la analítica"
+                    title={t('analytics.errorTitle')}
                     message={analyticsError}
                     onRetry={() => void loadAnalytics(range)}
                   />
@@ -360,14 +362,16 @@ export default function NoteAnalyticsScreen() {
                           <View style={styles.cardHeader}>
                             <View>
                               <TextMalet style={styles.cardTitle}>
-                                Visitas por día
+                                {t('analytics.byDayTitle')}
                               </TextMalet>
                               <TextMalet style={styles.cardSubtitle}>
-                                Serie diaria del rango seleccionado.
+                                {t('analytics.byDaySubtitle')}
                               </TextMalet>
                             </View>
                             <TextMalet style={styles.cardChip}>
-                              {formatCount(analytics.totals.views)} visitas
+                              {t('analytics.viewsCount', {
+                                count: analytics.totals.views,
+                              })}
                             </TextMalet>
                           </View>
                           <VisitsBarChart data={daily} />
@@ -376,7 +380,7 @@ export default function NoteAnalyticsScreen() {
                         <View style={styles.breakdownGrid}>
                           <View style={styles.breakdownItem}>
                             <BreakdownCard
-                              title="Dispositivos"
+                              title={t('analytics.breakdown.devices')}
                               icon={<Globe2 size={13} color="#555555" />}
                               items={toBreakdownItems(
                                 analytics.devices,
@@ -387,7 +391,7 @@ export default function NoteAnalyticsScreen() {
                           </View>
                           <View style={styles.breakdownItem}>
                             <BreakdownCard
-                              title="Navegadores"
+                              title={t('analytics.breakdown.browsers')}
                               icon={<Globe2 size={13} color="#555555" />}
                               items={toBreakdownItems(
                                 analytics.browsers,
@@ -397,14 +401,14 @@ export default function NoteAnalyticsScreen() {
                           </View>
                           <View style={styles.breakdownItem}>
                             <BreakdownCard
-                              title="Sistemas"
+                              title={t('analytics.breakdown.os')}
                               icon={<Layers size={13} color="#555555" />}
                               items={toBreakdownItems(analytics.os, 'os')}
                             />
                           </View>
                           <View style={styles.breakdownItem}>
                             <BreakdownCard
-                              title="Países"
+                              title={t('analytics.breakdown.countries')}
                               icon={<Globe2 size={13} color="#555555" />}
                               items={toBreakdownItems(
                                 analytics.countries,
@@ -414,21 +418,21 @@ export default function NoteAnalyticsScreen() {
                           </View>
                           <View style={styles.breakdownItem}>
                             <BreakdownCard
-                              title="ISPs"
+                              title={t('analytics.breakdown.isps')}
                               icon={<Globe2 size={13} color="#555555" />}
                               items={toBreakdownItems(analytics.isps, 'isp')}
                             />
                           </View>
                           <View style={styles.breakdownItem}>
                             <BreakdownCard
-                              title="ASN"
+                              title={t('analytics.breakdown.asn')}
                               icon={<Layers size={13} color="#555555" />}
                               items={toBreakdownItems(analytics.asns, 'asn')}
                             />
                           </View>
                           <View style={styles.breakdownItemWide}>
                             <BreakdownCard
-                              title="Referrers"
+                              title={t('analytics.breakdown.referrers')}
                               icon={<Globe2 size={13} color="#555555" />}
                               items={toBreakdownItems(
                                 analytics.referrers,
@@ -439,7 +443,7 @@ export default function NoteAnalyticsScreen() {
                           </View>
                           <View style={styles.breakdownItemWide}>
                             <BreakdownCard
-                              title="Top eventos"
+                              title={t('analytics.breakdown.topEvents')}
                               icon={
                                 <MousePointerClick size={13} color="#555555" />
                               }
@@ -458,9 +462,7 @@ export default function NoteAnalyticsScreen() {
               <View style={styles.privacy}>
                 <Lock size={12} color="#9a9a9a" />
                 <TextMalet style={styles.privacyText}>
-                  La analítica es privada para el dueño de la nota. No mostramos
-                  direcciones IP: solo datos derivados de cada visita (país,
-                  dispositivo, navegador, SO y duración).
+                  {t('analytics.privacy')}
                 </TextMalet>
               </View>
             </>
@@ -488,6 +490,8 @@ function RangeToolbar({
   onPreset: (days: (typeof NOTE_ANALYTICS_PRESETS)[number]) => void;
   onToggleCustom: () => void;
 }) {
+  const { t } = useTranslation('notes');
+
   return (
     <View style={styles.rangeToolbar}>
       <View style={styles.presetGroup}>
@@ -501,7 +505,7 @@ function RangeToolbar({
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={`Últimos ${days} días`}
+              accessibilityLabel={t('analytics.lastNDays', { count: days })}
             >
               <TextMalet
                 style={[
@@ -520,7 +524,7 @@ function RangeToolbar({
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityState={{ expanded: customOpen }}
-          accessibilityLabel="Rango personalizado"
+          accessibilityLabel={t('analytics.customRange')}
         >
           <CalendarRange
             size={13}
@@ -534,8 +538,8 @@ function RangeToolbar({
           {formatRangeLabel(range.from, range.to)}
         </TextMalet>
         <TextMalet style={styles.rangeDays}>
-          {dayCount} {dayCount === 1 ? 'día' : 'días'}
-          {loading ? ' · Actualizando…' : ''}
+          {t('analytics.daysCount', { count: dayCount })}
+          {loading ? t('analytics.updating') : ''}
         </TextMalet>
       </View>
     </View>
@@ -571,32 +575,33 @@ function CustomRangeForm({
   onApply: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation('notes');
   const today = new Date();
 
   return (
     <View style={styles.customCard}>
       <View style={styles.customDates}>
         <View style={styles.customField}>
-          <TextMalet style={styles.customLabel}>Desde</TextMalet>
+          <TextMalet style={styles.customLabel}>{t('analytics.from')}</TextMalet>
           <TouchableOpacity
             style={styles.customDateButton}
             onPress={onOpenFrom}
             activeOpacity={0.7}
           >
             <TextMalet style={styles.customDateText}>
-              {toDateKey(draftFrom)}
+              {formatDate(draftFrom)}
             </TextMalet>
           </TouchableOpacity>
         </View>
         <View style={styles.customField}>
-          <TextMalet style={styles.customLabel}>Hasta</TextMalet>
+          <TextMalet style={styles.customLabel}>{t('analytics.to')}</TextMalet>
           <TouchableOpacity
             style={styles.customDateButton}
             onPress={onOpenTo}
             activeOpacity={0.7}
           >
             <TextMalet style={styles.customDateText}>
-              {toDateKey(draftTo)}
+              {formatDate(draftTo)}
             </TextMalet>
           </TouchableOpacity>
         </View>
@@ -617,7 +622,9 @@ function CustomRangeForm({
               style={styles.pickerDone}
               activeOpacity={0.7}
             >
-              <TextMalet style={styles.pickerDoneText}>Listo</TextMalet>
+              <TextMalet style={styles.pickerDoneText}>
+                {t('common:actions.done')}
+              </TextMalet>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -639,7 +646,9 @@ function CustomRangeForm({
               style={styles.pickerDone}
               activeOpacity={0.7}
             >
-              <TextMalet style={styles.pickerDoneText}>Listo</TextMalet>
+              <TextMalet style={styles.pickerDoneText}>
+                {t('common:actions.done')}
+              </TextMalet>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -650,8 +659,7 @@ function CustomRangeForm({
       ) : null}
 
       <TextMalet style={styles.customHint}>
-        Máximo {NOTE_ANALYTICS_MAX_DAYS} días. La fecha final no puede ser
-        futura.
+        {t('analytics.customHint', { max: NOTE_ANALYTICS_MAX_DAYS })}
       </TextMalet>
 
       <View style={styles.customActions}>
@@ -660,14 +668,16 @@ function CustomRangeForm({
           onPress={onApply}
           activeOpacity={0.7}
         >
-          <TextMalet style={styles.applyButtonText}>Aplicar</TextMalet>
+          <TextMalet style={styles.applyButtonText}>{t('analytics.apply')}</TextMalet>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.cancelButton}
           onPress={onCancel}
           activeOpacity={0.7}
         >
-          <TextMalet style={styles.cancelButtonText}>Cancelar</TextMalet>
+          <TextMalet style={styles.cancelButtonText}>
+            {t('common:actions.cancel')}
+          </TextMalet>
         </TouchableOpacity>
       </View>
     </View>
@@ -675,41 +685,42 @@ function CustomRangeForm({
 }
 
 function TotalsGrid({ totals }: { totals: NoteAnalyticsTotals }) {
+  const { t } = useTranslation('notes');
   const entries = [
     {
-      label: 'Visitas',
+      label: t('analytics.kpi.views'),
       value: formatCount(totals.views),
-      hint: 'Vistas totales',
+      hint: t('analytics.kpi.viewsHint'),
       icon: <Eye size={13} color="#555555" />,
     },
     {
-      label: 'Visitantes únicos',
+      label: t('analytics.kpi.uniqueVisitors'),
       value: formatCount(totals.uniqueVisitors),
-      hint: 'Personas distintas',
+      hint: t('analytics.kpi.uniqueVisitorsHint'),
       icon: <Users size={13} color="#555555" />,
     },
     {
-      label: 'Sesiones',
+      label: t('analytics.kpi.sessions'),
       value: formatCount(totals.sessions),
-      hint: 'Sesiones registradas',
+      hint: t('analytics.kpi.sessionsHint'),
       icon: <Layers size={13} color="#555555" />,
     },
     {
-      label: 'Duración media',
+      label: t('analytics.kpi.avgDuration'),
       value: formatDuration(totals.avgDurationMs),
-      hint: 'Tiempo medio por visita',
+      hint: t('analytics.kpi.avgDurationHint'),
       icon: <Clock3 size={13} color="#555555" />,
     },
     {
-      label: 'Mediana',
+      label: t('analytics.kpi.median'),
       value: formatDuration(totals.medianDurationMs),
-      hint: 'Valor central',
+      hint: t('analytics.kpi.medianHint'),
       icon: <Timer size={13} color="#555555" />,
     },
     {
-      label: 'Eventos',
+      label: t('analytics.kpi.events'),
       value: formatCount(totals.events),
-      hint: 'Interacciones',
+      hint: t('analytics.kpi.eventsHint'),
       icon: <MousePointerClick size={13} color="#555555" />,
     },
   ];
@@ -735,17 +746,18 @@ function TotalsGrid({ totals }: { totals: NoteAnalyticsTotals }) {
 }
 
 function PrivateState() {
+  const { t } = useTranslation('notes');
   return (
     <View style={styles.notice}>
       <View style={styles.noticeIcon}>
         <Lock size={22} color="#555555" />
       </View>
-      <TextMalet style={styles.noticeTitle}>Nota privada</TextMalet>
+      <TextMalet style={styles.noticeTitle}>{t('analytics.privateTitle')}</TextMalet>
       <TextMalet style={styles.noticeText}>
-        Haz pública la nota para ver su analítica.
+        {t('analytics.privateText')}
       </TextMalet>
       <TextMalet style={styles.noticeHint}>
-        Actívala desde el detalle o el editor y vuelve a intentarlo.
+        {t('analytics.privateHint')}
       </TextMalet>
     </View>
   );
@@ -760,15 +772,15 @@ function EmptyVisits({
   onShow90: () => void;
   onCustomRange: () => void;
 }) {
+  const { t } = useTranslation('notes');
   return (
     <View style={styles.notice}>
       <View style={styles.noticeIcon}>
         <BarChart3 size={22} color="#555555" />
       </View>
-      <TextMalet style={styles.noticeTitle}>Aún no hay visitas</TextMalet>
+      <TextMalet style={styles.noticeTitle}>{t('analytics.emptyTitle')}</TextMalet>
       <TextMalet style={styles.noticeText}>
-        Cuando alguien abra tu nota pública registraremos visitas, dispositivos
-        y procedencia. También puedes ampliar el rango.
+        {t('analytics.emptyText')}
       </TextMalet>
       <View style={styles.noticeActions}>
         {canShow90 ? (
@@ -778,7 +790,7 @@ function EmptyVisits({
             activeOpacity={0.7}
           >
             <TextMalet style={styles.secondaryButtonText}>
-              Ver últimos 90 días
+              {t('analytics.show90')}
             </TextMalet>
           </TouchableOpacity>
         ) : null}
@@ -787,7 +799,9 @@ function EmptyVisits({
           onPress={onCustomRange}
           activeOpacity={0.7}
         >
-          <TextMalet style={styles.ghostButtonText}>Elegir rango</TextMalet>
+          <TextMalet style={styles.ghostButtonText}>
+            {t('analytics.chooseRange')}
+          </TextMalet>
         </TouchableOpacity>
       </View>
     </View>
@@ -805,6 +819,7 @@ function ErrorPanel({
   onRetry: () => void;
   onBack?: () => void;
 }) {
+  const { t } = useTranslation('notes');
   return (
     <View style={styles.notice}>
       <View style={styles.noticeIcon}>
@@ -819,7 +834,9 @@ function ErrorPanel({
           activeOpacity={0.7}
         >
           <RefreshCw size={13} color="#222222" />
-          <TextMalet style={styles.secondaryButtonText}>Reintentar</TextMalet>
+          <TextMalet style={styles.secondaryButtonText}>
+            {t('common:actions.retry')}
+          </TextMalet>
         </TouchableOpacity>
         {onBack ? (
           <TouchableOpacity
@@ -828,7 +845,9 @@ function ErrorPanel({
             activeOpacity={0.7}
           >
             <ChevronLeft size={13} color="#555555" />
-            <TextMalet style={styles.ghostButtonText}>Volver</TextMalet>
+            <TextMalet style={styles.ghostButtonText}>
+              {t('common:actions.back')}
+            </TextMalet>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -843,13 +862,16 @@ function InlineError({
   message: string;
   onRetry: () => void;
 }) {
+  const { t } = useTranslation('notes');
   return (
     <View style={styles.inlineError}>
       <TextMalet style={styles.inlineErrorText} numberOfLines={2}>
         {message}
       </TextMalet>
       <TouchableOpacity onPress={onRetry} activeOpacity={0.7}>
-        <TextMalet style={styles.inlineErrorAction}>Reintentar</TextMalet>
+        <TextMalet style={styles.inlineErrorAction}>
+          {t('common:actions.retry')}
+        </TextMalet>
       </TouchableOpacity>
     </View>
   );

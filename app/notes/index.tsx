@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
 import { BookOpen, CircleHelp, Network, Plus, Trash2, Users } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated, {
@@ -23,6 +24,7 @@ import { useNotesStore } from '@/shared/stores/useNotesStore';
 
 /** Listado de notas con búsqueda, paginación cursor y acceso rápido al editor. */
 export default function NotesListScreen() {
+    const { t } = useTranslation('notes');
     const notes = useNotesStore((s) => s.notes);
     const notesLoading = useNotesStore((s) => s.notesLoading);
     const notesLoaded = useNotesStore((s) => s.notesLoaded);
@@ -83,12 +85,12 @@ export default function NotesListScreen() {
     const handleArchive = useCallback(
         (note: NoteSummary) => {
             Alert.alert(
-                'Archivar nota',
-                `¿Quieres archivar «${noteTitle(note)}»? Podrás deshacerlo.`,
+                t('archive.title'),
+                t('archive.message', { title: noteTitle(note) }),
                 [
-                    { text: 'Cancelar', style: 'cancel' },
+                    { text: t('common:actions.cancel'), style: 'cancel' },
                     {
-                        text: 'Archivar',
+                        text: t('archive.confirm'),
                         style: 'destructive',
                         onPress: async () => {
                             const error = await deleteNote(note.id);
@@ -96,7 +98,7 @@ export default function NotesListScreen() {
                                 notify('error', error);
                                 return;
                             }
-                            notifyUndo('Nota archivada.', () => {
+                            notifyUndo(t('archive.done'), () => {
                                 void restoreNote(note.id);
                             });
                         },
@@ -104,7 +106,7 @@ export default function NotesListScreen() {
                 ]
             );
         },
-        [deleteNote, restoreNote]
+        [deleteNote, restoreNote, t]
     );
 
     /** Crea la nota tutorial una vez; si ya existe, la abre. */
@@ -128,11 +130,11 @@ export default function NotesListScreen() {
         setCreatingTutorial(false);
 
         if (error || !note) {
-            notify('error', error ?? 'No se pudo crear la nota tutorial.');
+            notify('error', error ?? t('tutorial.createError'));
             return;
         }
 
-        notify('success', 'Nota tutorial creada.');
+        notify('success', t('tutorial.created'));
         router.push({
             pathname: '/notes/note',
             params: { id: noteRef(note) },
@@ -163,8 +165,8 @@ export default function NotesListScreen() {
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <NotesHeader
-                    title="Notas"
-                    subtitle="Markdown, ideas y apuntes"
+                    title={t('list.title')}
+                    subtitle={t('list.subtitle')}
                     right={
                         <View style={styles.headerActions}>
                             <TouchableOpacity
@@ -173,7 +175,7 @@ export default function NotesListScreen() {
                                     router.push('/notes/shared' as any)
                                 }
                                 activeOpacity={0.7}
-                                accessibilityLabel="Compartidas contigo"
+                                accessibilityLabel={t('sharedNotes.title')}
                             >
                                 <Users size={17} color="#555" />
                             </TouchableOpacity>
@@ -184,7 +186,7 @@ export default function NotesListScreen() {
                                     router.push('/notes/trash' as any)
                                 }
                                 activeOpacity={0.7}
-                                accessibilityLabel="Eliminadas recientemente"
+                                accessibilityLabel={t('trash.title')}
                             >
                                 <Trash2 size={17} color="#555" />
                             </TouchableOpacity>
@@ -195,7 +197,7 @@ export default function NotesListScreen() {
                                     router.push('/notes/help' as any)
                                 }
                                 activeOpacity={0.7}
-                                accessibilityLabel="Ayuda de Notas"
+                                accessibilityLabel={t('help.title')}
                             >
                                 <CircleHelp size={17} color="#555" />
                             </TouchableOpacity>
@@ -206,7 +208,7 @@ export default function NotesListScreen() {
                                     router.push('/notes/graph' as any)
                                 }
                                 activeOpacity={0.7}
-                                accessibilityLabel="Mapa de notas"
+                                accessibilityLabel={t('graph.title')}
                             >
                                 <Network size={17} color="#555" />
                             </TouchableOpacity>
@@ -216,7 +218,7 @@ export default function NotesListScreen() {
                                 onPress={openTutorial}
                                 disabled={creatingTutorial || notesLoading}
                                 activeOpacity={0.7}
-                                accessibilityLabel="Crear nota tutorial"
+                                accessibilityLabel={t('tutorial.createAccessibility')}
                             >
                                 {creatingTutorial ? (
                                     <ActivityIndicator size="small" color="#555" />
@@ -224,7 +226,7 @@ export default function NotesListScreen() {
                                     <>
                                         <BookOpen size={16} color="#555" />
                                         <TextMalet style={styles.tutorialText}>
-                                            Tutorial
+                                            {t('tutorial.label')}
                                         </TextMalet>
                                     </>
                                 )}
@@ -267,7 +269,7 @@ export default function NotesListScreen() {
                         notesLoadingMore ? (
                             <View
                                 accessible
-                                accessibilityLabel="Cargando más notas"
+                                accessibilityLabel={t('list.loadingMore')}
                             >
                                 <NoteFeedSkeleton rows={2} />
                             </View>
@@ -279,23 +281,22 @@ export default function NotesListScreen() {
                         ) : search ? (
                             <View style={styles.empty}>
                                 <TextMalet style={styles.emptyTitle}>
-                                    Sin resultados
+                                    {t('list.emptySearchTitle')}
                                 </TextMalet>
                                 <TextMalet style={styles.emptyText}>
-                                    No encontramos notas con «{search}».
+                                    {t('list.emptySearchText', { query: search })}
                                 </TextMalet>
                             </View>
                         ) : (
                             <View style={styles.empty}>
                                 <TextMalet style={styles.emptyTitle}>
-                                    Aún no hay notas
+                                    {t('list.emptyTitle')}
                                 </TextMalet>
                                 <TextMalet style={styles.emptyText}>
-                                    Escribe ideas, recetas o apuntes en Markdown. Se ven
-                                    con un estilo limpio, tipo Notion.
+                                    {t('list.emptyText')}
                                 </TextMalet>
                                 <Button
-                                    text="Crear mi primera nota"
+                                    text={t('list.createFirst')}
                                     onPress={() =>
                                         router.push('/notes/note' as any)
                                     }
@@ -310,7 +311,7 @@ export default function NotesListScreen() {
                     style={styles.fab}
                     activeOpacity={0.85}
                     onPress={() => router.push('/notes/note' as any)}
-                    accessibilityLabel="Nueva nota"
+                    accessibilityLabel={t('editor.newNoteAccessibility')}
                 >
                     <Plus size={24} color="#fff" />
                 </TouchableOpacity>

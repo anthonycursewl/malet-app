@@ -9,6 +9,7 @@ import {
     UserPlus,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -34,12 +35,12 @@ import { isShareActive, shareExpiryLabel } from './shareUtils';
 const PLACEHOLDER_AVATAR = require('@/assets/images/placeholders/placeholder_avatar.png');
 
 const EXPIRY_OPTIONS = [
-    { value: '15', label: '15 min' },
-    { value: '60', label: '1 h' },
-    { value: '1440', label: '24 h' },
-    { value: '10080', label: '7 días' },
-    { value: '43200', label: '30 días' },
-    { value: 'never', label: 'Sin expiración' },
+    { value: '15', labelKey: 'share.expiry15' },
+    { value: '60', labelKey: 'share.expiry60' },
+    { value: '1440', labelKey: 'share.expiry1440' },
+    { value: '10080', labelKey: 'share.expiry10080' },
+    { value: '43200', labelKey: 'share.expiry43200' },
+    { value: 'never', labelKey: 'expiry.noExpiration' },
 ] as const;
 
 type ExpiryValue = (typeof EXPIRY_OPTIONS)[number]['value'];
@@ -64,6 +65,7 @@ export default function ShareNoteModal({
     visible,
     onClose,
 }: ShareNoteModalProps) {
+    const { t } = useTranslation('notes');
     const [expiry, setExpiry] = useState<ExpiryValue>('1440');
     const [label, setLabel] = useState('');
     const [linkUrl, setLinkUrl] = useState<string | null>(null);
@@ -155,7 +157,7 @@ export default function ShareNoteModal({
             if (copiedTimer.current) clearTimeout(copiedTimer.current);
             copiedTimer.current = setTimeout(() => setCopied(false), 1800);
         } catch {
-            notify('error', 'No se pudo copiar el enlace.');
+            notify('error', t('labels.copyLinkError'));
         }
     };
 
@@ -175,7 +177,7 @@ export default function ShareNoteModal({
         setCreatingLink(false);
 
         if (createError || !response) {
-            setError(createError ?? 'No se pudo crear el enlace privado.');
+            setError(createError ?? t('share.createLinkError'));
             return;
         }
 
@@ -183,7 +185,7 @@ export default function ShareNoteModal({
         await loadShares();
 
         if (!response.token) {
-            setError('El servidor no devolvió el token del enlace.');
+            setError(t('share.tokenMissing'));
             return;
         }
         const url = privateNoteUrl(response.token);
@@ -211,7 +213,12 @@ export default function ShareNoteModal({
         setSearch('');
         setDebouncedSearch('');
         setTargets([]);
-        notify('success', `Nota compartida con ${target.name || `@${target.username}`}.`);
+        notify(
+            'success',
+            t('share.sharedWith', {
+                name: target.name || `@${target.username}`,
+            })
+        );
         await loadShares();
     };
 
@@ -229,23 +236,23 @@ export default function ShareNoteModal({
             setError(revokeError);
             return;
         }
-        notify('success', 'Acceso revocado.');
+        notify('success', t('share.revoked'));
         await loadShares();
     };
 
     const confirmRevoke = (share: NoteShare) => {
         const who =
             share.kind === 'link'
-                ? share.label?.trim() || 'este enlace privado'
+                ? share.label?.trim() || t('share.thisLink')
                 : share.sharedWith?.name ||
-                  `@${share.sharedWith?.username ?? 'usuario'}`;
+                  `@${share.sharedWith?.username ?? t('common:states.userFallback')}`;
         Alert.alert(
-            'Revocar acceso',
-            `¿Quieres revocar el acceso de ${who}? El cambio es inmediato.`,
+            t('share.revokeTitle'),
+            t('share.revokeMessage', { who }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Revocar',
+                    text: t('share.revoke'),
                     style: 'destructive',
                     onPress: () => void revoke(share),
                 },
@@ -262,13 +269,13 @@ export default function ShareNoteModal({
             .filter((id): id is string => Boolean(id))
     );
     const canSearch = debouncedSearch.length >= 2;
-    const displayTitle = noteTitleValue?.trim() || 'esta nota';
+    const displayTitle = noteTitleValue?.trim() || t('share.thisNote');
 
     return (
         <ModalOptions visible={visible} onClose={onClose} heightRatio={0.88}>
-            <TextMalet style={styles.title}>Compartir nota</TextMalet>
+            <TextMalet style={styles.title}>{t('share.title')}</TextMalet>
             <TextMalet style={styles.subtitle}>
-                Solo las personas con acceso podrán abrir «{displayTitle}».
+                {t('share.subtitle', { title: displayTitle })}
             </TextMalet>
 
             <ScrollView
@@ -279,12 +286,11 @@ export default function ShareNoteModal({
                 <View style={styles.sectionHead}>
                     <Link2 size={15} color="#555" />
                     <TextMalet style={styles.sectionTitle}>
-                        Enlace privado
+                        {t('share.privateLink')}
                     </TextMalet>
                 </View>
                 <TextMalet style={styles.hint}>
-                    Crea un enlace temporal o sin expiración. El token solo se
-                    muestra al crearlo.
+                    {t('share.privateLinkHint')}
                 </TextMalet>
 
                 <View style={styles.chips}>
@@ -308,7 +314,7 @@ export default function ShareNoteModal({
                                         selected && styles.chipTextSelected,
                                     ]}
                                 >
-                                    {option.label}
+                                    {t(option.labelKey)}
                                 </TextMalet>
                             </TouchableOpacity>
                         );
@@ -317,15 +323,15 @@ export default function ShareNoteModal({
 
                 <View style={styles.labelField}>
                     <InputField
-                        label="Etiqueta (opcional)"
-                        placeholder="Para Ana"
+                        label={t('share.labelOptional')}
+                        placeholder={t('share.labelPlaceholder')}
                         value={label}
                         onChangeText={(text) => setLabel(text.slice(0, 120))}
                     />
                 </View>
 
                 <Button
-                    text={creatingLink ? 'Creando…' : 'Crear enlace'}
+                    text={creatingLink ? t('share.creating') : t('share.createLink')}
                     onPress={() => void createLink()}
                     loading={creatingLink}
                     style={styles.primaryAction}
@@ -344,7 +350,7 @@ export default function ShareNoteModal({
                             style={styles.copyButton}
                             onPress={() => void copyLink(linkUrl)}
                             activeOpacity={0.7}
-                            accessibilityLabel="Copiar enlace privado"
+                            accessibilityLabel={t('share.copyLinkAccessibility')}
                         >
                             {copied ? (
                                 <Check size={15} color="#2f8f5b" />
@@ -357,7 +363,9 @@ export default function ShareNoteModal({
                                     copied && styles.copyTextDone,
                                 ]}
                             >
-                                {copied ? 'Copiado' : 'Copiar'}
+                                {copied
+                                    ? t('common:actions.copied')
+                                    : t('common:actions.copy')}
                             </TextMalet>
                         </TouchableOpacity>
                     </View>
@@ -378,7 +386,9 @@ export default function ShareNoteModal({
                             onPress={() => void loadShares()}
                             activeOpacity={0.7}
                         >
-                            <TextMalet style={styles.retry}>Reintentar</TextMalet>
+                            <TextMalet style={styles.retry}>
+                                {t('common:actions.retry')}
+                            </TextMalet>
                         </TouchableOpacity>
                     </View>
                 ) : (
@@ -391,7 +401,7 @@ export default function ShareNoteModal({
                                         icon={<Link2 size={16} color="#555" />}
                                         name={
                                             share.label?.trim() ||
-                                            'Enlace privado'
+                                            t('share.privateLink')
                                         }
                                         meta={shareExpiryLabel(share)}
                                         revoking={revokingId === share.id}
@@ -408,17 +418,16 @@ export default function ShareNoteModal({
                 <View style={styles.sectionHead}>
                     <UserPlus size={15} color="#555" />
                     <TextMalet style={styles.sectionTitle}>
-                        Usuarios específicos
+                        {t('share.specificUsers')}
                     </TextMalet>
                 </View>
                 <TextMalet style={styles.hint}>
-                    Busca una cuenta de Malet. Podrá abrirla desde «Compartidas
-                    contigo». La expiración elegida también aplica aquí.
+                    {t('share.usersHint')}
                 </TextMalet>
 
                 <InputField
-                    label="Buscar usuario"
-                    placeholder="Nombre o @usuario"
+                    label={t('share.searchUserLabel')}
+                    placeholder={t('share.searchUserPlaceholder')}
                     value={search}
                     onChangeText={setSearch}
                     icon={<Search size={16} color="#666" />}
@@ -427,7 +436,7 @@ export default function ShareNoteModal({
 
                 {search.trim().length > 0 && !canSearch ? (
                     <TextMalet style={styles.empty}>
-                        Escribe al menos 2 caracteres.
+                        {t('share.minChars')}
                     </TextMalet>
                 ) : null}
 
@@ -444,7 +453,7 @@ export default function ShareNoteModal({
                         </TextMalet>
                     ) : targets.length === 0 ? (
                         <TextMalet style={styles.empty}>
-                            No encontramos usuarios.
+                            {t('share.noUsers')}
                         </TextMalet>
                     ) : (
                         <View style={styles.list}>
@@ -462,7 +471,8 @@ export default function ShareNoteModal({
                                                 style={styles.userName}
                                                 numberOfLines={1}
                                             >
-                                                {target.name || 'Anónimo'}
+                                                {target.name ||
+                                                    t('share.anonymous')}
                                             </TextMalet>
                                             <TextMalet
                                                 style={styles.userHandle}
@@ -499,10 +509,10 @@ export default function ShareNoteModal({
                                                 ]}
                                             >
                                                 {already
-                                                    ? 'Con acceso'
+                                                    ? t('share.hasAccess')
                                                     : busy
-                                                      ? 'Compartiendo…'
-                                                      : 'Compartir'}
+                                                      ? t('share.sharing')
+                                                      : t('share.share')}
                                             </TextMalet>
                                         </TouchableOpacity>
                                     </View>
@@ -520,10 +530,11 @@ export default function ShareNoteModal({
                                 avatar={avatarSource(share.sharedWith)}
                                 name={
                                     share.sharedWith?.name ||
-                                    'Usuario de Malet'
+                                    t('common:states.userFallbackLong')
                                 }
                                 meta={`@${
-                                    share.sharedWith?.username ?? 'cuenta'
+                                    share.sharedWith?.username ??
+                                    t('common:states.accountFallback')
                                 } · ${shareExpiryLabel(share)}`}
                                 revoking={revokingId === share.id}
                                 onRevoke={() => confirmRevoke(share)}
@@ -539,8 +550,7 @@ export default function ShareNoteModal({
                 ) : null}
 
                 <TextMalet style={styles.footerHint}>
-                    Los enlaces privados no aparecen en buscadores. Puedes
-                    revocar cualquier acceso en cualquier momento.
+                    {t('share.footerHint')}
                 </TextMalet>
             </ScrollView>
         </ModalOptions>
@@ -565,6 +575,7 @@ function ShareRow({
     revoking,
     onRevoke,
 }: ShareRowProps) {
+    const { t } = useTranslation('notes');
     return (
         <View style={styles.shareRow}>
             {avatar ? (
@@ -588,7 +599,7 @@ function ShareRow({
                 onPress={onRevoke}
                 disabled={revoking}
                 activeOpacity={0.7}
-                accessibilityLabel={`Revocar acceso a ${name}`}
+                accessibilityLabel={t('share.revokeAccessibility', { name })}
             >
                 {revoking ? (
                     <ActivityIndicator size="small" color="#dc2626" />

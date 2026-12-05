@@ -1,3 +1,6 @@
+import i18n from '@/shared/i18n';
+import { formatDate } from '@/shared/i18n/format';
+
 /** Resumen de nota para el listado (sin contenido completo). */
 export interface NoteSummary {
   id: string;
@@ -179,7 +182,7 @@ export interface NoteGraph {
 
 /** Título visible: una nota sin título se muestra como "Sin título". */
 export const noteTitle = (note: { title?: string | null }): string =>
-  note.title?.trim() || 'Sin título';
+  note.title?.trim() || i18n.t('notes:labels.untitled');
 
 /**
  * Referencia para abrir una nota: slug legible si existe; si no, UUID.
@@ -199,14 +202,16 @@ export const formatNoteDate = (iso?: string | null): string => {
   if (sameDay) {
     const hh = String(date.getHours()).padStart(2, '0');
     const mm = String(date.getMinutes()).padStart(2, '0');
-    return `Hoy · ${hh}:${mm}`;
+    return i18n.t('notes:labels.todayAt', { time: `${hh}:${mm}` });
   }
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return 'Ayer';
+  if (date.toDateString() === yesterday.toDateString()) {
+    return i18n.t('common:dates.yesterday');
+  }
 
-  return date.toLocaleDateString('es-VE', {
+  return formatDate(date, {
     day: '2-digit',
     month: 'short',
     ...(date.getFullYear() !== now.getFullYear()

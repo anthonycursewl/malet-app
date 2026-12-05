@@ -16,6 +16,7 @@ import {
     Quote,
     Strikethrough,
 } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 export type MarkdownAction =
@@ -39,34 +40,34 @@ export type MarkdownAction =
 interface ToolAction {
     action: MarkdownAction;
     Icon: typeof Bold;
-    label: string;
+    labelKey: string;
 }
 
 /** Grupos separados por una línea fina, como la barra de Notion. */
 const GROUPS: ToolAction[][] = [
     [
-        { action: 'h1', Icon: Heading1, label: 'Título 1' },
-        { action: 'h2', Icon: Heading2, label: 'Título 2' },
-        { action: 'h3', Icon: Heading3, label: 'Título 3' },
+        { action: 'h1', Icon: Heading1, labelKey: 'toolbar.h1' },
+        { action: 'h2', Icon: Heading2, labelKey: 'toolbar.h2' },
+        { action: 'h3', Icon: Heading3, labelKey: 'toolbar.h3' },
     ],
     [
-        { action: 'bold', Icon: Bold, label: 'Negrita' },
-        { action: 'italic', Icon: Italic, label: 'Cursiva' },
-        { action: 'strike', Icon: Strikethrough, label: 'Tachado' },
+        { action: 'bold', Icon: Bold, labelKey: 'toolbar.bold' },
+        { action: 'italic', Icon: Italic, labelKey: 'toolbar.italic' },
+        { action: 'strike', Icon: Strikethrough, labelKey: 'toolbar.strike' },
     ],
     [
-        { action: 'bullet', Icon: List, label: 'Lista con viñetas' },
-        { action: 'ordered', Icon: ListOrdered, label: 'Lista numerada' },
-        { action: 'check', Icon: ListChecks, label: 'Checklist' },
-        { action: 'quote', Icon: Quote, label: 'Cita' },
+        { action: 'bullet', Icon: List, labelKey: 'toolbar.bullet' },
+        { action: 'ordered', Icon: ListOrdered, labelKey: 'toolbar.ordered' },
+        { action: 'check', Icon: ListChecks, labelKey: 'toolbar.check' },
+        { action: 'quote', Icon: Quote, labelKey: 'toolbar.quote' },
     ],
     [
-        { action: 'inlinecode', Icon: CodeXml, label: 'Código en línea' },
-        { action: 'codeblock', Icon: Code, label: 'Bloque de código' },
-        { action: 'link', Icon: Link, label: 'Enlace web' },
-        { action: 'wikilink', Icon: Link2, label: 'Enlazar nota' },
-        { action: 'image', Icon: ImagePlus, label: 'Imagen' },
-        { action: 'divider', Icon: Minus, label: 'Divisor' },
+        { action: 'inlinecode', Icon: CodeXml, labelKey: 'toolbar.inlinecode' },
+        { action: 'codeblock', Icon: Code, labelKey: 'toolbar.codeblock' },
+        { action: 'link', Icon: Link, labelKey: 'toolbar.link' },
+        { action: 'wikilink', Icon: Link2, labelKey: 'toolbar.wikilink' },
+        { action: 'image', Icon: ImagePlus, labelKey: 'toolbar.image' },
+        { action: 'divider', Icon: Minus, labelKey: 'toolbar.divider' },
     ],
 ];
 
@@ -79,6 +80,7 @@ export default function MarkdownToolbar({
 }: {
     onAction: (action: MarkdownAction) => void;
 }) {
+    const { t } = useTranslation('notes');
     return (
         <ScrollView
             horizontal
@@ -88,14 +90,14 @@ export default function MarkdownToolbar({
         >
             {GROUPS.map((group, groupIndex) => (
                 <View key={group[0].action} style={styles.group}>
-                    {group.map(({ action, Icon, label }) => (
+                    {group.map(({ action, Icon, labelKey }) => (
                         <TouchableOpacity
                             key={action}
                             style={styles.button}
                             onPress={() => onAction(action)}
                             activeOpacity={0.5}
                             accessibilityRole="button"
-                            accessibilityLabel={label}
+                            accessibilityLabel={t(labelKey)}
                         >
                             <Icon size={17} color="#5f5e5b" strokeWidth={1.8} />
                         </TouchableOpacity>

@@ -1,0 +1,669 @@
+{
+  "sharedNotes": {
+    "title": "Shared with you",
+    "subtitleEmpty": "Private notes from other users",
+    "subtitleCount_one": "{{count}} note from other users",
+    "subtitleCount_other": "{{count}} notes from other users",
+    "refreshAccessibility": "Refresh shared notes",
+    "loading": "Loading shared notes…",
+    "errorTitle": "We could not load the notes",
+    "retry": "Try again",
+    "emptyTitle": "Nothing shared with you",
+    "emptyText": "When someone shares a private note with you, it will appear here to read.",
+    "emptyExcerpt": "Empty note"
+  },
+  "sharedNote": {
+    "title": "Shared note",
+    "notFound": "We could not find this note.",
+    "shareLink": "Private link",
+    "shareDirect": "Shared with you",
+    "subtitle": "{{label}} · read only",
+    "loading": "Loading note…",
+    "errorTitle": "We could not open the note",
+    "errorFallback": "The access may have expired or been revoked.",
+    "retry": "Try again",
+    "back": "Back",
+    "readOnly": "Read only",
+    "empty": "This note is empty.",
+    "backlinks": "Mentioned in",
+    "publicNote": "Public note"
+  },
+  "expiry": {
+    "noExpiration": "No expiration",
+    "expired": "Expired",
+    "expires": "Expires {{date}}",
+    "accessExpired": "Access expired",
+    "accessUntil": "Access until {{date}}"
+  },
+  "labels": {
+    "untitled": "Untitled",
+    "emptyNote": "Empty note",
+    "noContent": "No content",
+    "image": "Image",
+    "plainText": "Plain text",
+    "public": "Public",
+    "private": "Private",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "todayAt": "Today · {{time}}",
+    "copyLinkError": "We could not copy the link."
+  },
+  "list": {
+    "title": "Notes",
+    "subtitle": "Markdown, ideas and notes",
+    "loadingMore": "Loading more notes",
+    "emptySearchTitle": "No results",
+    "emptySearchText": "We could not find notes matching “{{query}}”.",
+    "emptyTitle": "No notes yet",
+    "emptyText": "Write ideas, recipes or notes in Markdown. They look clean, Notion-style.",
+    "createFirst": "Create my first note"
+  },
+  "entry": {
+    "title": "Notes",
+    "subtitle": "Markdown and notes"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search your notes..."
+  },
+  "card": {
+    "you": "You",
+    "youHandle": "@me",
+    "pinAccessibility": "Pin note",
+    "unpinAccessibility": "Unpin note",
+    "openAccessibility": "Open note"
+  },
+  "archive": {
+    "title": "Archive note",
+    "message": "Do you want to archive “{{title}}”? You can undo this.",
+    "confirm": "Archive",
+    "done": "Note archived.",
+    "accessibility": "Archive note"
+  },
+  "tutorial": {
+    "label": "Tutorial",
+    "createAccessibility": "Create tutorial note",
+    "createError": "We could not create the tutorial note.",
+    "created": "Tutorial note created.",
+    "fillAccessibility": "Fill with the tutorial",
+    "unavailable": "The tutorial is only available in a new, empty note.",
+    "loaded": "Tutorial loaded. Edit it or save it as a note."
+  },
+  "editor": {
+    "noteTitle": "Note",
+    "newTitle": "New note",
+    "editTitle": "Edit note",
+    "newNoteAccessibility": "New note",
+    "notFound": "Note not found.",
+    "emptyContentError": "Write a title or some content.",
+    "saveError": "We could not save the note.",
+    "createError": "We could not create the note.",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedMessage": "Do you want to leave without saving this note?",
+    "keepEditing": "Keep editing",
+    "exitWithoutSaving": "Leave without saving",
+    "pinned": "Note pinned.",
+    "unpinned": "Note unpinned.",
+    "nowPublic": "Note is public.",
+    "nowPrivate": "Note is private.",
+    "publishTitle": "Publish note",
+    "publish": "Publish",
+    "publishMessage": "Publish this note? Anyone with the link will be able to read it.",
+    "publishMessageAuthor": "Publish this note? Anyone with the link will be able to read it and see your author profile.",
+    "authorShown": "Your profile will be shown on the public note.",
+    "authorHiddenMessage": "Your profile will be hidden on the public note.",
+    "deleted": "Note deleted.",
+    "deletedForever": "Note permanently deleted.",
+    "deleteTitle": "Delete note",
+    "deleteMessage": "You can archive it (with an undo option) or delete it permanently.",
+    "deleteForever": "Delete permanently",
+    "deleteForeverMessage": "This action deletes the note forever and cannot be undone.",
+    "createTitle": "Create note",
+    "createLinkMessage": "Do you want to create the note “{{title}}” and link it?",
+    "photosPermissionTitle": "Photo permission",
+    "photosPermissionMessage": "Malet needs access to your photos to insert images into the note. You can grant it from the system settings.",
+    "unsupportedImage": "Use a JPG, PNG, WEBP or GIF image. The backend will convert it to JPEG.",
+    "imageTooLarge": "The image cannot exceed 5 MB.",
+    "imageUploadError": "We could not upload the image.",
+    "imageInserted": "Image inserted.",
+    "publicLinkCopied": "Public link copied.",
+    "publishAndCopyTitle": "Publish and copy",
+    "publishAndCopy": "Publish and copy",
+    "publishAndCopyMessage": "The public link only works with a published note. Do you want to publish it and copy the link?",
+    "publishAndCopyAuthorSuffix": " Your author profile will be shown.",
+    "linkPlaceholderText": "text",
+    "unsaved": "Unsaved",
+    "saved": "Saved",
+    "metaWords_one": "{{date}} · {{count}} word",
+    "metaWords_other": "{{date}} · {{count}} words",
+    "a11yPublicToPrivate": "Public note, tap to make it private",
+    "a11yPrivateToPublic": "Private note, tap to make it public",
+    "a11yShowAuthorRequired": "Make the note public to show your profile",
+    "a11yHideAuthor": "Hide author profile",
+    "a11yShowAuthor": "Show author profile",
+    "saveAccessibility": "Save note",
+    "savingVisibility": "Saving visibility",
+    "copyPublicAccessibility": "Copy public link",
+    "publishCopyAccessibility": "Publish and copy link",
+    "savingPublic": "Saving public…",
+    "savingPrivate": "Saving private…",
+    "publicPill": "Public · visible on the web",
+    "privatePill": "Private · only you can see it",
+    "copyLink": "Copy link",
+    "authorPillVisible": "Author visible",
+    "authorPillHidden": "Author hidden",
+    "emptyNote": "This note is empty. Tap the pencil to start writing.",
+    "links": "Links",
+    "backlinks": "Mentioned in",
+    "showMoreBacklinks": "Show {{count}} more · {{remaining}} left",
+    "localGraph": "Local map",
+    "editNote": "Edit note",
+    "bodyPlaceholder": "Write something…",
+    "uploadingImage": "Uploading image…"
+  },
+  "trash": {
+    "title": "Recently deleted",
+    "subtitleEmpty": "Notes trash",
+    "subtitleCount_one": "{{count}} note in the trash",
+    "subtitleCount_other": "{{count}} notes in the trash",
+    "restoreTitle": "Restore note",
+    "restoreMessage": "Restore “{{title}}”? It will return to your notes list.",
+    "restore": "Restore",
+    "restoreAccessibility": "Restore {{title}}",
+    "restored": "Note restored.",
+    "deletedForever": "Note permanently deleted.",
+    "deleteForeverTitle": "Delete permanently",
+    "deleteForeverMessage": "Do you want to delete “{{title}}” forever?",
+    "confirmTitle": "Confirm permanent deletion",
+    "confirmMessage": "This action cannot be undone. The note and its images will be lost.",
+    "deleteForeverAction": "Delete forever",
+    "deleteForeverAccessibility": "Permanently delete {{title}}",
+    "deletedAt": "Deleted · {{date}}",
+    "loading": "Loading trash…",
+    "errorTitle": "We could not load the trash",
+    "emptyTitle": "The trash is empty",
+    "emptyText": "Notes you delete will appear here so you can restore them or delete them permanently."
+  },
+  "graph": {
+    "title": "Notes map",
+    "subtitleFallback": "Your knowledge brain",
+    "nodes_one": "{{count}} note",
+    "nodes_other": "{{count}} notes",
+    "edges_one": "{{count}} link",
+    "edges_other": "{{count}} links",
+    "refreshAccessibility": "Refresh map",
+    "loadError": "We could not load the map.",
+    "emptyTitle": "No notes yet",
+    "emptyText": "Create notes and link them with [[...]] to start building your map.",
+    "legendPinned": "Pinned",
+    "hint": "Drag to move, pinch to zoom and tap a node to see its connections. Tap again to open it. When you zoom in, more labels appear and nodes stay readable.",
+    "noEdges": "No links yet: use [[Title]] in the editor.",
+    "truncated": "Showing the 500 most recent notes.",
+    "calculating": "Calculating map…",
+    "tapAgainToOpen": "Tap again to open",
+    "zoomInAccessibility": "Zoom in map",
+    "zoomOutAccessibility": "Zoom out map",
+    "centerAccessibility": "Center map"
+  },
+  "share": {
+    "title": "Share note",
+    "openAccessibility": "Share note",
+    "subtitle": "Only people with access will be able to open “{{title}}”.",
+    "privateLink": "Private link",
+    "privateLinkHint": "Create a temporary or non-expiring link. The token is only shown when you create it.",
+    "expiry15": "15 min",
+    "expiry60": "1 h",
+    "expiry1440": "24 h",
+    "expiry10080": "7 days",
+    "expiry43200": "30 days",
+    "labelOptional": "Label (optional)",
+    "labelPlaceholder": "For Ana",
+    "creating": "Creating…",
+    "createLink": "Create link",
+    "copyLinkAccessibility": "Copy private link",
+    "createLinkError": "We could not create the private link.",
+    "tokenMissing": "The server did not return the link token.",
+    "sharedWith": "Note shared with {{name}}.",
+    "revoked": "Access revoked.",
+    "revokeTitle": "Revoke access",
+    "revokeMessage": "Do you want to revoke {{who}}'s access? The change is immediate.",
+    "revoke": "Revoke",
+    "revokeAccessibility": "Revoke access for {{name}}",
+    "thisLink": "this private link",
+    "thisNote": "this note",
+    "specificUsers": "Specific users",
+    "usersHint": "Search for a Malet account. They will be able to open it from “Shared with you”. The selected expiration also applies here.",
+    "searchUserLabel": "Search user",
+    "searchUserPlaceholder": "Name or @username",
+    "minChars": "Type at least 2 characters.",
+    "noUsers": "We could not find users.",
+    "anonymous": "Anonymous",
+    "hasAccess": "Has access",
+    "sharing": "Sharing…",
+    "share": "Share",
+    "footerHint": "Private links do not appear in search engines. You can revoke any access at any time."
+  },
+  "linkPicker": {
+    "title": "Link note",
+    "subtitle": "Insert a link to another note. If it does not exist, you can create it here.",
+    "searchLabel": "Search note",
+    "searchPlaceholder": "Note name...",
+    "create": "Create “{{title}}”",
+    "createHint": "A new note will be created with that title",
+    "empty": "No matching notes.",
+    "link": "Link"
+  },
+  "code": {
+    "languageLabel": "Code language",
+    "addBlock": "Add block",
+    "addBlockAccessibility": "Add block below the code",
+    "plainAccessibility": "Plain text, no language",
+    "languageAccessibility": "Language {{language}}",
+    "copied": "Code copied",
+    "copy": "Copy code",
+    "copiedHint": "The code is already on the clipboard",
+    "copyHint": "Copy the block to the clipboard",
+    "copyError": "We could not copy the code."
+  },
+  "toolbar": {
+    "h1": "Heading 1",
+    "h2": "Heading 2",
+    "h3": "Heading 3",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strikethrough",
+    "bullet": "Bulleted list",
+    "ordered": "Numbered list",
+    "check": "Checklist",
+    "quote": "Quote",
+    "inlinecode": "Inline code",
+    "codeblock": "Code block",
+    "link": "Web link",
+    "wikilink": "Link note",
+    "image": "Image",
+    "divider": "Divider"
+  },
+  "localGraph": {
+    "note": "Note",
+    "more": "+{{count}} more"
+  },
+  "help": {
+    "title": "Notes help",
+    "subtitle": "Quick guide and what each button does",
+    "heroTitle": "Your notes brain",
+    "heroText": "Notes is a Markdown notebook with a feed style: write in blocks, connect notes with wiki-links and explore everything as a knowledge map.",
+    "footer": "Titles are unique per user: two people can have the same note, but they do not repeat within your account.",
+    "sections": {
+      "start": "Getting started",
+      "header": "Notes header",
+      "format": "Format bar (bottom)",
+      "wiki": "Wiki-links: connect your notes",
+      "feed": "Notes feed (tweet style)",
+      "note": "Note view",
+      "share": "Sharing and links",
+      "map": "Knowledge map",
+      "best": "Best practices"
+    },
+    "items": {
+      "create": {
+        "title": "Create a note",
+        "body": "Tap the floating `+` button in the bottom right corner. You can also tap the `Tutorial` button to generate a sample note."
+      },
+      "blocks": {
+        "title": "Write in blocks",
+        "body": "The current line is edited as plain text. When you press `Enter`, that block is rendered with its final style. Tap an already rendered block to edit it again."
+      },
+      "save": {
+        "title": "Save",
+        "body": "Existing notes save themselves (~1 s). The check in the header saves instantly and returns to the reading view. In a new note, the check creates it."
+      },
+      "search": {
+        "title": "Search",
+        "body": "The search bar filters your notes by title and content. The list updates as you type."
+      },
+      "help": {
+        "title": "Help",
+        "body": "Open this guide from the Notes list header."
+      },
+      "map-entry": {
+        "title": "Notes map",
+        "body": "Open the global map with your notes and links."
+      },
+      "tutorial": {
+        "title": "Tutorial",
+        "body": "Create the tutorial note if it does not exist; if it does, it opens it directly."
+      },
+      "h1": {
+        "title": "Heading 1",
+        "body": "Turn the current block into a large heading (`# `)."
+      },
+      "h2": {
+        "title": "Heading 2",
+        "body": "Turn the current block into a subheading (`## `)."
+      },
+      "bold": {
+        "title": "Bold",
+        "body": "Wrap the selected text with `**text**`."
+      },
+      "italic": {
+        "title": "Italic",
+        "body": "Wrap the selected text with `_text_`."
+      },
+      "list": {
+        "title": "List",
+        "body": "Turn the block into a bulleted list (`- `)."
+      },
+      "checklist": {
+        "title": "Checklist",
+        "body": "Turn the block into a task (`- [ ] `). Press `Enter` and the list continues on its own."
+      },
+      "quote": {
+        "title": "Quote",
+        "body": "Turn the block into a quote (`> `)."
+      },
+      "code": {
+        "title": "Code",
+        "body": "Insert an empty code block and leave the cursor inside. With the code block active, a language picker appears above the keyboard; choose one or `Plain text`. The code is not modified when you change the language."
+      },
+      "code-add-block": {
+        "title": "Add block after code",
+        "body": "With a code block active, tap `Add block` in the picker bar. It creates a paragraph below and focuses it; `Enter` inside the code still inserts lines."
+      },
+      "image": {
+        "title": "Image",
+        "body": "Choose an image from the gallery (JPG, PNG, WEBP or GIF up to 5 MB). It is uploaded and inserted as `![alt](url)`. The backend re-encodes it to JPEG, so animated GIFs lose their animation."
+      },
+      "link": {
+        "title": "Web link",
+        "body": "Insert a regular Markdown link: `[text](https://...)`."
+      },
+      "link-note": {
+        "title": "Link note",
+        "body": "Open the search picker to insert a wiki-link to another note: `[[Title]]`."
+      },
+      "divider": {
+        "title": "Divider",
+        "body": "Insert a separator line (`---`) and leave a new block below."
+      },
+      "wiki-link": {
+        "title": "Link to another note",
+        "body": "Type `[[` and choose a note; you can also use the link button in the bottom bar. The link is saved as `[[Title]]`."
+      },
+      "wiki-alias": {
+        "title": "Different visible text",
+        "body": "Use `[[Title|visible text]]` so the link shows different text."
+      },
+      "wiki-pending": {
+        "title": "Pending link",
+        "body": "If the note does not exist, the link appears gray. Tap it to create the note with that title."
+      },
+      "wiki-backlinks": {
+        "title": "Backlinks and local map",
+        "body": "At the end of each note you will see `Links`, `Mentioned in` and a `Local map` with its connections."
+      },
+      "wiki-backlinks-more": {
+        "title": "See more mentions",
+        "body": "Notes that mention you are shown 10 at a time. Tap `Show more` to load another 10."
+      },
+      "wiki-rename": {
+        "title": "Rename",
+        "body": "If you change a note's title, wiki-links in other notes update automatically."
+      },
+      "wiki-code": {
+        "title": "Mind the code",
+        "body": "Do not use `[[...]]` inside code blocks: there it is treated as literal text."
+      },
+      "feed-author": {
+        "title": "Photo, name and verified",
+        "body": "Each post shows your profile photo, your name, username, the date and the verification badge if your account has one."
+      },
+      "feed-pin": {
+        "title": "Pin",
+        "body": "Keeps the note at the top of the feed. The icon turns amber when pinned."
+      },
+      "feed-words": {
+        "title": "Word count",
+        "body": "The number next to the document icon indicates how many words the note has."
+      },
+      "feed-archive": {
+        "title": "Archive",
+        "body": "Hides the note from the feed (it does not delete it). A notice with `Undo` appears in case you make a mistake."
+      },
+      "feed-visibility": {
+        "title": "Private or public",
+        "body": "The lock means the note is private; the globe means it is public. Each post shows its status next to the date."
+      },
+      "feed-open": {
+        "title": "Open",
+        "body": "Opens the note in reading mode. You can also tap the body of the post."
+      },
+      "feed-more": {
+        "title": "Load more notes",
+        "body": "When you reach the end of the feed, the next notes load automatically. While they arrive you will see a skeleton shaped like the posts."
+      },
+      "note-pin": {
+        "title": "Pin / unpin",
+        "body": "Pinned notes appear first in the feed."
+      },
+      "note-edit": {
+        "title": "Edit",
+        "body": "Enter the block editor. To go back to reading, use the check."
+      },
+      "note-delete": {
+        "title": "Archive or delete",
+        "body": "The trash lets you archive the note (with `Undo`) or `Delete permanently`, which deletes the note with no way back."
+      },
+      "note-save": {
+        "title": "Save and go back",
+        "body": "Forces a save and returns to the reading view."
+      },
+      "note-tutorial": {
+        "title": "Load tutorial",
+        "body": "In a new, empty note this book icon appears: it fills the editor with the sample guide."
+      },
+      "note-private": {
+        "title": "Private",
+        "body": "Only you can see it. Tap the lock in the header to make it public."
+      },
+      "note-public": {
+        "title": "Public",
+        "body": "Anyone with the link can see it on the web without signing in. Tap the globe to make it private again."
+      },
+      "note-copy": {
+        "title": "Copy code",
+        "body": "In the reading view, code blocks have a button to copy their content."
+      },
+      "note-back": {
+        "title": "Back",
+        "body": "The header arrow returns to the previous screen; if there is no history, it goes to the home screen."
+      },
+      "share-note": {
+        "title": "Share",
+        "body": "Open the panel to create a private link or share the note with another Malet user. Sharing does not make the note public."
+      },
+      "share-private-link": {
+        "title": "Private links",
+        "body": "Private links use `/p/:token`, can expire and are revoked from the same panel. Only whoever has the link can open them."
+      },
+      "share-public-link": {
+        "title": "Copy public link",
+        "body": "Copies `/n/:slug` to open the note on the web (or `/n/:id` if it does not have a slug yet). If the note is private, it first offers to publish it and then copies the link."
+      },
+      "share-analytics": {
+        "title": "Analytics",
+        "body": "Only visible on public notes: check visits, devices and referrers by date range. A private note does not record public analytics."
+      },
+      "map-open": {
+        "title": "Open the map",
+        "body": "The network icon in the Notes header opens the global map of your notes and links."
+      },
+      "map-move": {
+        "title": "Drag and zoom",
+        "body": "Drag with one finger to move. Pinch with two fingers to zoom in or out."
+      },
+      "map-in": {
+        "title": "Zoom in",
+        "body": "The map's `+` button increases the zoom. As you zoom in, more labels appear and nodes stay readable."
+      },
+      "map-out": {
+        "title": "Zoom out",
+        "body": "The `−` button reduces the zoom and returns to the overview."
+      },
+      "map-center": {
+        "title": "Center",
+        "body": "Resets the zoom and the initial position of the map."
+      },
+      "map-select": {
+        "title": "Select a node",
+        "body": "Tap a node to highlight its connections and see its neighbors. Tap it again to open the note."
+      },
+      "map-refresh": {
+        "title": "Refresh",
+        "body": "The reload icon reads the notes and links again in case you changed something on another screen."
+      },
+      "best-idea": {
+        "title": "One idea per note",
+        "body": "Short, well-linked notes are easier to find and to visualize on the map."
+      },
+      "best-pin": {
+        "title": "Pin what matters",
+        "body": "Use the pin for your indexes, active projects or reference notes."
+      },
+      "best-link": {
+        "title": "Link instead of duplicating",
+        "body": "If two notes talk about the same thing, link them. The map reflects those relationships and backlinks notify you."
+      },
+      "best-checklist": {
+        "title": "Use checklists",
+        "body": "For tasks and pending steps. They continue on their own when you press `Enter`."
+      }
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "fallbackTitle": "Note analytics",
+    "loadingNote": "Loading note…",
+    "noNoteId": "No note was specified to query.",
+    "noteLoadError": "We could not load the note.",
+    "noteErrorTitle": "We could not load the note",
+    "errorTitle": "We could not load the analytics",
+    "refreshAccessibility": "Refresh analytics",
+    "viewLink": "View analytics",
+    "lastNDays": "Last {{count}} days",
+    "customRange": "Custom range",
+    "daysCount_one": "{{count}} day",
+    "daysCount_other": "{{count}} days",
+    "updating": " · Updating…",
+    "from": "From",
+    "to": "To",
+    "customHint": "Maximum {{max}} days. The end date cannot be in the future.",
+    "apply": "Apply",
+    "byDayTitle": "Visits per day",
+    "byDaySubtitle": "Daily series for the selected range.",
+    "viewsCount_one": "{{count}} visit",
+    "viewsCount_other": "{{count}} visits",
+    "breakdown": {
+      "devices": "Devices",
+      "browsers": "Browsers",
+      "os": "Systems",
+      "countries": "Countries",
+      "isps": "ISPs",
+      "asn": "ASN",
+      "referrers": "Referrers",
+      "topEvents": "Top events"
+    },
+    "kpi": {
+      "views": "Visits",
+      "viewsHint": "Total views",
+      "uniqueVisitors": "Unique visitors",
+      "uniqueVisitorsHint": "Distinct people",
+      "sessions": "Sessions",
+      "sessionsHint": "Recorded sessions",
+      "avgDuration": "Average duration",
+      "avgDurationHint": "Average time per visit",
+      "median": "Median",
+      "medianHint": "Central value",
+      "events": "Events",
+      "eventsHint": "Interactions"
+    },
+    "privacy": "Analytics are private to the note owner. We do not show IP addresses: only data derived from each visit (country, device, browser, OS and duration).",
+    "privateTitle": "Private note",
+    "privateText": "Make the note public to see its analytics.",
+    "privateHint": "Enable it from the detail view or the editor and try again.",
+    "emptyTitle": "No visits yet",
+    "emptyText": "When someone opens your public note we will record visits, devices and origin. You can also widen the range.",
+    "show90": "View last 90 days",
+    "chooseRange": "Choose range",
+    "topN": "Top {{count}}",
+    "chart": {
+      "empty": "No visits in this range. When someone opens the note you will see the activity here.",
+      "views": "Views",
+      "peak": "Peak: {{count}} · {{date}}",
+      "tapBar": "Tap a bar",
+      "daySummary": "{{views}} views · {{visitors}} visitors",
+      "total": "{{count}} views in total",
+      "barAccessibility": "{{date}}: {{count}} views"
+    },
+    "recent": {
+      "title": "Recent visits",
+      "subtitle": "Latest visits recorded in the range.",
+      "empty": "No recent visits recorded yet.",
+      "networkAccessibility": "Network: {{network}}",
+      "scroll": "Scroll {{value}}"
+    },
+    "quality": {
+      "title": "Traffic quality",
+      "subtitle": "Automatic visit classification. In shadow mode no view is discarded yet.",
+      "valid": "Valid",
+      "discarded": "Discarded",
+      "suspicious": "Suspicious",
+      "bots": "Bots",
+      "topReasons": "Most frequent signals",
+      "empty": "No risk signals recorded in this period."
+    },
+    "devices": {
+      "mobile": "Mobile",
+      "tablet": "Tablet",
+      "desktop": "Desktop",
+      "tv": "TV",
+      "console": "Console",
+      "bot": "Bot",
+      "unknown": "Unknown"
+    },
+    "events": {
+      "click": "Click",
+      "view": "View",
+      "scroll": "Scroll",
+      "copy": "Copy",
+      "share": "Share",
+      "download": "Download",
+      "link": "Link",
+      "toggle": "Toggle"
+    },
+    "reasons": {
+      "tor": "Tor",
+      "proxy": "Proxy",
+      "vpn": "VPN",
+      "datacenter": "Datacenter",
+      "residentialProxy": "Residential proxy",
+      "crawler": "Crawler",
+      "abuseipdb": "AbuseIPDB",
+      "fraudScore": "Fraud score",
+      "honeypot": "Honeypot",
+      "noJs": "No JS",
+      "uaMismatch": "Mismatched UA",
+      "noAcceptLanguage": "No language",
+      "velocityIp": "IP velocity",
+      "crawlPattern": "Scraping pattern",
+      "duplicateEvents": "Duplicate events"
+    },
+    "compactThousand": "K",
+    "range": {
+      "invalidFrom": "Choose a valid start date.",
+      "invalidTo": "Choose a valid end date.",
+      "fromAfterTo": "The start date cannot be later than the end date.",
+      "future": "The range cannot include future dates.",
+      "maxDays": "The maximum range is {{max}} days."
+    }
+  }
+}

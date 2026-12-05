@@ -1,4 +1,5 @@
 import { Ban, Bot, ShieldAlert, ShieldCheck } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { NoteAnalyticsQuality } from '@/shared/entities/NoteAnalytics';
@@ -12,24 +13,25 @@ interface TrafficQualityCardProps {
 export default function TrafficQualityCard({
   quality,
 }: TrafficQualityCardProps) {
+  const { t } = useTranslation('notes');
   const stats = [
     {
-      label: 'Válidas',
+      label: t('analytics.quality.valid'),
       value: quality.validViews,
       icon: <ShieldCheck size={14} color="#2f8f5b" />,
     },
     {
-      label: 'Descartadas',
+      label: t('analytics.quality.discarded'),
       value: quality.discardedViews,
       icon: <Ban size={14} color="#8a8a8a" />,
     },
     {
-      label: 'Sospechosas',
+      label: t('analytics.quality.suspicious'),
       value: quality.suspiciousViews,
       icon: <ShieldAlert size={14} color="#b45309" />,
     },
     {
-      label: 'Bots',
+      label: t('analytics.quality.bots'),
       value: quality.botViews,
       icon: <Bot size={14} color="#555555" />,
     },
@@ -38,10 +40,9 @@ export default function TrafficQualityCard({
   return (
     <View style={styles.card}>
       <View>
-        <TextMalet style={styles.title}>Calidad del tráfico</TextMalet>
+        <TextMalet style={styles.title}>{t('analytics.quality.title')}</TextMalet>
         <TextMalet style={styles.subtitle}>
-          Clasificación automática de visitas. En modo sombra no se descarta
-          ninguna vista todavía.
+          {t('analytics.quality.subtitle')}
         </TextMalet>
       </View>
 
@@ -62,7 +63,7 @@ export default function TrafficQualityCard({
       {quality.topReasons.length > 0 ? (
         <View style={styles.reasons}>
           <TextMalet style={styles.reasonsLabel}>
-            Señales más frecuentes
+            {t('analytics.quality.topReasons')}
           </TextMalet>
           <View style={styles.reasonList}>
             {quality.topReasons.map((reason) => (
@@ -79,7 +80,7 @@ export default function TrafficQualityCard({
         </View>
       ) : (
         <TextMalet style={styles.empty}>
-          Sin señales de riesgo registradas en este período.
+          {t('analytics.quality.empty')}
         </TextMalet>
       )}
     </View>

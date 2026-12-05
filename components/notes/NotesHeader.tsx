@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 
@@ -13,6 +14,7 @@ interface NotesHeaderProps {
 
 /** Cabecera de las pantallas de notas (volver + título + acciones). */
 export default function NotesHeader({ title, subtitle, right, onBack }: NotesHeaderProps) {
+    const { t } = useTranslation('notes');
     const goBack =
         onBack ??
         (() => (router.canGoBack() ? router.back() : router.replace('/dashboard' as any)));
@@ -24,6 +26,7 @@ export default function NotesHeader({ title, subtitle, right, onBack }: NotesHea
                 style={styles.back}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 activeOpacity={0.7}
+                accessibilityLabel={t('common:accessibility.goBack')}
             >
                 <ChevronLeft size={24} color="#1f1f1f" />
             </TouchableOpacity>

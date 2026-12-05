@@ -7,6 +7,7 @@ import {
     Pin,
 } from 'lucide-react-native';
 import { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import VerificationBadge from '@/components/shared/VerificationBadge';
@@ -38,8 +39,9 @@ const NoteCard = memo(function NoteCard({
     onTogglePin,
     onArchive,
 }: NoteCardProps) {
-    const displayName = author?.name?.trim() || 'Tú';
-    const handle = author?.username ? `@${author.username}` : '@yo';
+    const { t } = useTranslation('notes');
+    const displayName = author?.name?.trim() || t('card.you');
+    const handle = author?.username ? `@${author.username}` : t('card.youHandle');
     const avatarSource = author?.avatar_url
         ? { uri: author.avatar_url }
         : PLACEHOLDER_AVATAR;
@@ -78,7 +80,7 @@ const NoteCard = memo(function NoteCard({
                                     styles.visibilityTextPublic,
                             ]}
                         >
-                            {note.is_public ? 'Pública' : 'Privada'}
+                            {note.is_public ? t('labels.public') : t('labels.private')}
                         </TextMalet>
                     </View>
                 </View>
@@ -92,7 +94,7 @@ const NoteCard = memo(function NoteCard({
                         {noteTitle(note)}
                     </TextMalet>
                     <TextMalet style={styles.excerpt} numberOfLines={4}>
-                        {note.excerpt?.trim() || 'Nota vacía'}
+                        {note.excerpt?.trim() || t('labels.emptyNote')}
                     </TextMalet>
                 </TouchableOpacity>
 
@@ -102,7 +104,9 @@ const NoteCard = memo(function NoteCard({
                         onPress={() => onTogglePin(note)}
                         activeOpacity={0.7}
                         accessibilityLabel={
-                            note.pinned ? 'Desfijar nota' : 'Fijar nota'
+                            note.pinned
+                                ? t('card.unpinAccessibility')
+                                : t('card.pinAccessibility')
                         }
                     >
                         <Pin
@@ -115,7 +119,9 @@ const NoteCard = memo(function NoteCard({
                     <View
                         style={styles.metric}
                         accessible
-                        accessibilityLabel={`${note.word_count ?? 0} palabras`}
+                        accessibilityLabel={t('labels.words', {
+                            count: note.word_count ?? 0,
+                        })}
                     >
                         <FileText size={15} color="#536471" />
                         <TextMalet style={styles.wordCount}>
@@ -129,7 +135,7 @@ const NoteCard = memo(function NoteCard({
                         style={styles.action}
                         onPress={() => onArchive(note)}
                         activeOpacity={0.7}
-                        accessibilityLabel="Archivar nota"
+                        accessibilityLabel={t('archive.accessibility')}
                     >
                         <Archive size={16} color="#536471" />
                     </TouchableOpacity>
@@ -138,7 +144,7 @@ const NoteCard = memo(function NoteCard({
                         style={styles.openButton}
                         onPress={() => onOpen(note)}
                         activeOpacity={0.8}
-                        accessibilityLabel="Abrir nota"
+                        accessibilityLabel={t('card.openAccessibility')}
                     >
                         <ArrowUpRight size={15} color="#fff" />
                     </TouchableOpacity>

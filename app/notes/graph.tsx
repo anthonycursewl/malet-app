@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { Network, RefreshCw } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -13,6 +14,7 @@ import { notesService } from '@/shared/services/notes/notes.service';
 
 /** Mapa global de conocimiento: notas (nodos) y `[[enlaces]]` (aristas). */
 export default function NotesGraphScreen() {
+    const { t } = useTranslation('notes');
     const [graph, setGraph] = useState<NoteGraph | null>(null);
     const [loading, setLoading] = useState(true);
     const [canvas, setCanvas] = useState({ width: 0, height: 0 });
@@ -22,13 +24,13 @@ export default function NotesGraphScreen() {
         const { error, response } = await notesService.getGraph();
         if (error || !response) {
             setLoading(false);
-            notify('error', error ?? 'No se pudo cargar el mapa.');
+            notify('error', error ?? t('graph.loadError'));
             return;
         }
 
         setGraph(response);
         setLoading(false);
-    }, []);
+    }, [t]);
 
     useFocusEffect(
         useCallback(() => {
@@ -44,11 +46,15 @@ export default function NotesGraphScreen() {
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <NotesHeader
-                    title="Mapa de notas"
+                    title={t('graph.title')}
                     subtitle={
                         graph
-                            ? `${graph.nodes.length} notas · ${graph.edges.length} enlaces`
-                            : 'Tu cerebro de conocimiento'
+                            ? `${t('graph.nodes', {
+                                  count: graph.nodes.length,
+                              })} · ${t('graph.edges', {
+                                  count: graph.edges.length,
+                              })}`
+                            : t('graph.subtitleFallback')
                     }
                     right={
                         <TouchableOpacity
@@ -56,7 +62,7 @@ export default function NotesGraphScreen() {
                             onPress={() => void load()}
                             disabled={loading}
                             activeOpacity={0.6}
-                            accessibilityLabel="Actualizar mapa"
+                            accessibilityLabel={t('graph.refreshAccessibility')}
                         >
                             <RefreshCw size={18} color="#555" />
                         </TouchableOpacity>
@@ -73,11 +79,10 @@ export default function NotesGraphScreen() {
                     <View style={styles.empty}>
                         <Network size={30} color="#c4c4c4" />
                         <TextMalet style={styles.emptyTitle}>
-                            Aún no hay notas
+                            {t('graph.emptyTitle')}
                         </TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            Crea notas y enlázalas con `[[...]]` para empezar a
-                            construir tu mapa.
+                            {t('graph.emptyText')}
                         </TextMalet>
                     </View>
                 ) : (
@@ -117,7 +122,7 @@ export default function NotesGraphScreen() {
                                     ]}
                                 />
                                 <TextMalet style={styles.legendText}>
-                                    Fijada
+                                    {t('graph.legendPinned')}
                                 </TextMalet>
                             </View>
                             <View style={styles.legendItem}>
@@ -131,31 +136,28 @@ export default function NotesGraphScreen() {
                                     ]}
                                 />
                                 <TextMalet style={styles.legendText}>
-                                    Pública
+                                    {t('labels.public')}
                                 </TextMalet>
                             </View>
                             <View style={styles.legendItem}>
                                 <View style={styles.dot} />
                                 <TextMalet style={styles.legendText}>
-                                    Privada
+                                    {t('labels.private')}
                                 </TextMalet>
                             </View>
                         </View>
 
                         <TextMalet style={styles.hint}>
-                            Arrastra para mover, pellizca para zoom y toca un
-                            nodo para ver sus conexiones. Toca otra vez para
-                            abrirlo. Al acercarte aparecen más etiquetas y los
-                            nodos mantienen un tamaño legible.
+                            {t('graph.hint')}
                         </TextMalet>
                         {graph.edges.length === 0 && (
                             <TextMalet style={styles.hint}>
-                                Aún no hay enlaces: usa [[Título]] en el editor.
+                                {t('graph.noEdges')}
                             </TextMalet>
                         )}
                         {graph.truncated && (
                             <TextMalet style={styles.hint}>
-                                Mostrando las 500 notas más recientes.
+                                {t('graph.truncated')}
                             </TextMalet>
                         )}
                     </View>

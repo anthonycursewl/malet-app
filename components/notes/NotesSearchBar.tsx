@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react-native';
 import { memo, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { InputField } from '@/components/AddWallet/InputField';
 
 interface NotesSearchBarProps {
@@ -15,6 +16,7 @@ const NotesSearchBar = memo(function NotesSearchBar({
     initialValue = '',
     onSearch,
 }: NotesSearchBarProps) {
+    const { t } = useTranslation('notes');
     const [value, setValue] = useState(initialValue);
     const lastSent = useRef(initialValue.trim());
 
@@ -33,8 +35,8 @@ const NotesSearchBar = memo(function NotesSearchBar({
 
     return (
         <InputField
-            label="Buscar"
-            placeholder="Buscar en tus notas..."
+            label={t('search.label')}
+            placeholder={t('search.placeholder')}
             value={value}
             onChangeText={setValue}
             icon={<Search size={16} color="#666" />}

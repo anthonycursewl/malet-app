@@ -17,6 +17,7 @@ import {
 } from 'react-native-reanimated';
 import type { ComponentType } from 'react';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Platform,
@@ -89,6 +90,7 @@ export default function GraphCanvas({
     height,
     onOpen,
 }: GraphCanvasProps) {
+    const { t } = useTranslation('notes');
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [viewport, setViewport] = useState<Viewport>({
         scale: 1,
@@ -308,7 +310,7 @@ export default function GraphCanvas({
                                         color="#6b6b6b"
                                     />
                                     <TextMalet style={styles.loadingText}>
-                                        Calculando mapa…
+                                        {t('graph.calculating')}
                                     </TextMalet>
                                 </View>
                             )
@@ -335,7 +337,7 @@ export default function GraphCanvas({
                         style={styles.selectionTitle}
                         numberOfLines={1}
                     >
-                        {selectedNode.title.trim() || 'Sin título'}
+                        {selectedNode.title.trim() || t('labels.untitled')}
                     </TextMalet>
                     <View style={styles.selectionVisibility}>
                         {selectedNode.is_public ? (
@@ -350,11 +352,13 @@ export default function GraphCanvas({
                                     styles.selectionVisibilityPublic,
                             ]}
                         >
-                            {selectedNode.is_public ? 'Pública' : 'Privada'}
+                            {selectedNode.is_public
+                                ? t('labels.public')
+                                : t('labels.private')}
                         </TextMalet>
                     </View>
                     <TextMalet style={styles.selectionHint}>
-                        Toca otra vez para abrir
+                        {t('graph.tapAgainToOpen')}
                     </TextMalet>
                 </View>
             )}
@@ -364,7 +368,7 @@ export default function GraphCanvas({
                     style={styles.control}
                     onPress={() => zoom(1.25)}
                     activeOpacity={0.75}
-                    accessibilityLabel="Acercar mapa"
+                    accessibilityLabel={t('graph.zoomInAccessibility')}
                 >
                     <Plus size={16} color="#111" />
                 </TouchableOpacity>
@@ -372,7 +376,7 @@ export default function GraphCanvas({
                     style={styles.control}
                     onPress={() => zoom(0.8)}
                     activeOpacity={0.75}
-                    accessibilityLabel="Alejar mapa"
+                    accessibilityLabel={t('graph.zoomOutAccessibility')}
                 >
                     <Minus size={16} color="#111" />
                 </TouchableOpacity>
@@ -380,7 +384,7 @@ export default function GraphCanvas({
                     style={styles.control}
                     onPress={reset}
                     activeOpacity={0.75}
-                    accessibilityLabel="Centrar mapa"
+                    accessibilityLabel={t('graph.centerAccessibility')}
                 >
                     <LocateFixed size={16} color="#111" />
                 </TouchableOpacity>

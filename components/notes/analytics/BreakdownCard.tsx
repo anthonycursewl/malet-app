@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { NoteAnalyticsBreakdownItem } from '@/shared/entities/NoteAnalytics';
@@ -21,6 +22,7 @@ export default function BreakdownCard({
   items,
   limit = 6,
 }: BreakdownCardProps) {
+  const { t } = useTranslation('notes');
   const rows = items.slice(0, limit);
   const max = rows.reduce((top, item) => Math.max(top, item.count), 0);
   const total = items.reduce((sum, item) => sum + item.count, 0);
@@ -35,7 +37,9 @@ export default function BreakdownCard({
           </TextMalet>
         </View>
         <TextMalet style={styles.chip}>
-          {items.length > limit ? `Top ${limit}` : formatCount(total)}
+          {items.length > limit
+            ? t('analytics.topN', { count: limit })
+            : formatCount(total)}
         </TextMalet>
       </View>
 

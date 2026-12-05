@@ -2,6 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
 import { ChevronRight, Inbox, RefreshCw, Users } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Image,
@@ -16,17 +17,18 @@ import NotesHeader from '@/components/notes/NotesHeader';
 import { sharedNoteExpiryLabel } from '@/components/notes/shareUtils';
 import VerificationBadge from '@/components/shared/VerificationBadge';
 import {
-    formatNoteDate,
     noteRef,
     noteTitle,
     SharedNoteSummary,
 } from '@/shared/entities/Note';
+import { formatNoteDate } from '@/shared/i18n/format';
 import { notesService } from '@/shared/services/notes/notes.service';
 
 const PLACEHOLDER_AVATAR = require('@/assets/images/placeholders/placeholder_avatar.png');
 
 /** Notas que otros usuarios han compartido conmigo (solo lectura). */
 export default function SharedNotesScreen() {
+    const { t } = useTranslation('notes');
     const [notes, setNotes] = useState<SharedNoteSummary[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -69,7 +71,9 @@ export default function SharedNotesScreen() {
                 style={styles.row}
                 onPress={() => openNote(item)}
                 activeOpacity={0.75}
-                accessibilityLabel={`Abrir ${noteTitle(item)}`}
+                accessibilityLabel={t('common:accessibility.open', {
+                    name: noteTitle(item),
+                })}
             >
                 <Image
                     source={
@@ -83,11 +87,11 @@ export default function SharedNotesScreen() {
                 <View style={styles.content}>
                     <View style={styles.ownerRow}>
                         <TextMalet style={styles.owner} numberOfLines={1}>
-                            {item.owner?.name?.trim() || 'Usuario de Malet'}
+                            {item.owner?.name?.trim() || t('common:states.userFallbackLong')}
                         </TextMalet>
                         <VerificationBadge user={item.owner} size={14} />
                         <TextMalet style={styles.handle} numberOfLines={1}>
-                            @{item.owner?.username ?? 'cuenta'}
+                            @{item.owner?.username ?? t('common:states.accountFallback')}
                         </TextMalet>
                     </View>
 
@@ -95,7 +99,7 @@ export default function SharedNotesScreen() {
                         {noteTitle(item)}
                     </TextMalet>
                     <TextMalet style={styles.excerpt} numberOfLines={2}>
-                        {item.excerpt?.trim() || 'Nota vacía'}
+                        {item.excerpt?.trim() || t('sharedNotes.emptyExcerpt')}
                     </TextMalet>
 
                     <View style={styles.metaRow}>
@@ -112,20 +116,20 @@ export default function SharedNotesScreen() {
                 <ChevronRight size={18} color="#b0b0b0" />
             </TouchableOpacity>
         ),
-        [openNote]
+        [openNote, t]
     );
 
     return (
         <LayoutAuthenticated>
             <View style={styles.container}>
                 <NotesHeader
-                    title="Compartidas contigo"
+                    title={t('sharedNotes.title')}
                     subtitle={
                         notes.length > 0
-                            ? `${notes.length} ${
-                                  notes.length === 1 ? 'nota' : 'notas'
-                              } de otros usuarios`
-                            : 'Notas privadas de otros usuarios'
+                            ? t('sharedNotes.subtitleCount', {
+                                  count: notes.length,
+                              })
+                            : t('sharedNotes.subtitleEmpty')
                     }
                     right={
                         <TouchableOpacity
@@ -133,7 +137,7 @@ export default function SharedNotesScreen() {
                             onPress={() => void load(true)}
                             disabled={loading || refreshing}
                             activeOpacity={0.6}
-                            accessibilityLabel="Actualizar compartidas"
+                            accessibilityLabel={t('sharedNotes.refreshAccessibility')}
                         >
                             <RefreshCw size={18} color="#555" />
                         </TouchableOpacity>
@@ -144,18 +148,18 @@ export default function SharedNotesScreen() {
                     <View style={styles.center}>
                         <ActivityIndicator size="small" color="#999" />
                         <TextMalet style={styles.centerText}>
-                            Cargando notas compartidas…
+                            {t('sharedNotes.loading')}
                         </TextMalet>
                     </View>
                 ) : error ? (
                     <View style={styles.center}>
                         <Inbox size={30} color="#c4c4c4" />
                         <TextMalet style={styles.emptyTitle}>
-                            No pudimos cargar las notas
+                            {t('sharedNotes.errorTitle')}
                         </TextMalet>
                         <TextMalet style={styles.emptyText}>{error}</TextMalet>
                         <Button
-                            text="Reintentar"
+                            text={t('sharedNotes.retry')}
                             onPress={() => void load()}
                             style={styles.retryButton}
                         />
@@ -164,11 +168,10 @@ export default function SharedNotesScreen() {
                     <View style={styles.center}>
                         <Users size={30} color="#c4c4c4" />
                         <TextMalet style={styles.emptyTitle}>
-                            Nada compartido contigo
+                            {t('sharedNotes.emptyTitle')}
                         </TextMalet>
                         <TextMalet style={styles.emptyText}>
-                            Cuando alguien comparta una nota privada contigo,
-                            aparecerá aquí para leerla.
+                            {t('sharedNotes.emptyText')}
                         </TextMalet>
                     </View>
                 ) : (

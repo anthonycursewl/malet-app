@@ -17,6 +17,7 @@ import {
     UserRound,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
@@ -49,6 +50,7 @@ import {
     TUTORIAL_NOTE_TITLE,
 } from '@/components/notes/tutorialNote';
 import { MALET_WEB_URL } from '@/shared/config/malet.config';
+import i18n from '@/shared/i18n';
 import {
     formatNoteDate,
     NoteDetail,
@@ -112,7 +114,7 @@ const sanitizeImageAlt = (value?: string | null): string =>
         .replace(/[[\]\r\n]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
-        .slice(0, 120) || 'Imagen';
+        .slice(0, 120) || i18n.t('notes:labels.image');
 
 const imageMarkdown = (alt: string, url: string): string =>
     `![${sanitizeImageAlt(alt)}](${url
@@ -172,6 +174,7 @@ function parseBlocks(content: string): string[] {
 
 /** Vista y editor por bloques al estilo Notion. */
 export default function NoteScreen() {
+    const { t } = useTranslation('notes');
     const { id } = useLocalSearchParams<{ id?: string }>();
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
@@ -358,7 +361,7 @@ export default function NoteScreen() {
             const { note: fetched, error } = await fetchNote(id);
             if (!mounted) return;
             if (error || !fetched) {
-                notify('error', error ?? 'Nota no encontrada.');
+                notify('error', error ?? t('editor.notFound'));
                 if (router.canGoBack()) router.back();
                 return;
             }
@@ -380,7 +383,7 @@ export default function NoteScreen() {
         return () => {
             mounted = false;
         };
-    }, [id, fetchNote]);
+    }, [id, fetchNote, t]);
 
     useEffect(() => {
         const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
@@ -399,7 +402,7 @@ export default function NoteScreen() {
 
     const persist = useCallback(async (): Promise<boolean> => {
         if (!title.trim() && !content.trim()) {
-            notify('error', 'Escribe un título o algo de contenido.');
+            notify('error', t('editor.emptyContentError'));
             return false;
         }
         if (savingRef.current) {
@@ -421,7 +424,7 @@ export default function NoteScreen() {
                     show_author: showAuthor,
                 });
                 if (error || !updated) {
-                    notify('error', error ?? 'No se pudo guardar la nota.');
+                    notify('error', error ?? t('editor.saveError'));
                     return false;
                 }
                 setNote((prev) =>
@@ -444,7 +447,7 @@ export default function NoteScreen() {
                 show_author: showAuthor,
             });
             if (error || !created) {
-                notify('error', error ?? 'No se pudo crear la nota.');
+                notify('error', error ?? t('editor.createError'));
                 return false;
             }
             setNote({ ...created, links: [], backlinks: [] });
@@ -476,6 +479,7 @@ export default function NoteScreen() {
         showAuthor,
         updateNote,
         createNote,
+        t,
     ]);
 
     useEffect(() => {
@@ -541,12 +545,12 @@ export default function NoteScreen() {
 
                 event.preventDefault();
                 Alert.alert(
-                    'Cambios sin guardar',
-                    '¿Quieres salir sin guardar esta nota?',
+                    t('editor.unsavedTitle'),
+                    t('editor.unsavedMessage'),
                     [
-                        { text: 'Seguir editando', style: 'cancel' },
+                        { text: t('editor.keepEditing'), style: 'cancel' },
                         {
-                            text: 'Salir sin guardar',
+                            text: t('editor.exitWithoutSaving'),
                             style: 'destructive',
                             onPress: () => {
                                 allowExit.current = true;
@@ -557,7 +561,7 @@ export default function NoteScreen() {
                 );
             });
             return unsubscribe;
-        }, [navigation, mode, dirty])
+        }, [navigation, mode, dirty, t])
     );
 
     const saveNow = async () => {
@@ -581,7 +585,7 @@ export default function NoteScreen() {
         if (updated) {
             setNote((prev) => (prev ? { ...prev, ...updated } : prev));
         }
-        notify('success', next ? 'Nota fijada.' : 'Nota desfijada.');
+        notify('success', next ? t('editor.pinned') : t('editor.unpinned'));
     };
 
     /** Persiste el último estado elegido; solo se llama tras el debounce. */
@@ -614,8 +618,8 @@ export default function NoteScreen() {
         if (updated) {
             setNote((prev) => (prev ? { ...prev, ...updated } : prev));
         }
-        notify('success', target ? 'Nota pública.' : 'Nota privada.');
-    }, [noteId, updateNote, setNoteVisibility]);
+        notify('success', target ? t('editor.nowPublic') : t('editor.nowPrivate'));
+    }, [noteId, updateNote, setNoteVisibility, t]);
 
     /**
      * Publicar es una acción con consecuencias: se confirma antes de cambiar
@@ -626,22 +630,22 @@ export default function NoteScreen() {
         publishDialogRef.current = true;
 
         const message = showAuthor
-            ? '¿Publicar esta nota? Cualquiera con el enlace podrá leerla y ver tu perfil de autor.'
-            : '¿Publicar esta nota? Cualquiera con el enlace podrá leerla.';
+            ? t('editor.publishMessageAuthor')
+            : t('editor.publishMessage');
 
         Alert.alert(
-            'Publicar nota',
+            t('editor.publishTitle'),
             message,
             [
                 {
-                    text: 'Cancelar',
+                    text: t('common:actions.cancel'),
                     style: 'cancel',
                     onPress: () => {
                         publishDialogRef.current = false;
                     },
                 },
                 {
-                    text: 'Publicar',
+                    text: t('editor.publish'),
                     onPress: () => {
                         publishDialogRef.current = false;
                         onConfirm();
@@ -749,9 +753,7 @@ export default function NoteScreen() {
         }
         notify(
             'success',
-            next
-                ? 'Tu perfil se mostrará en la nota pública.'
-                : 'Tu perfil quedará oculto en la nota pública.'
+            next ? t('editor.authorShown') : t('editor.authorHiddenMessage')
         );
     };
 
@@ -766,7 +768,7 @@ export default function NoteScreen() {
                     return;
                 }
                 allowExit.current = true;
-                notifyUndo('Nota eliminada.', () => {
+                notifyUndo(t('editor.deleted'), () => {
                     void restoreNote(note.id);
                 });
                 router.back();
@@ -781,28 +783,31 @@ export default function NoteScreen() {
                     return;
                 }
                 allowExit.current = true;
-                notify('success', 'Nota eliminada definitivamente.');
+                notify('success', t('editor.deletedForever'));
                 router.back();
             })();
         };
 
         Alert.alert(
-            'Eliminar nota',
-            'Puedes archivarla (con opción de deshacer) o eliminarla definitivamente.',
+            t('editor.deleteTitle'),
+            t('editor.deleteMessage'),
             [
-                { text: 'Cancelar', style: 'cancel' },
-                { text: 'Archivar', onPress: archive },
+                { text: t('common:actions.cancel'), style: 'cancel' },
+                { text: t('archive.confirm'), onPress: archive },
                 {
-                    text: 'Eliminar definitivamente',
+                    text: t('editor.deleteForever'),
                     style: 'destructive',
                     onPress: () =>
                         Alert.alert(
-                            'Eliminar definitivamente',
-                            'Esta acción borra la nota para siempre y no se puede deshacer.',
+                            t('editor.deleteForever'),
+                            t('editor.deleteForeverMessage'),
                             [
-                                { text: 'Cancelar', style: 'cancel' },
                                 {
-                                    text: 'Eliminar',
+                                    text: t('common:actions.cancel'),
+                                    style: 'cancel',
+                                },
+                                {
+                                    text: t('common:actions.delete'),
                                     style: 'destructive',
                                     onPress: hardDelete,
                                 },
@@ -834,12 +839,12 @@ export default function NoteScreen() {
         if (!clean) return;
 
         Alert.alert(
-            'Crear nota',
-            `¿Quieres crear la nota «${clean}» y enlazarla?`,
+            t('editor.createTitle'),
+            t('editor.createLinkMessage', { title: clean }),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Crear',
+                    text: t('common:actions.create'),
                     onPress: async () => {
                         const { note: created, error } = await createNote({
                             title: clean,
@@ -847,7 +852,7 @@ export default function NoteScreen() {
                         if (error || !created) {
                             notify(
                                 'error',
-                                error ?? 'No se pudo crear la nota.'
+                                error ?? t('editor.createError')
                             );
                             return;
                         }
@@ -913,7 +918,7 @@ export default function NoteScreen() {
 
         const { note: created, error } = await createNote({ title: clean });
         if (error || !created) {
-            notify('error', error ?? 'No se pudo crear la nota.');
+            notify('error', error ?? t('editor.createError'));
             return;
         }
 
@@ -928,7 +933,7 @@ export default function NoteScreen() {
         if (!canFillTutorial) {
             notify(
                 'error',
-                'El tutorial solo está disponible en una nota nueva y vacía.'
+                t('tutorial.unavailable')
             );
             return;
         }
@@ -939,7 +944,7 @@ export default function NoteScreen() {
         setActiveBlock(0);
         setBlockSelection({ start: 0, end: 0 });
         markDirty();
-        notify('info', 'Tutorial cargado. Edítalo o guárdalo como nota.');
+        notify('info', t('tutorial.loaded'));
     };
 
     const updateBlock = (index: number, text: string) => {
@@ -1016,8 +1021,8 @@ export default function NoteScreen() {
                 await ImagePicker.requestMediaLibraryPermissionsAsync();
             if (!permission.granted) {
                 Alert.alert(
-                    'Permiso de fotos',
-                    'Malet necesita acceso a tus fotos para insertar imágenes en la nota. Puedes concederlo desde los ajustes del sistema.'
+                    t('editor.photosPermissionTitle'),
+                    t('editor.photosPermissionMessage')
                 );
                 return;
             }
@@ -1041,7 +1046,7 @@ export default function NoteScreen() {
             if (!ALLOWED_IMAGE_MIME.has(mimeType)) {
                 notify(
                     'error',
-                    'Usa una imagen JPG, PNG, WEBP o GIF. El backend la convertirá a JPEG.'
+                    t('editor.unsupportedImage')
                 );
                 return;
             }
@@ -1055,7 +1060,7 @@ export default function NoteScreen() {
                 }
             }
             if (size > MAX_IMAGE_BYTES) {
-                notify('error', 'La imagen no puede superar 5 MB.');
+                notify('error', t('editor.imageTooLarge'));
                 return;
             }
 
@@ -1073,17 +1078,17 @@ export default function NoteScreen() {
                 file: asset.file,
             });
             if (error || !response?.url) {
-                notify('error', error ?? 'No se pudo subir la imagen.');
+                notify('error', error ?? t('editor.imageUploadError'));
                 return;
             }
 
             const alt = rawName
                 ? rawName.replace(/\.[a-z0-9]+$/i, '')
-                : 'Imagen';
+                : t('labels.image');
             insertImageBlock(targetBlock, response.url, alt);
-            notify('success', 'Imagen insertada.');
+            notify('success', t('editor.imageInserted'));
         } catch {
-            notify('error', 'No se pudo subir la imagen.');
+            notify('error', t('editor.imageUploadError'));
         } finally {
             setImageUploading(false);
             imageBusyRef.current = false;
@@ -1093,9 +1098,9 @@ export default function NoteScreen() {
     const copyPublicLink = async (ref: string) => {
         try {
             await Clipboard.setStringAsync(publicNoteUrl(ref));
-            notify('success', 'Enlace público copiado.');
+            notify('success', t('editor.publicLinkCopied'));
         } catch {
-            notify('error', 'No se pudo copiar el enlace.');
+            notify('error', t('labels.copyLinkError'));
         }
     };
 
@@ -1111,14 +1116,14 @@ export default function NoteScreen() {
         }
 
         Alert.alert(
-            'Publicar y copiar',
-            'El enlace público solo funciona con la nota publicada. ¿Quieres publicarla y copiar el enlace?'.concat(
-                showAuthor ? ' Se mostrará tu perfil de autor.' : ''
+            t('editor.publishAndCopyTitle'),
+            t('editor.publishAndCopyMessage').concat(
+                showAuthor ? t('editor.publishAndCopyAuthorSuffix') : ''
             ),
             [
-                { text: 'Cancelar', style: 'cancel' },
+                { text: t('common:actions.cancel'), style: 'cancel' },
                 {
-                    text: 'Publicar y copiar',
+                    text: t('editor.publishAndCopy'),
                     onPress: () => {
                         void (async () => {
                             setVisibilityStatus('saving');
@@ -1367,14 +1372,17 @@ export default function NoteScreen() {
     const headerSubtitle =
         mode === 'edit'
             ? saving
-                ? 'Guardando…'
+                ? t('common:states.saving')
                 : dirty
-                  ? 'Sin guardar'
+                  ? t('editor.unsaved')
                   : savedAt
-                    ? 'Guardado'
+                    ? t('editor.saved')
                     : undefined
             : note
-              ? `${formatNoteDate(note.updated_at)} · ${noteWordCount(content)} palabras`
+              ? t('editor.metaWords', {
+                    date: formatNoteDate(note.updated_at),
+                    count: noteWordCount(content),
+                })
               : undefined;
 
     const headerRight =
@@ -1386,8 +1394,8 @@ export default function NoteScreen() {
                     activeOpacity={0.6}
                     accessibilityLabel={
                         isPublic
-                            ? 'Nota pública, tocar para hacerla privada'
-                            : 'Nota privada, tocar para hacerla pública'
+                            ? t('editor.a11yPublicToPrivate')
+                            : t('editor.a11yPrivateToPublic')
                     }
                 >
                     {isPublic ? (
@@ -1406,10 +1414,10 @@ export default function NoteScreen() {
                     activeOpacity={0.6}
                     accessibilityLabel={
                         !isPublic
-                            ? 'Haz la nota pública para mostrar tu perfil'
+                            ? t('editor.a11yShowAuthorRequired')
                             : showAuthor
-                              ? 'Ocultar perfil del autor'
-                              : 'Mostrar perfil del autor'
+                              ? t('editor.a11yHideAuthor')
+                              : t('editor.a11yShowAuthor')
                     }
                 >
                     {showAuthor ? (
@@ -1429,7 +1437,7 @@ export default function NoteScreen() {
                         style={styles.tutorialAction}
                         onPress={applyTutorial}
                         activeOpacity={0.6}
-                        accessibilityLabel="Rellenar con el tutorial"
+                        accessibilityLabel={t('tutorial.fillAccessibility')}
                     >
                         <BookOpen size={18} color="#555" />
                     </TouchableOpacity>
@@ -1439,7 +1447,7 @@ export default function NoteScreen() {
                     onPress={saveNow}
                     disabled={saving}
                     activeOpacity={0.6}
-                    accessibilityLabel="Guardar nota"
+                    accessibilityLabel={t('editor.saveAccessibility')}
                 >
                     <Check size={20} color="#111" />
                 </TouchableOpacity>
@@ -1453,10 +1461,10 @@ export default function NoteScreen() {
                     activeOpacity={0.6}
                     accessibilityLabel={
                         visibilityStatus === 'saving'
-                            ? 'Guardando visibilidad'
+                            ? t('editor.savingVisibility')
                             : isPublic
-                              ? 'Nota pública, tocar para hacerla privada'
-                              : 'Nota privada, tocar para hacerla pública'
+                              ? t('editor.a11yPublicToPrivate')
+                              : t('editor.a11yPrivateToPublic')
                     }
                 >
                     {visibilityStatus !== 'idle' ? (
@@ -1490,7 +1498,7 @@ export default function NoteScreen() {
         return (
             <LayoutAuthenticated>
                 <View style={styles.container}>
-                    <NotesHeader title="Nota" subtitle="Cargando…" />
+                    <NotesHeader title={t('editor.noteTitle')} subtitle={t('common:states.loading')} />
                     <SkeletonShimmer>
                         <View style={styles.skeleton}>
                             <SkeletonBlock w="72%" h={30} />
@@ -1513,7 +1521,13 @@ export default function NoteScreen() {
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
             >
                 <NotesHeader
-                    title={mode === 'edit' ? (note ? 'Editar nota' : 'Nueva nota') : noteTitle({ title })}
+                    title={
+                        mode === 'edit'
+                            ? note
+                                ? t('editor.editTitle')
+                                : t('editor.newTitle')
+                            : noteTitle({ title })
+                    }
                     subtitle={headerSubtitle}
                     right={headerRight}
                 />
@@ -1526,8 +1540,10 @@ export default function NoteScreen() {
                     >
                         <TextMalet style={styles.noteTitle}>{noteTitle({ title })}</TextMalet>
                         <TextMalet style={styles.meta}>
-                            {formatNoteDate(note.updated_at)} · {noteWordCount(content)}{' '}
-                            palabras
+                            {t('editor.metaWords', {
+                                date: formatNoteDate(note.updated_at),
+                                count: noteWordCount(content),
+                            })}
                         </TextMalet>
                         <View style={styles.pillRow}>
                             <TouchableOpacity
@@ -1541,10 +1557,10 @@ export default function NoteScreen() {
                                 activeOpacity={0.75}
                                 accessibilityLabel={
                                     visibilityStatus === 'saving'
-                                        ? 'Guardando visibilidad'
+                                        ? t('editor.savingVisibility')
                                         : isPublic
-                                          ? 'Nota pública, tocar para hacerla privada'
-                                          : 'Nota privada, tocar para hacerla pública'
+                                          ? t('editor.a11yPublicToPrivate')
+                                          : t('editor.a11yPrivateToPublic')
                                 }
                             >
                                 {visibilityStatus !== 'idle' ? (
@@ -1568,13 +1584,13 @@ export default function NoteScreen() {
                                 >
                                     {visibilityStatus === 'pending'
                                         ? isPublic
-                                            ? 'Guardando pública…'
-                                            : 'Guardando privada…'
+                                            ? t('editor.savingPublic')
+                                            : t('editor.savingPrivate')
                                         : visibilityStatus === 'saving'
-                                          ? 'Guardando…'
+                                          ? t('common:states.saving')
                                           : isPublic
-                                            ? 'Pública · visible en la web'
-                                            : 'Privada · solo tú puedes verla'}
+                                            ? t('editor.publicPill')
+                                            : t('editor.privatePill')}
                                 </TextMalet>
                             </TouchableOpacity>
 
@@ -1582,11 +1598,11 @@ export default function NoteScreen() {
                                 style={styles.visibilityPill}
                                 onPress={() => setShareOpen(true)}
                                 activeOpacity={0.75}
-                                accessibilityLabel="Compartir nota"
+                                accessibilityLabel={t('share.openAccessibility')}
                             >
                                 <Share2 size={13} color="#6b6b6b" />
                                 <TextMalet style={styles.visibilityPillText}>
-                                    Compartir
+                                    {t('share.share')}
                                 </TextMalet>
                             </TouchableOpacity>
 
@@ -1596,15 +1612,15 @@ export default function NoteScreen() {
                                 activeOpacity={0.75}
                                 accessibilityLabel={
                                     isPublic
-                                        ? 'Copiar enlace público'
-                                        : 'Publicar y copiar enlace'
+                                        ? t('editor.copyPublicAccessibility')
+                                        : t('editor.publishCopyAccessibility')
                                 }
                             >
                                 <Copy size={13} color="#6b6b6b" />
                                 <TextMalet style={styles.visibilityPillText}>
                                     {isPublic
-                                        ? 'Copiar enlace'
-                                        : 'Publicar y copiar'}
+                                        ? t('editor.copyLink')
+                                        : t('editor.publishAndCopy')}
                                 </TextMalet>
                             </TouchableOpacity>
 
@@ -1620,8 +1636,8 @@ export default function NoteScreen() {
                                     activeOpacity={0.75}
                                     accessibilityLabel={
                                         showAuthor
-                                            ? 'Ocultar perfil del autor'
-                                            : 'Mostrar perfil del autor'
+                                            ? t('editor.a11yHideAuthor')
+                                            : t('editor.a11yShowAuthor')
                                     }
                                 >
                                     {authorStatus === 'saving' ? (
@@ -1648,8 +1664,8 @@ export default function NoteScreen() {
                                         ]}
                                     >
                                         {showAuthor
-                                            ? 'Autor visible'
-                                            : 'Autor oculto'}
+                                            ? t('editor.authorPillVisible')
+                                            : t('editor.authorPillHidden')}
                                     </TextMalet>
                                 </TouchableOpacity>
                             ) : null}
@@ -1660,7 +1676,7 @@ export default function NoteScreen() {
                                 <NoteAnalyticsButton
                                     noteId={note.id}
                                     isPublic
-                                    label="Analítica"
+                                    label={t('analytics.title')}
                                     style={styles.analyticsButton}
                                 />
                             </View>
@@ -1677,14 +1693,14 @@ export default function NoteScreen() {
                             />
                         ) : (
                             <TextMalet style={styles.emptyNote}>
-                                Esta nota está vacía. Toca el lápiz para empezar a escribir.
+                                {t('editor.emptyNote')}
                             </TextMalet>
                         )}
 
                         {note.links.length > 0 && (
                             <View style={styles.section}>
                                 <TextMalet style={styles.sectionTitle}>
-                                    Enlaces
+                                    {t('editor.links')}
                                 </TextMalet>
                                 <View style={styles.chips}>
                                     {note.links.map((link) => {
@@ -1728,7 +1744,7 @@ export default function NoteScreen() {
                         {note.backlinks.length > 0 && (
                             <View style={styles.section}>
                                 <TextMalet style={styles.sectionTitle}>
-                                    Mencionada en
+                                    {t('editor.backlinks')}
                                 </TextMalet>
                                 {note.backlinks
                                     .slice(0, backlinksLimit)
@@ -1752,7 +1768,7 @@ export default function NoteScreen() {
                                                 numberOfLines={1}
                                             >
                                                 {backlink.excerpt ||
-                                                    'Sin contenido'}
+                                                    t('labels.noContent')}
                                             </TextMalet>
                                         </TouchableOpacity>
                                     ))}
@@ -1773,15 +1789,16 @@ export default function NoteScreen() {
                                         <TextMalet
                                             style={styles.moreBacklinksText}
                                         >
-                                            Ver{' '}
-                                            {Math.min(
-                                                10,
-                                                note.backlinks.length -
-                                                    backlinksLimit
-                                            )}{' '}
-                                            más · quedan{' '}
-                                            {note.backlinks.length -
-                                                backlinksLimit}
+                                            {t('editor.showMoreBacklinks', {
+                                                count: Math.min(
+                                                    10,
+                                                    note.backlinks.length -
+                                                        backlinksLimit
+                                                ),
+                                                remaining:
+                                                    note.backlinks.length -
+                                                    backlinksLimit,
+                                            })}
                                         </TextMalet>
                                     </TouchableOpacity>
                                 )}
@@ -1791,7 +1808,7 @@ export default function NoteScreen() {
                         {graphNodes.length > 0 && (
                             <View style={styles.section}>
                                 <TextMalet style={styles.sectionTitle}>
-                                    Mapa local
+                                    {t('editor.localGraph')}
                                 </TextMalet>
                                 <LocalGraph
                                     nodes={graphNodes}
@@ -1801,7 +1818,7 @@ export default function NoteScreen() {
                         )}
 
                         <Button
-                            text="Editar nota"
+                            text={t('editor.editNote')}
                             onPress={() => startEditing(blocks.length - 1)}
                             style={styles.editButton}
                         />
@@ -1821,7 +1838,7 @@ export default function NoteScreen() {
                                 setTitle(text);
                                 markDirty();
                             }}
-                            placeholder="Sin título"
+                            placeholder={t('labels.untitled')}
                             placeholderTextColor="#c4c4c4"
                             autoFocus={!id}
                             maxLength={255}
@@ -1882,7 +1899,7 @@ export default function NoteScreen() {
                                             }}
                                             placeholder={
                                                 blocks.length === 1 && !title
-                                                    ? 'Escribe algo…'
+                                                    ? t('editor.bodyPlaceholder')
                                                     : ''
                                             }
                                             placeholderTextColor="#b0b0b0"
@@ -1937,7 +1954,7 @@ export default function NoteScreen() {
                             <View style={styles.codeTools}>
                                 <View style={styles.codeToolsHeader}>
                                     <TextMalet style={styles.codeToolsLabel}>
-                                        Lenguaje del código
+                                        {t('code.languageLabel')}
                                     </TextMalet>
                                     <TouchableOpacity
                                         style={styles.addBlockButton}
@@ -1945,13 +1962,13 @@ export default function NoteScreen() {
                                             addBlockAfter(activeBlock)
                                         }
                                         activeOpacity={0.6}
-                                        accessibilityLabel="Añadir bloque debajo del código"
+                                        accessibilityLabel={t('code.addBlockAccessibility')}
                                     >
                                         <Plus size={13} color="#333333" />
                                         <TextMalet
                                             style={styles.addBlockText}
                                         >
-                                            Añadir bloque
+                                            {t('code.addBlock')}
                                         </TextMalet>
                                     </TouchableOpacity>
                                 </View>
@@ -1966,7 +1983,7 @@ export default function NoteScreen() {
                             <View style={styles.uploadRow}>
                                 <ActivityIndicator size={12} color="#555555" />
                                 <TextMalet style={styles.uploadText}>
-                                    Subiendo imagen…
+                                    {t('editor.uploadingImage')}
                                 </TextMalet>
                             </View>
                         ) : null}

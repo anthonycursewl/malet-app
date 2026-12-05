@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Pressable,
   ScrollView,
@@ -24,6 +25,7 @@ interface VisitsBarChartProps {
  * hay muchos días, permite desplazarse horizontalmente sin agregar librerías.
  */
 export default function VisitsBarChart({ data }: VisitsBarChartProps) {
+  const { t } = useTranslation('notes');
   const { width: windowWidth } = useWindowDimensions();
   const [containerWidth, setContainerWidth] = useState(0);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -60,8 +62,7 @@ export default function VisitsBarChart({ data }: VisitsBarChartProps) {
     return (
       <View style={styles.empty}>
         <TextMalet style={styles.emptyText}>
-          Sin visitas en este rango. Cuando alguien abra la nota verás la
-          actividad aquí.
+          {t('analytics.chart.empty')}
         </TextMalet>
       </View>
     );
@@ -75,23 +76,33 @@ export default function VisitsBarChart({ data }: VisitsBarChartProps) {
       <View style={styles.summaryRow}>
         <View style={styles.legend}>
           <View style={styles.legendDot} />
-          <TextMalet style={styles.legendText}>Vistas</TextMalet>
+          <TextMalet style={styles.legendText}>
+            {t('analytics.chart.views')}
+          </TextMalet>
         </View>
         <TextMalet style={styles.peakText} numberOfLines={1}>
-          Pico: {formatCount(peak?.views ?? 0)} · {formatDayLong(peak?.date ?? '')}
+          {t('analytics.chart.peak', {
+            count: formatCount(peak?.views ?? 0),
+            date: formatDayLong(peak?.date ?? ''),
+          })}
         </TextMalet>
       </View>
 
       <View style={styles.caption}>
         <TextMalet style={styles.captionDay} numberOfLines={1}>
-          {activeDay ? formatDayLong(activeDay.date) : 'Toca una barra'}
+          {activeDay
+            ? formatDayLong(activeDay.date)
+            : t('analytics.chart.tapBar')}
         </TextMalet>
         <TextMalet style={styles.captionValue} numberOfLines={1}>
           {activeDay
-            ? `${formatCount(activeDay.views)} vistas · ${formatCount(
-                activeDay.visitors
-              )} visitantes`
-            : `${formatCount(total)} vistas en total`}
+            ? t('analytics.chart.daySummary', {
+                views: formatCount(activeDay.views),
+                visitors: formatCount(activeDay.visitors),
+              })
+            : t('analytics.chart.total', {
+                count: formatCount(total),
+              })}
         </TextMalet>
       </View>
 
@@ -113,9 +124,10 @@ export default function VisitsBarChart({ data }: VisitsBarChartProps) {
                   key={day.date}
                   onPress={() => setActiveIndex(isActive ? null : index)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${formatDayLong(day.date)}: ${formatCount(
-                    day.views
-                  )} vistas`}
+                  accessibilityLabel={t('analytics.chart.barAccessibility', {
+                    date: formatDayLong(day.date),
+                    count: formatCount(day.views),
+                  })}
                   style={[styles.barSlot, { width: barWidth }]}
                 >
                   <View

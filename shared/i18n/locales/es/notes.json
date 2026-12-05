@@ -1,0 +1,669 @@
+{
+  "sharedNotes": {
+    "title": "Compartidas contigo",
+    "subtitleEmpty": "Notas privadas de otros usuarios",
+    "subtitleCount_one": "{{count}} nota de otros usuarios",
+    "subtitleCount_other": "{{count}} notas de otros usuarios",
+    "refreshAccessibility": "Actualizar compartidas",
+    "loading": "Cargando notas compartidas…",
+    "errorTitle": "No pudimos cargar las notas",
+    "retry": "Reintentar",
+    "emptyTitle": "Nada compartido contigo",
+    "emptyText": "Cuando alguien comparta una nota privada contigo, aparecerá aquí para leerla.",
+    "emptyExcerpt": "Nota vacía"
+  },
+  "sharedNote": {
+    "title": "Nota compartida",
+    "notFound": "No encontramos esta nota.",
+    "shareLink": "Enlace privado",
+    "shareDirect": "Compartida contigo",
+    "subtitle": "{{label}} · solo lectura",
+    "loading": "Cargando nota…",
+    "errorTitle": "No pudimos abrir la nota",
+    "errorFallback": "Puede que el acceso haya expirado o sido revocado.",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "readOnly": "Solo lectura",
+    "empty": "Esta nota está vacía.",
+    "backlinks": "Mencionada en",
+    "publicNote": "Nota pública"
+  },
+  "expiry": {
+    "noExpiration": "Sin expiración",
+    "expired": "Expirado",
+    "expires": "Expira {{date}}",
+    "accessExpired": "Acceso expirado",
+    "accessUntil": "Acceso hasta {{date}}"
+  },
+  "labels": {
+    "untitled": "Sin título",
+    "emptyNote": "Nota vacía",
+    "noContent": "Sin contenido",
+    "image": "Imagen",
+    "plainText": "Texto plano",
+    "public": "Pública",
+    "private": "Privada",
+    "words_one": "{{count}} palabra",
+    "words_other": "{{count}} palabras",
+    "todayAt": "Hoy · {{time}}",
+    "copyLinkError": "No se pudo copiar el enlace."
+  },
+  "list": {
+    "title": "Notas",
+    "subtitle": "Markdown, ideas y apuntes",
+    "loadingMore": "Cargando más notas",
+    "emptySearchTitle": "Sin resultados",
+    "emptySearchText": "No encontramos notas con «{{query}}».",
+    "emptyTitle": "Aún no hay notas",
+    "emptyText": "Escribe ideas, recetas o apuntes en Markdown. Se ven con un estilo limpio, tipo Notion.",
+    "createFirst": "Crear mi primera nota"
+  },
+  "entry": {
+    "title": "Notas",
+    "subtitle": "Markdown y apuntes"
+  },
+  "search": {
+    "label": "Buscar",
+    "placeholder": "Buscar en tus notas..."
+  },
+  "card": {
+    "you": "Tú",
+    "youHandle": "@yo",
+    "pinAccessibility": "Fijar nota",
+    "unpinAccessibility": "Desfijar nota",
+    "openAccessibility": "Abrir nota"
+  },
+  "archive": {
+    "title": "Archivar nota",
+    "message": "¿Quieres archivar «{{title}}»? Podrás deshacerlo.",
+    "confirm": "Archivar",
+    "done": "Nota archivada.",
+    "accessibility": "Archivar nota"
+  },
+  "tutorial": {
+    "label": "Tutorial",
+    "createAccessibility": "Crear nota tutorial",
+    "createError": "No se pudo crear la nota tutorial.",
+    "created": "Nota tutorial creada.",
+    "fillAccessibility": "Rellenar con el tutorial",
+    "unavailable": "El tutorial solo está disponible en una nota nueva y vacía.",
+    "loaded": "Tutorial cargado. Edítalo o guárdalo como nota."
+  },
+  "editor": {
+    "noteTitle": "Nota",
+    "newTitle": "Nueva nota",
+    "editTitle": "Editar nota",
+    "newNoteAccessibility": "Nueva nota",
+    "notFound": "Nota no encontrada.",
+    "emptyContentError": "Escribe un título o algo de contenido.",
+    "saveError": "No se pudo guardar la nota.",
+    "createError": "No se pudo crear la nota.",
+    "unsavedTitle": "Cambios sin guardar",
+    "unsavedMessage": "¿Quieres salir sin guardar esta nota?",
+    "keepEditing": "Seguir editando",
+    "exitWithoutSaving": "Salir sin guardar",
+    "pinned": "Nota fijada.",
+    "unpinned": "Nota desfijada.",
+    "nowPublic": "Nota pública.",
+    "nowPrivate": "Nota privada.",
+    "publishTitle": "Publicar nota",
+    "publish": "Publicar",
+    "publishMessage": "¿Publicar esta nota? Cualquiera con el enlace podrá leerla.",
+    "publishMessageAuthor": "¿Publicar esta nota? Cualquiera con el enlace podrá leerla y ver tu perfil de autor.",
+    "authorShown": "Tu perfil se mostrará en la nota pública.",
+    "authorHiddenMessage": "Tu perfil quedará oculto en la nota pública.",
+    "deleted": "Nota eliminada.",
+    "deletedForever": "Nota eliminada definitivamente.",
+    "deleteTitle": "Eliminar nota",
+    "deleteMessage": "Puedes archivarla (con opción de deshacer) o eliminarla definitivamente.",
+    "deleteForever": "Eliminar definitivamente",
+    "deleteForeverMessage": "Esta acción borra la nota para siempre y no se puede deshacer.",
+    "createTitle": "Crear nota",
+    "createLinkMessage": "¿Quieres crear la nota «{{title}}» y enlazarla?",
+    "photosPermissionTitle": "Permiso de fotos",
+    "photosPermissionMessage": "Malet necesita acceso a tus fotos para insertar imágenes en la nota. Puedes concederlo desde los ajustes del sistema.",
+    "unsupportedImage": "Usa una imagen JPG, PNG, WEBP o GIF. El backend la convertirá a JPEG.",
+    "imageTooLarge": "La imagen no puede superar 5 MB.",
+    "imageUploadError": "No se pudo subir la imagen.",
+    "imageInserted": "Imagen insertada.",
+    "publicLinkCopied": "Enlace público copiado.",
+    "publishAndCopyTitle": "Publicar y copiar",
+    "publishAndCopy": "Publicar y copiar",
+    "publishAndCopyMessage": "El enlace público solo funciona con la nota publicada. ¿Quieres publicarla y copiar el enlace?",
+    "publishAndCopyAuthorSuffix": " Se mostrará tu perfil de autor.",
+    "linkPlaceholderText": "texto",
+    "unsaved": "Sin guardar",
+    "saved": "Guardado",
+    "metaWords_one": "{{date}} · {{count}} palabra",
+    "metaWords_other": "{{date}} · {{count}} palabras",
+    "a11yPublicToPrivate": "Nota pública, tocar para hacerla privada",
+    "a11yPrivateToPublic": "Nota privada, tocar para hacerla pública",
+    "a11yShowAuthorRequired": "Haz la nota pública para mostrar tu perfil",
+    "a11yHideAuthor": "Ocultar perfil del autor",
+    "a11yShowAuthor": "Mostrar perfil del autor",
+    "saveAccessibility": "Guardar nota",
+    "savingVisibility": "Guardando visibilidad",
+    "copyPublicAccessibility": "Copiar enlace público",
+    "publishCopyAccessibility": "Publicar y copiar enlace",
+    "savingPublic": "Guardando pública…",
+    "savingPrivate": "Guardando privada…",
+    "publicPill": "Pública · visible en la web",
+    "privatePill": "Privada · solo tú puedes verla",
+    "copyLink": "Copiar enlace",
+    "authorPillVisible": "Autor visible",
+    "authorPillHidden": "Autor oculto",
+    "emptyNote": "Esta nota está vacía. Toca el lápiz para empezar a escribir.",
+    "links": "Enlaces",
+    "backlinks": "Mencionada en",
+    "showMoreBacklinks": "Ver {{count}} más · quedan {{remaining}}",
+    "localGraph": "Mapa local",
+    "editNote": "Editar nota",
+    "bodyPlaceholder": "Escribe algo…",
+    "uploadingImage": "Subiendo imagen…"
+  },
+  "trash": {
+    "title": "Eliminadas recientemente",
+    "subtitleEmpty": "Papelera de notas",
+    "subtitleCount_one": "{{count}} nota en la papelera",
+    "subtitleCount_other": "{{count}} notas en la papelera",
+    "restoreTitle": "Restaurar nota",
+    "restoreMessage": "¿Restaurar «{{title}}»? Volverá a tu lista de notas.",
+    "restore": "Restaurar",
+    "restoreAccessibility": "Restaurar {{title}}",
+    "restored": "Nota restaurada.",
+    "deletedForever": "Nota eliminada definitivamente.",
+    "deleteForeverTitle": "Borrar definitivamente",
+    "deleteForeverMessage": "¿Quieres borrar «{{title}}» para siempre?",
+    "confirmTitle": "Confirmar borrado definitivo",
+    "confirmMessage": "Esta acción no se puede deshacer. La nota y sus imágenes se perderán.",
+    "deleteForeverAction": "Borrar para siempre",
+    "deleteForeverAccessibility": "Borrar definitivamente {{title}}",
+    "deletedAt": "Eliminada · {{date}}",
+    "loading": "Cargando papelera…",
+    "errorTitle": "No pudimos cargar la papelera",
+    "emptyTitle": "La papelera está vacía",
+    "emptyText": "Las notas que elimines aparecerán aquí para restaurarlas o borrarlas definitivamente."
+  },
+  "graph": {
+    "title": "Mapa de notas",
+    "subtitleFallback": "Tu cerebro de conocimiento",
+    "nodes_one": "{{count}} nota",
+    "nodes_other": "{{count}} notas",
+    "edges_one": "{{count}} enlace",
+    "edges_other": "{{count}} enlaces",
+    "refreshAccessibility": "Actualizar mapa",
+    "loadError": "No se pudo cargar el mapa.",
+    "emptyTitle": "Aún no hay notas",
+    "emptyText": "Crea notas y enlázalas con [[...]] para empezar a construir tu mapa.",
+    "legendPinned": "Fijada",
+    "hint": "Arrastra para mover, pellizca para zoom y toca un nodo para ver sus conexiones. Toca otra vez para abrirlo. Al acercarte aparecen más etiquetas y los nodos mantienen un tamaño legible.",
+    "noEdges": "Aún no hay enlaces: usa [[Título]] en el editor.",
+    "truncated": "Mostrando las 500 notas más recientes.",
+    "calculating": "Calculando mapa…",
+    "tapAgainToOpen": "Toca otra vez para abrir",
+    "zoomInAccessibility": "Acercar mapa",
+    "zoomOutAccessibility": "Alejar mapa",
+    "centerAccessibility": "Centrar mapa"
+  },
+  "share": {
+    "title": "Compartir nota",
+    "openAccessibility": "Compartir nota",
+    "subtitle": "Solo las personas con acceso podrán abrir «{{title}}».",
+    "privateLink": "Enlace privado",
+    "privateLinkHint": "Crea un enlace temporal o sin expiración. El token solo se muestra al crearlo.",
+    "expiry15": "15 min",
+    "expiry60": "1 h",
+    "expiry1440": "24 h",
+    "expiry10080": "7 días",
+    "expiry43200": "30 días",
+    "labelOptional": "Etiqueta (opcional)",
+    "labelPlaceholder": "Para Ana",
+    "creating": "Creando…",
+    "createLink": "Crear enlace",
+    "copyLinkAccessibility": "Copiar enlace privado",
+    "createLinkError": "No se pudo crear el enlace privado.",
+    "tokenMissing": "El servidor no devolvió el token del enlace.",
+    "sharedWith": "Nota compartida con {{name}}.",
+    "revoked": "Acceso revocado.",
+    "revokeTitle": "Revocar acceso",
+    "revokeMessage": "¿Quieres revocar el acceso de {{who}}? El cambio es inmediato.",
+    "revoke": "Revocar",
+    "revokeAccessibility": "Revocar acceso a {{name}}",
+    "thisLink": "este enlace privado",
+    "thisNote": "esta nota",
+    "specificUsers": "Usuarios específicos",
+    "usersHint": "Busca una cuenta de Malet. Podrá abrirla desde «Compartidas contigo». La expiración elegida también aplica aquí.",
+    "searchUserLabel": "Buscar usuario",
+    "searchUserPlaceholder": "Nombre o @usuario",
+    "minChars": "Escribe al menos 2 caracteres.",
+    "noUsers": "No encontramos usuarios.",
+    "anonymous": "Anónimo",
+    "hasAccess": "Con acceso",
+    "sharing": "Compartiendo…",
+    "share": "Compartir",
+    "footerHint": "Los enlaces privados no aparecen en buscadores. Puedes revocar cualquier acceso en cualquier momento."
+  },
+  "linkPicker": {
+    "title": "Enlazar nota",
+    "subtitle": "Inserta un enlace a otra nota. Si no existe, puedes crearla aquí.",
+    "searchLabel": "Buscar nota",
+    "searchPlaceholder": "Nombre de la nota...",
+    "create": "Crear «{{title}}»",
+    "createHint": "Se creará una nota nueva con ese título",
+    "empty": "No hay notas que coincidan.",
+    "link": "Enlazar"
+  },
+  "code": {
+    "languageLabel": "Lenguaje del código",
+    "addBlock": "Añadir bloque",
+    "addBlockAccessibility": "Añadir bloque debajo del código",
+    "plainAccessibility": "Texto plano, sin lenguaje",
+    "languageAccessibility": "Lenguaje {{language}}",
+    "copied": "Código copiado",
+    "copy": "Copiar código",
+    "copiedHint": "El código ya está en el portapapeles",
+    "copyHint": "Copia el bloque al portapapeles",
+    "copyError": "No se pudo copiar el código."
+  },
+  "toolbar": {
+    "h1": "Título 1",
+    "h2": "Título 2",
+    "h3": "Título 3",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "strike": "Tachado",
+    "bullet": "Lista con viñetas",
+    "ordered": "Lista numerada",
+    "check": "Checklist",
+    "quote": "Cita",
+    "inlinecode": "Código en línea",
+    "codeblock": "Bloque de código",
+    "link": "Enlace web",
+    "wikilink": "Enlazar nota",
+    "image": "Imagen",
+    "divider": "Divisor"
+  },
+  "localGraph": {
+    "note": "Nota",
+    "more": "+{{count}} más"
+  },
+  "help": {
+    "title": "Ayuda de Notas",
+    "subtitle": "Guía rápida y significado de cada botón",
+    "heroTitle": "Tu cerebro de notas",
+    "heroText": "Notas es una libreta Markdown con estilo de feed: escribe por bloques, conecta notas con wiki-links y explora todo como un mapa de conocimiento.",
+    "footer": "Los títulos son únicos por usuario: dos personas pueden tener la misma nota, pero dentro de tu cuenta no se repiten.",
+    "sections": {
+      "start": "Primeros pasos",
+      "header": "Cabecera de Notas",
+      "format": "Barra de formato (abajo)",
+      "wiki": "Wiki-links: conecta tus notas",
+      "feed": "Feed de notas (estilo tweet)",
+      "note": "Vista de una nota",
+      "share": "Compartir y enlaces",
+      "map": "Mapa de conocimiento",
+      "best": "Buenas prácticas"
+    },
+    "items": {
+      "create": {
+        "title": "Crear una nota",
+        "body": "Toca el botón flotante `+` de la esquina inferior derecha. También puedes tocar el botón `Tutorial` para generar una nota de ejemplo."
+      },
+      "blocks": {
+        "title": "Escribir por bloques",
+        "body": "La línea actual se edita como texto plano. Al pulsar `Enter` ese bloque se renderiza con su estilo final. Toca un bloque ya renderizado para volver a editarlo."
+      },
+      "save": {
+        "title": "Guardar",
+        "body": "Las notas existentes se guardan solas (~1 s). El check de la cabecera guarda al instante y vuelve a la vista de lectura. En una nota nueva, el check la crea."
+      },
+      "search": {
+        "title": "Buscar",
+        "body": "El buscador filtra tus notas por título y contenido. Mientras escribes, la lista se actualiza sola."
+      },
+      "help": {
+        "title": "Ayuda",
+        "body": "Abre esta guía desde la cabecera del listado de Notas."
+      },
+      "map-entry": {
+        "title": "Mapa de notas",
+        "body": "Abre el mapa global con tus notas y enlaces."
+      },
+      "tutorial": {
+        "title": "Tutorial",
+        "body": "Crea la nota de tutorial si no existe; si ya existe, la abre directamente."
+      },
+      "h1": {
+        "title": "Título 1",
+        "body": "Convierte el bloque actual en un título grande (`# `)."
+      },
+      "h2": {
+        "title": "Título 2",
+        "body": "Convierte el bloque actual en un subtítulo (`## `)."
+      },
+      "bold": {
+        "title": "Negrita",
+        "body": "Envuelve el texto seleccionado con `**texto**`."
+      },
+      "italic": {
+        "title": "Cursiva",
+        "body": "Envuelve el texto seleccionado con `_texto_`."
+      },
+      "list": {
+        "title": "Lista",
+        "body": "Convierte el bloque en una lista con viñetas (`- `)."
+      },
+      "checklist": {
+        "title": "Checklist",
+        "body": "Convierte el bloque en una tarea (`- [ ] `). Pulsa `Enter` y la lista continúa sola."
+      },
+      "quote": {
+        "title": "Cita",
+        "body": "Convierte el bloque en una cita (`> `)."
+      },
+      "code": {
+        "title": "Código",
+        "body": "Inserta un bloque de código vacío y deja el cursor dentro. Con el bloque de código activo aparece un selector de lenguaje sobre el teclado; elige uno o `Texto plano`. El código no se modifica al cambiar el lenguaje."
+      },
+      "code-add-block": {
+        "title": "Añadir bloque tras el código",
+        "body": "Con un bloque de código activo, pulsa `Añadir bloque` en la barra del selector. Crea un párrafo debajo y lo enfoca; `Enter` dentro del código sigue insertando líneas."
+      },
+      "image": {
+        "title": "Imagen",
+        "body": "Elige una imagen de la galería (JPG, PNG, WEBP o GIF de hasta 5 MB). Se sube y se inserta como `![alt](url)`. El backend la reencoda a JPEG, así que los GIF animados pierden la animación."
+      },
+      "link": {
+        "title": "Enlace web",
+        "body": "Inserta un enlace Markdown normal: `[texto](https://...)`."
+      },
+      "link-note": {
+        "title": "Enlazar nota",
+        "body": "Abre el buscador para insertar un wiki-link a otra nota: `[[Título]]`."
+      },
+      "divider": {
+        "title": "Divisor",
+        "body": "Inserta una línea separadora (`---`) y deja un bloque nuevo debajo."
+      },
+      "wiki-link": {
+        "title": "Enlace a otra nota",
+        "body": "Escribe `[[` y elige una nota; también puedes usar el botón de enlazar de la barra inferior. El enlace se guarda como `[[Título]]`."
+      },
+      "wiki-alias": {
+        "title": "Texto visible distinto",
+        "body": "Usa `[[Título|texto visible]]` para que el enlace muestre otro texto."
+      },
+      "wiki-pending": {
+        "title": "Enlace pendiente",
+        "body": "Si la nota no existe, el enlace se ve gris. Tócalo para crear la nota con ese título."
+      },
+      "wiki-backlinks": {
+        "title": "Backlinks y mapa local",
+        "body": "Al final de cada nota verás `Enlaces`, `Mencionada en` y un `Mapa local` con sus conexiones."
+      },
+      "wiki-backlinks-more": {
+        "title": "Ver más menciones",
+        "body": "Las notas que te mencionan se muestran de 10 en 10. Pulsa `Ver más` para cargar otras 10."
+      },
+      "wiki-rename": {
+        "title": "Renombrar",
+        "body": "Si cambias el título de una nota, los wiki-links de otras notas se actualizan automáticamente."
+      },
+      "wiki-code": {
+        "title": "Ojo con el código",
+        "body": "No uses `[[...]]` dentro de bloques de código: ahí se trata como texto literal."
+      },
+      "feed-author": {
+        "title": "Foto, nombre y verificado",
+        "body": "Cada post muestra tu foto de perfil, tu nombre, usuario, la fecha y el badge de verificación si tu cuenta lo tiene."
+      },
+      "feed-pin": {
+        "title": "Fijar",
+        "body": "Mantiene la nota arriba del feed. El icono se pone ámbar cuando está fijada."
+      },
+      "feed-words": {
+        "title": "Conteo de palabras",
+        "body": "El número junto al icono de documento indica cuántas palabras tiene la nota."
+      },
+      "feed-archive": {
+        "title": "Archivar",
+        "body": "Oculta la nota del feed (no la borra). Aparece un aviso con `Deshacer` por si te equivocas."
+      },
+      "feed-visibility": {
+        "title": "Privada o pública",
+        "body": "El candado indica que la nota es privada; el globo, que es pública. Cada post muestra su estado junto a la fecha."
+      },
+      "feed-open": {
+        "title": "Abrir",
+        "body": "Abre la nota en modo lectura. También puedes tocar el cuerpo del post."
+      },
+      "feed-more": {
+        "title": "Cargar más notas",
+        "body": "Al llegar al final del feed se cargan las siguientes notas automáticamente. Mientras llegan verás un skeleton con la forma de los posts."
+      },
+      "note-pin": {
+        "title": "Fijar / desfijar",
+        "body": "Las notas fijadas aparecen primero en el feed."
+      },
+      "note-edit": {
+        "title": "Editar",
+        "body": "Entra al editor por bloques. Para volver a lectura, usa el check."
+      },
+      "note-delete": {
+        "title": "Archivar o eliminar",
+        "body": "La papelera permite archivar la nota (con `Deshacer`) o `Eliminar definitivamente`, que borra la nota sin vuelta atrás."
+      },
+      "note-save": {
+        "title": "Guardar y volver",
+        "body": "Fuerza el guardado y regresa a la vista de lectura."
+      },
+      "note-tutorial": {
+        "title": "Cargar tutorial",
+        "body": "En una nota nueva y vacía aparece este icono de libro: rellena el editor con la guía de ejemplo."
+      },
+      "note-private": {
+        "title": "Privada",
+        "body": "Solo tú puedes verla. Toca el candado de la cabecera para hacerla pública."
+      },
+      "note-public": {
+        "title": "Pública",
+        "body": "Cualquiera con el enlace puede verla en la web, sin iniciar sesión. Toca el globo para volver a privada."
+      },
+      "note-copy": {
+        "title": "Copiar código",
+        "body": "En la vista de lectura, los bloques de código tienen un botón para copiar su contenido."
+      },
+      "note-back": {
+        "title": "Volver",
+        "body": "La flecha de la cabecera regresa a la pantalla anterior; si no hay historial, va al inicio."
+      },
+      "share-note": {
+        "title": "Compartir",
+        "body": "Abre el panel para crear un enlace privado o compartir la nota con otro usuario de Malet. Compartir no hace pública la nota."
+      },
+      "share-private-link": {
+        "title": "Enlaces privados",
+        "body": "Los enlaces privados usan `/p/:token`, pueden caducar y se revocan desde el mismo panel. Solo quien tenga el enlace puede abrirlos."
+      },
+      "share-public-link": {
+        "title": "Copiar enlace público",
+        "body": "Copia `/n/:slug` para abrir la nota en la web (o `/n/:id` si aún no tiene slug). Si la nota es privada, primero ofrece publicarla y después copia el enlace."
+      },
+      "share-analytics": {
+        "title": "Analítica",
+        "body": "Visible solo en notas públicas: consulta visitas, dispositivos y referrers por rango de fechas. Una nota privada no registra analítica pública."
+      },
+      "map-open": {
+        "title": "Abrir el mapa",
+        "body": "El icono de red en la cabecera de Notas abre el mapa global de tus notas y enlaces."
+      },
+      "map-move": {
+        "title": "Arrastrar y zoom",
+        "body": "Arrastra con un dedo para moverte. Pellizca con dos dedos para acercar o alejar."
+      },
+      "map-in": {
+        "title": "Acercar",
+        "body": "El botón `+` del mapa aumenta el zoom. Al acercarte aparecen más etiquetas y los nodos mantienen un tamaño legible."
+      },
+      "map-out": {
+        "title": "Alejar",
+        "body": "El botón `−` reduce el zoom y vuelve a la vista general."
+      },
+      "map-center": {
+        "title": "Centrar",
+        "body": "Restablece el zoom y la posición inicial del mapa."
+      },
+      "map-select": {
+        "title": "Seleccionar un nodo",
+        "body": "Toca un nodo para resaltar sus conexiones y ver sus vecinos. Tócalo otra vez para abrir la nota."
+      },
+      "map-refresh": {
+        "title": "Actualizar",
+        "body": "El icono de recarga vuelve a leer las notas y enlaces por si cambiaste algo en otra pantalla."
+      },
+      "best-idea": {
+        "title": "Una idea por nota",
+        "body": "Notas cortas y bien enlazadas son más fáciles de encontrar y de visualizar en el mapa."
+      },
+      "best-pin": {
+        "title": "Fija lo importante",
+        "body": "Usa el pin para tus índices, proyectos activos o notas de referencia."
+      },
+      "best-link": {
+        "title": "Enlaza en vez de duplicar",
+        "body": "Si dos notas hablan de lo mismo, enlázalas. El mapa refleja esas relaciones y los backlinks te avisan."
+      },
+      "best-checklist": {
+        "title": "Usa checklists",
+        "body": "Para tareas y pasos pendientes. Se continúan solas al pulsar `Enter`."
+      }
+    }
+  },
+  "analytics": {
+    "title": "Analítica",
+    "fallbackTitle": "Analítica de la nota",
+    "loadingNote": "Cargando nota…",
+    "noNoteId": "No se indicó qué nota consultar.",
+    "noteLoadError": "No pudimos cargar la nota.",
+    "noteErrorTitle": "No pudimos cargar la nota",
+    "errorTitle": "No pudimos cargar la analítica",
+    "refreshAccessibility": "Actualizar analítica",
+    "viewLink": "Ver analítica",
+    "lastNDays": "Últimos {{count}} días",
+    "customRange": "Rango personalizado",
+    "daysCount_one": "{{count}} día",
+    "daysCount_other": "{{count}} días",
+    "updating": " · Actualizando…",
+    "from": "Desde",
+    "to": "Hasta",
+    "customHint": "Máximo {{max}} días. La fecha final no puede ser futura.",
+    "apply": "Aplicar",
+    "byDayTitle": "Visitas por día",
+    "byDaySubtitle": "Serie diaria del rango seleccionado.",
+    "viewsCount_one": "{{count}} visita",
+    "viewsCount_other": "{{count}} visitas",
+    "breakdown": {
+      "devices": "Dispositivos",
+      "browsers": "Navegadores",
+      "os": "Sistemas",
+      "countries": "Países",
+      "isps": "ISPs",
+      "asn": "ASN",
+      "referrers": "Referrers",
+      "topEvents": "Top eventos"
+    },
+    "kpi": {
+      "views": "Visitas",
+      "viewsHint": "Vistas totales",
+      "uniqueVisitors": "Visitantes únicos",
+      "uniqueVisitorsHint": "Personas distintas",
+      "sessions": "Sesiones",
+      "sessionsHint": "Sesiones registradas",
+      "avgDuration": "Duración media",
+      "avgDurationHint": "Tiempo medio por visita",
+      "median": "Mediana",
+      "medianHint": "Valor central",
+      "events": "Eventos",
+      "eventsHint": "Interacciones"
+    },
+    "privacy": "La analítica es privada para el dueño de la nota. No mostramos direcciones IP: solo datos derivados de cada visita (país, dispositivo, navegador, SO y duración).",
+    "privateTitle": "Nota privada",
+    "privateText": "Haz pública la nota para ver su analítica.",
+    "privateHint": "Actívala desde el detalle o el editor y vuelve a intentarlo.",
+    "emptyTitle": "Aún no hay visitas",
+    "emptyText": "Cuando alguien abra tu nota pública registraremos visitas, dispositivos y procedencia. También puedes ampliar el rango.",
+    "show90": "Ver últimos 90 días",
+    "chooseRange": "Elegir rango",
+    "topN": "Top {{count}}",
+    "chart": {
+      "empty": "Sin visitas en este rango. Cuando alguien abra la nota verás la actividad aquí.",
+      "views": "Vistas",
+      "peak": "Pico: {{count}} · {{date}}",
+      "tapBar": "Toca una barra",
+      "daySummary": "{{views}} vistas · {{visitors}} visitantes",
+      "total": "{{count}} vistas en total",
+      "barAccessibility": "{{date}}: {{count}} vistas"
+    },
+    "recent": {
+      "title": "Visitas recientes",
+      "subtitle": "Últimas visitas registradas en el rango.",
+      "empty": "Todavía no hay visitas recientes registradas.",
+      "networkAccessibility": "Red: {{network}}",
+      "scroll": "Scroll {{value}}"
+    },
+    "quality": {
+      "title": "Calidad del tráfico",
+      "subtitle": "Clasificación automática de visitas. En modo sombra no se descarta ninguna vista todavía.",
+      "valid": "Válidas",
+      "discarded": "Descartadas",
+      "suspicious": "Sospechosas",
+      "bots": "Bots",
+      "topReasons": "Señales más frecuentes",
+      "empty": "Sin señales de riesgo registradas en este período."
+    },
+    "devices": {
+      "mobile": "Móvil",
+      "tablet": "Tablet",
+      "desktop": "Escritorio",
+      "tv": "TV",
+      "console": "Consola",
+      "bot": "Bot",
+      "unknown": "Desconocido"
+    },
+    "events": {
+      "click": "Clic",
+      "view": "Vista",
+      "scroll": "Scroll",
+      "copy": "Copiar",
+      "share": "Compartir",
+      "download": "Descarga",
+      "link": "Enlace",
+      "toggle": "Alternar"
+    },
+    "reasons": {
+      "tor": "Tor",
+      "proxy": "Proxy",
+      "vpn": "VPN",
+      "datacenter": "Datacenter",
+      "residentialProxy": "Proxy residencial",
+      "crawler": "Crawler",
+      "abuseipdb": "AbuseIPDB",
+      "fraudScore": "Score de fraude",
+      "honeypot": "Honeypot",
+      "noJs": "Sin JS",
+      "uaMismatch": "UA incoherente",
+      "noAcceptLanguage": "Sin idioma",
+      "velocityIp": "Velocidad por IP",
+      "crawlPattern": "Patrón de scraping",
+      "duplicateEvents": "Eventos duplicados"
+    },
+    "compactThousand": "mil",
+    "range": {
+      "invalidFrom": "Elige una fecha inicial válida.",
+      "invalidTo": "Elige una fecha final válida.",
+      "fromAfterTo": "La fecha inicial no puede ser posterior a la final.",
+      "future": "El rango no puede incluir fechas futuras.",
+      "maxDays": "El rango máximo es de {{max}} días."
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { Clock3, MapPin, MonitorSmartphone, MousePointerClick, Network } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { NoteAnalyticsRecentVisit } from '@/shared/entities/NoteAnalytics';
@@ -22,13 +23,14 @@ const dash = (value: string | null | undefined): string =>
  * usa el resto de datos derivados y anonimizados.
  */
 export default function RecentVisitsCard({ visits }: RecentVisitsCardProps) {
+  const { t } = useTranslation('notes');
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <View>
-          <TextMalet style={styles.title}>Visitas recientes</TextMalet>
+          <TextMalet style={styles.title}>{t('analytics.recent.title')}</TextMalet>
           <TextMalet style={styles.subtitle}>
-            Últimas visitas registradas en el rango.
+            {t('analytics.recent.subtitle')}
           </TextMalet>
         </View>
         <TextMalet style={styles.chip}>{visits.length}</TextMalet>
@@ -36,7 +38,7 @@ export default function RecentVisitsCard({ visits }: RecentVisitsCardProps) {
 
       {visits.length === 0 ? (
         <TextMalet style={styles.empty}>
-          Todavía no hay visitas recientes registradas.
+          {t('analytics.recent.empty')}
         </TextMalet>
       ) : (
         <View style={styles.list}>
@@ -89,7 +91,10 @@ export default function RecentVisitsCard({ visits }: RecentVisitsCardProps) {
                       <TextMalet
                         style={styles.metaText}
                         numberOfLines={1}
-                        accessibilityLabel={`Red: ${network}`}
+                        accessibilityLabel={t(
+                          'analytics.recent.networkAccessibility',
+                          { network }
+                        )}
                       >
                         {network}
                       </TextMalet>
@@ -107,7 +112,9 @@ export default function RecentVisitsCard({ visits }: RecentVisitsCardProps) {
                   <View style={styles.metaInline}>
                     <MousePointerClick size={11} color="#9a9a9a" />
                     <TextMalet style={styles.footerText}>
-                      Scroll {formatScrollDepth(visit.scrollDepth)}
+                      {t('analytics.recent.scroll', {
+                        value: formatScrollDepth(visit.scrollDepth),
+                      })}
                     </TextMalet>
                   </View>
                   <TextMalet

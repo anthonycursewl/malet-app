@@ -1,4 +1,6 @@
-import { formatNoteDate, NoteShare } from '@/shared/entities/Note';
+import { NoteShare } from '@/shared/entities/Note';
+import i18n from '@/shared/i18n';
+import { formatNoteDate } from '@/shared/i18n/format';
 
 /** Una compartición sigue activa si no fue revocada ni expiró. */
 export const isShareActive = (share: NoteShare): boolean => {
@@ -10,11 +12,11 @@ export const isShareActive = (share: NoteShare): boolean => {
 
 /** Texto humano de una fecha de caducidad: "Expira 3 dic". */
 export const expiryLabel = (expiresAt: string | null): string => {
-    if (!expiresAt) return 'Sin expiración';
+    if (!expiresAt) return i18n.t('notes:expiry.noExpiration');
     const date = new Date(expiresAt);
-    if (Number.isNaN(date.getTime())) return 'Sin expiración';
-    if (date.getTime() <= Date.now()) return 'Expirado';
-    return `Expira ${formatNoteDate(expiresAt)}`;
+    if (Number.isNaN(date.getTime())) return i18n.t('notes:expiry.noExpiration');
+    if (date.getTime() <= Date.now()) return i18n.t('notes:expiry.expired');
+    return i18n.t('notes:expiry.expires', { date: formatNoteDate(expiresAt) });
 };
 
 /** Texto humano de caducidad de una compartición. */
@@ -23,9 +25,11 @@ export const shareExpiryLabel = (share: NoteShare): string =>
 
 /** Caducidad de una nota recibida desde `shared-with-me`. */
 export const sharedNoteExpiryLabel = (expiresAt: string | null): string => {
-    if (!expiresAt) return 'Sin expiración';
+    if (!expiresAt) return i18n.t('notes:expiry.noExpiration');
     const date = new Date(expiresAt);
-    if (Number.isNaN(date.getTime())) return 'Sin expiración';
-    if (date.getTime() <= Date.now()) return 'Acceso expirado';
-    return `Acceso hasta ${formatNoteDate(expiresAt)}`;
+    if (Number.isNaN(date.getTime())) return i18n.t('notes:expiry.noExpiration');
+    if (date.getTime() <= Date.now()) return i18n.t('notes:expiry.accessExpired');
+    return i18n.t('notes:expiry.accessUntil', {
+        date: formatNoteDate(expiresAt),
+    });
 };

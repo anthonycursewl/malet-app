@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { CODE_LANGUAGES } from './codeLanguages';
@@ -22,6 +23,7 @@ export default function CodeLanguagePicker({
     onChange,
     disabled = false,
 }: CodeLanguagePickerProps) {
+    const { t } = useTranslation('notes');
     const token = value.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
     const plainSelected = PLAIN_TOKENS.has(token);
 
@@ -39,7 +41,7 @@ export default function CodeLanguagePicker({
                 activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityState={{ selected: plainSelected }}
-                accessibilityLabel="Texto plano, sin lenguaje"
+                accessibilityLabel={t('code.plainAccessibility')}
             >
                 <TextMalet
                     style={[
@@ -47,7 +49,7 @@ export default function CodeLanguagePicker({
                         plainSelected && styles.chipTextSelected,
                     ]}
                 >
-                    Texto plano
+                    {t('labels.plainText')}
                 </TextMalet>
             </TouchableOpacity>
 
@@ -67,7 +69,9 @@ export default function CodeLanguagePicker({
                         activeOpacity={0.7}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
-                        accessibilityLabel={`Lenguaje ${language.label}`}
+                        accessibilityLabel={t('code.languageAccessibility', {
+                            language: language.label,
+                        })}
                     >
                         <TextMalet
                             style={[
