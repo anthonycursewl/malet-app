@@ -21,7 +21,7 @@ import { notesService } from '@/shared/services/notes/notes.service';
 const PLACEHOLDER_AVATAR = require('@/assets/images/placeholders/placeholder_avatar.png');
 
 /**
- * Lector de una nota privada por token (`https://app.malet.app/p/:token`).
+ * Lector de una nota privada por token (`https://malet.app/p/:token`).
  *
  * Reutiliza la misma presentación de `app/notes/shared-note.tsx` sin editar
  * esa pantalla. Solo lectura: no registra vistas ni resuelve Turnstile.

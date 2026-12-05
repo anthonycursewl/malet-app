@@ -13,8 +13,8 @@ de privacidad.
 
 | Elemento | Estado |
 | --- | --- |
-| Página web de borrado | Existe en `malet-app-web`: ruta `/account-deletion` → https://app.malet.app/account-deletion |
-| Página de privacidad | Existe en `malet-app-web`: ruta `/privacy` → https://app.malet.app/privacy |
+| Página web de borrado | Existe en `malet-app-web`: ruta `/account-deletion` → https://malet.app/account-deletion |
+| Página de privacidad | Existe en `malet-app-web`: ruta `/privacy` → https://malet.app/privacy |
 | Enlace desde la app | **Pendiente.** `app.config.ts` expone `extra.accountDeletionUrl`; la UI debe abrir ese enlace. |
 | Borrado in-app | **Pendiente.** `app/settings/index.tsx` (propiedad de otro agente) aún no tiene la opción. |
 | Endpoint de backend | **Pendiente.** El backend actual no expone borrado de usuario. |
@@ -72,7 +72,7 @@ producción.
 
 ## Flujo web (ya publicado)
 
-https://app.malet.app/account-deletion
+https://malet.app/account-deletion
 
 - Explica el borrado in-app y el enlace por correo.
 - No exige iniciar sesión; el formulario genera un `mailto:` a

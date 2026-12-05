@@ -23,7 +23,7 @@ import { notesService } from '@/shared/services/notes/notes.service';
 const PLACEHOLDER_AVATAR = require('@/assets/images/placeholders/placeholder_avatar.png');
 
 /**
- * Lector de una nota pública (`https://app.malet.app/n/:slug`).
+ * Lector de una nota pública (`https://malet.app/n/:slug`).
  *
  * Es una vista de solo lectura: no registra visitas, no pide Turnstile y no
  * envía eventos de analytics. El contenido del autor se muestra tal cual.

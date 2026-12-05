@@ -3,7 +3,7 @@
 Fuente de verdad para el formulario **Data safety** de Play Console. Está
 basado en el código de la app (`shared/services/**`, `shared/stores/**`) y en el
 backend (`malet-backend`, notas analíticas y usuarios). Debe ser coherente con
-la política publicada en https://app.malet.app/privacy.
+la política publicada en https://malet.app/privacy.
 
 ## Resumen
 
@@ -93,7 +93,7 @@ contractuales cuando corresponde. No se comparten datos con anunciantes.
 
 ## Borrado de cuenta y datos
 
-- Página web: https://app.malet.app/account-deletion
+- Página web: https://malet.app/account-deletion
 - In-app: Ajustes → Cuenta → Eliminar cuenta.
 - El borrado elimina/anonimiza perfil, notas y sesiones; los
   registros financieros/fiscales que la ley obligue a conservar se mantienen

@@ -15,8 +15,8 @@ Textos listos para copiar en Play Console. Respetan los límites de Play
 | Sitio web | https://malet.app |
 | Email de soporte | hola@malet.app |
 | Email de privacidad | privacy@malet.app |
-| Política de privacidad | https://app.malet.app/privacy |
-| Borrado de cuenta | https://app.malet.app/account-deletion |
+| Política de privacidad | https://malet.app/privacy |
+| Borrado de cuenta | https://malet.app/account-deletion |
 | App access | Requiere login (ver credenciales de revisión) |
 
 ## Título (máx. 30)
@@ -71,12 +71,12 @@ SEGURIDAD Y PRIVACIDAD
 • Desbloqueo con huella o reconocimiento facial.
 • Conexiones cifradas mediante HTTPS.
 • Tus datos no se venden ni se usan para publicidad.
-• Puedes eliminar tu cuenta y tus datos desde https://app.malet.app/account-deletion.
+• Puedes eliminar tu cuenta y tus datos desde https://malet.app/account-deletion.
 
 Malet es útil si llevas tus finanzas personales, si tienes un pequeño negocio o si quieres tus notas y tu rutina de entrenamiento en el mismo lugar.
 
 Soporte: hola@malet.app
-Privacidad: https://app.malet.app/privacy
+Privacidad: https://malet.app/privacy
 ```
 
 ## Etiquetas recomendadas
@@ -119,7 +119,7 @@ Primera versión de Malet en Google Play. Incluye finanzas personales multi-mone
 ## Pendientes antes de publicar la ficha
 
 - [ ] Publicar las páginas `/privacy` y `/account-deletion` en el dominio
-      definitivo (`app.malet.app`).
+      definitivo (`malet.app`).
 - [ ] Capturar las pantallas reales (ver `screenshots/README.md`).
 - [ ] Verificar que la descripción no mencione funciones que aún no estén
       disponibles para todos los usuarios (IA, integraciones).

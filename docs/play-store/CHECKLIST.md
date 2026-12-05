@@ -19,8 +19,8 @@ Paquete: `com.cursewlx.maletapp` · Nombre: **Malet** · Idioma principal: espa�
 - [ ] Keystore de subida de EAS creado y **respaldado** (`eas credentials`).
       Google Play App Signing custodiará la clave de firma de la app.
 - [ ] `privacy` y `account-deletion` publicadas y accesibles:
-      - https://app.malet.app/privacy
-      - https://app.malet.app/account-deletion
+      - https://malet.app/privacy
+      - https://malet.app/account-deletion
 - [ ] Borrado de cuenta **in-app** implementado (Ajustes → Cuenta →
       Eliminar cuenta) y endpoint de backend funcionando. Ver
       `ACCOUNT_DELETION.md`.

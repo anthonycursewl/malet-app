@@ -16,10 +16,10 @@ type AppVariant = 'sideload' | 'playstore';
 
 const ANDROID_PACKAGE = 'com.cursewlx.maletapp';
 const IOS_BUNDLE_ID = 'com.cursewlx.maletapp';
-const APP_LINKS_HOST = 'app.malet.app';
+const APP_LINKS_HOST = 'malet.app';
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
-const ACCOUNT_DELETION_URL = 'https://app.malet.app/account-deletion';
-const PRIVACY_POLICY_URL = 'https://app.malet.app/privacy';
+const ACCOUNT_DELETION_URL = 'https://malet.app/account-deletion';
+const PRIVACY_POLICY_URL = 'https://malet.app/privacy';
 
 /**
  * Rutas web que abren la app (App Links / Universal Links).
@@ -132,7 +132,7 @@ export default function getConfig({ config: staticConfig }: ConfigContext): Expo
             bundleIdentifier:
                 baseConfig.ios?.bundleIdentifier ?? IOS_BUNDLE_ID,
             // Universal Links: la web valida esta app con
-            // https://app.malet.app/.well-known/apple-app-site-association.
+            // https://malet.app/.well-known/apple-app-site-association.
             associatedDomains: Array.from(
                 new Set([
                     ...(baseConfig.ios?.associatedDomains ?? []),
@@ -157,7 +157,7 @@ export default function getConfig({ config: staticConfig }: ConfigContext): Expo
             allowBackup: false,
             // App Links verificados: el sistema abre la app sin mostrar el
             // selector del navegador. La verificación usa
-            // https://app.malet.app/.well-known/assetlinks.json.
+            // https://malet.app/.well-known/assetlinks.json.
             intentFilters: [
                 {
                     action: 'VIEW',

@@ -1,7 +1,7 @@
 # Play Store keys + App Links — runbook
 
 Paquete: `com.cursewlx.maletapp`
-Web: `app.malet.app`
+Web: `malet.app`
 EAS project: `5eb14ff7-39b0-491a-82e4-d31e26760d14`
 
 ## Configuración actual de Malet (pruebas internas)
@@ -86,8 +86,8 @@ Copia el valor de **SHA256** (formato `AA:BB:...`).
    - Idioma: español
    - Tipo: app, gratis
 2. Completa **App content**:
-   - Privacy policy: `https://app.malet.app/privacy`
-   - Account deletion: `https://app.malet.app/account-deletion`
+   - Privacy policy: `https://malet.app/privacy`
+   - Account deletion: `https://malet.app/account-deletion`
    - App access: cuenta demo con datos y credenciales
    - Ads: **No**
    - Content rating, target audience 18+, news No, government No
@@ -113,7 +113,7 @@ cd "C:\Users\Diego Zerpa\projects\malet-app-web"
 
 $env:ANDROID_APP_LINK_SHA256="UPLOAD_SHA256,PLAY_APP_SIGNING_SHA256"
 $env:ANDROID_APP_LINK_PACKAGE="com.cursewlx.maletapp"
-$env:APP_LINK_HOST="app.malet.app"
+$env:APP_LINK_HOST="malet.app"
 
 npm run build
 ```
@@ -141,7 +141,7 @@ El archivo resultante debe ser:
 Despliega la web y verifica:
 
 ```powershell
-curl.exe -i https://app.malet.app/.well-known/assetlinks.json
+curl.exe -i https://malet.app/.well-known/assetlinks.json
 ```
 
 Debe responder `200`, `Content-Type: application/json`, sin redirecciones y con las dos huellas.
@@ -165,7 +165,7 @@ Prueba:
 
 ```powershell
 adb shell am start -W -a android.intent.action.VIEW `
-  -d "https://app.malet.app/n/mi-nota" `
+  -d "https://malet.app/n/mi-nota" `
   com.cursewlx.maletapp
 ```
 

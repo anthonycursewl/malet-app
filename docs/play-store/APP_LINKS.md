@@ -5,21 +5,21 @@ ella:
 
 | URL web | Ruta de la app | Uso |
 | --- | --- | --- |
-| `https://app.malet.app/n/:slug` | `/n/[ref]` | Lector de nota pública |
-| `https://app.malet.app/p/:token` | `/p/[token]` | Lector privado por enlace |
-| `https://app.malet.app/login` | `/login` | Redirige a `/` (login) |
-| `https://app.malet.app/register` | `/register` | Redirige a `/auth/register` |
-| `https://app.malet.app/app` | `/app` | Dashboard si hay sesión; si no, `/` |
+| `https://malet.app/n/:slug` | `/n/[ref]` | Lector de nota pública |
+| `https://malet.app/p/:token` | `/p/[token]` | Lector privado por enlace |
+| `https://malet.app/login` | `/login` | Redirige a `/` (login) |
+| `https://malet.app/register` | `/register` | Redirige a `/auth/register` |
+| `https://malet.app/app` | `/app` | Dashboard si hay sesión; si no, `/` |
 
 ## Configuración nativa
 
 `app.config.ts` declara:
 
 - Android: un `intentFilter` `VIEW` con `autoVerify: true`, categorías
-  `BROWSABLE` y `DEFAULT`, y datos `https://app.malet.app` con `pathPrefix`
+  `BROWSABLE` y `DEFAULT`, y datos `https://malet.app` con `pathPrefix`
   `/n/`, `/p/`, `/login`, `/register` y `/app`.
 - iOS: `bundleIdentifier: com.cursewlx.maletapp` y
-  `associatedDomains: ["applinks:app.malet.app"]`.
+  `associatedDomains: ["applinks:malet.app"]`.
 
 Comprobar la configuración sin generar carpetas nativas:
 
@@ -50,7 +50,7 @@ El servicio correspondiente es `notesService.getPublicNote()` para
    Para builds de Google Play hay que usar el SHA-256 de **Play App Signing**
    (Play Console → Test and release → Setup → App signing), no solo el de la
    clave de subida. Para sideload, el del keystore de release local.
-2. Publicar `https://app.malet.app/.well-known/assetlinks.json` sin
+2. Publicar `https://malet.app/.well-known/assetlinks.json` sin
    redirecciones y con `Content-Type: application/json`:
 
    ```json
@@ -71,7 +71,7 @@ El servicio correspondiente es `notesService.getPublicNote()` para
 
    ```powershell
    adb shell pm get-app-links com.cursewlx.maletapp
-   adb shell am start -W -a android.intent.action.VIEW -d "https://app.malet.app/n/mi-nota" com.cursewlx.maletapp
+   adb shell am start -W -a android.intent.action.VIEW -d "https://malet.app/n/mi-nota" com.cursewlx.maletapp
    ```
 
    En `pm get-app-links` los dominios deben aparecer como `verified`. Si no,
@@ -79,7 +79,7 @@ El servicio correspondiente es `notesService.getPublicNote()` para
 
 ## Verificación en iOS (apple-app-site-association)
 
-Publicar `https://app.malet.app/.well-known/apple-app-site-association` (sin
+Publicar `https://malet.app/.well-known/apple-app-site-association` (sin
 extensión `.json`) con:
 
 ```json
