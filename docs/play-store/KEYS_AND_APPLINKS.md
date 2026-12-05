@@ -4,6 +4,26 @@ Paquete: `com.cursewlx.maletapp`
 Web: `app.malet.app`
 EAS project: `5eb14ff7-39b0-491a-82e4-d31e26760d14`
 
+## Configuración actual de Malet (pruebas internas)
+
+La web ya incluye por defecto las huellas de las dos upload keys de EAS en
+`vite-plugins/app-links.ts`, así que `assetlinks.json` funciona para APKs
+internos sin configurar nada:
+
+| Keystore EAS | SHA-256 | SHA-1 (Google Sign-In) |
+| --- | --- | --- |
+| `malet-keystore-brd1` (default) | `5D:F7:3C:3B:4A:49:3E:D5:3E:6A:52:CC:21:B4:3D:D6:5A:D5:CF:DD:F2:A8:D3:B4:22:99:2E:9E:35:47:0E:7F` | `D7:3B:D6:88:83:E2:74:75:8B:64:CF:3C:8D:D1:B5:AF:9D:65:93:DF` |
+| `Build Credentials v6jjqVe-zJ` (anterior) | `0C:A5:9F:AD:D6:A7:BD:36:A0:28:F0:89:59:09:AD:E3:96:D2:8A:40:36:D3:15:A7:5A:AA:D4:C0:82:97:92:50` | `AC:5F:AE:28:09:3D:D9:C0:97:AB:CF:57:54:4D:B3:E5:95:27:91:43` |
+
+Cuando publiques en Play, añade la huella de **Play App Signing** por env; las
+dos anteriores se mantienen para sideload:
+
+```powershell
+$env:ANDROID_APP_LINK_SHA256="SHA256_DE_PLAY_APP_SIGNING"
+npm run build
+```
+
+
 ## 1. Entender las dos claves
 
 | Clave | Quién la crea | Para qué sirve | Dónde se usa |
@@ -155,14 +175,27 @@ En la dev build, si aún no has añadido la huella del keystore de desarrollo, p
 maletapp:///n/mi-nota
 ```
 
-## 6. Google Sign-In (SHA-1)
+## 6. Google: qué necesitas para pruebas internas
 
-En Google Cloud Console → **APIs & Services → Credentials → Create OAuth client ID → Android**:
+- **Play Console ($25): no hace falta todavía** si distribuyes APK internos con
+  EAS (`development`, `preview` o `sideload`). Solo se necesita para publicar
+  en Google Play, incluida la pista de testing de Play.
+- **Google Sign-In: es gratis, pero requiere configuración en Google Cloud.**
+  Si vas a probar el botón de Google, crea un OAuth client Android:
+  - Google Cloud Console → APIs & Services → Credentials → Create OAuth client
+    ID → Android.
+  - Package: `com.cursewlx.maletapp`.
+  - SHA-1: `D7:3B:D6:88:83:E2:74:75:8B:64:CF:3C:8D:D1:B5:AF:9D:65:93:DF`
+    (default de EAS) y `AC:5F:AE:28:09:3D:D9:C0:97:AB:CF:57:54:4D:B3:E5:95:27:91:43`
+    (keystore anterior), o solo la que use tu build.
+  - No necesitas pagar los $25 para esto.
+- **FCM / push:** no hace falta para pruebas internas si no estás probando
+  notificaciones remotas.
+- **Service account de Play para `eas submit`:** no hace falta hasta que
+  publiques en Play Console.
 
-- Package name: `com.cursewlx.maletapp`
-- SHA-1: el de **App signing key** (Play) y, si usas sideload, el de **Upload key**.
-
-Sin esto, Google Sign-In fallará en la build de Play aunque el resto funcione.
+Si solo vas a probar login con email/contraseña, puedes saltarte Google Cloud
+por ahora; el resto de la app funcionará igual.
 
 ## 7. Publicar
 
