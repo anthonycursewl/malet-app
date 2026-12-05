@@ -32,6 +32,18 @@ export interface NoteImageUpload {
   mime_type: string;
 }
 
+/** Resultado de una operación masiva sobre notas (`bulk-*`). */
+export interface NotesBulkDeleteResult {
+  requested: number;
+  deleted: number;
+}
+
+/** Resultado de restaurar varias notas desde la papelera. */
+export interface NotesBulkRestoreResult {
+  requested: number;
+  restored: number;
+}
+
 /** Archivo local (o web) listo para enviar como multipart. */
 export interface NoteImageFile {
   uri: string;
@@ -127,6 +139,25 @@ export const notesService = {
     secureFetch<{ success: boolean }>({
       url: `${NOTES}/${id}/hard`,
       method: 'DELETE',
+    }),
+
+  /**
+   * Borrado lógico masivo (papelera). El backend acepta entre 1 y 100 IDs;
+   * el store es quien parte listas más grandes en lotes.
+   */
+  bulkDeleteNotes: (ids: string[]) =>
+    secureFetch<NotesBulkDeleteResult>({
+      url: `${NOTES}/bulk-delete`,
+      method: 'POST',
+      body: { ids },
+    }),
+
+  /** Restaura desde la papelera varias notas a la vez (1..100 IDs). */
+  bulkRestoreNotes: (ids: string[]) =>
+    secureFetch<NotesBulkRestoreResult>({
+      url: `${NOTES}/bulk-restore`,
+      method: 'POST',
+      body: { ids },
     }),
 
   /** Usuarios a los que se puede compartir (búsqueda por nombre/@usuario). */

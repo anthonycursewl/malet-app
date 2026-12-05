@@ -80,6 +80,28 @@
     "done": "Nota archivada.",
     "accessibility": "Archivar nota"
   },
+  "selection": {
+    "select": "Seleccionar",
+    "selectAll": "Seleccionar todo",
+    "deselectAll": "Deseleccionar todo",
+    "cancel": "Cancelar",
+    "hint": "Toca las notas para seleccionarlas",
+    "emptyHint": "Elige al menos una nota",
+    "selectedCount_one": "{{count}} nota seleccionada",
+    "selectedCount_other": "{{count}} notas seleccionadas",
+    "selectNoteAccessibility": "Seleccionar «{{title}}»",
+    "enterAccessibility": "Entrar en modo selección",
+    "delete": "Eliminar",
+    "deleteCount_one": "Eliminar {{count}} nota",
+    "deleteCount_other": "Eliminar {{count}} notas",
+    "deleteTitle": "Eliminar notas",
+    "deleteMessage_one": "¿Eliminar {{count}} nota? Podrás deshacerlo durante unos segundos.",
+    "deleteMessage_other": "¿Eliminar {{count}} notas? Podrás deshacerlo durante unos segundos.",
+    "deleteConfirm": "Eliminar",
+    "deleteSuccess_one": "{{count}} nota eliminada.",
+    "deleteSuccess_other": "{{count}} notas eliminadas.",
+    "undo": "Deshacer"
+  },
   "tutorial": {
     "label": "Tutorial",
     "createAccessibility": "Crear nota tutorial",

@@ -80,6 +80,28 @@
     "done": "Note archived.",
     "accessibility": "Archive note"
   },
+  "selection": {
+    "select": "Select",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "cancel": "Cancel",
+    "hint": "Tap notes to select them",
+    "emptyHint": "Choose at least one note",
+    "selectedCount_one": "{{count}} note selected",
+    "selectedCount_other": "{{count}} notes selected",
+    "selectNoteAccessibility": "Select “{{title}}”",
+    "enterAccessibility": "Enter selection mode",
+    "delete": "Delete",
+    "deleteCount_one": "Delete {{count}} note",
+    "deleteCount_other": "Delete {{count}} notes",
+    "deleteTitle": "Delete notes",
+    "deleteMessage_one": "Delete {{count}} note? You can undo this for a few seconds.",
+    "deleteMessage_other": "Delete {{count}} notes? You can undo this for a few seconds.",
+    "deleteConfirm": "Delete",
+    "deleteSuccess_one": "{{count}} note deleted.",
+    "deleteSuccess_other": "{{count}} notes deleted.",
+    "undo": "Undo"
+  },
   "tutorial": {
     "label": "Tutorial",
     "createAccessibility": "Create tutorial note",

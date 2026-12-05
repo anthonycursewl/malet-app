@@ -1,6 +1,7 @@
 import {
     Archive,
     ArrowUpRight,
+    Check,
     FileText,
     Globe,
     Lock,
@@ -26,6 +27,12 @@ interface NoteCardProps {
     onOpen: (note: NoteSummary) => void;
     onTogglePin: (note: NoteSummary) => void;
     onArchive: (note: NoteSummary) => void;
+    /** Modo selección múltiple: el press selecciona en vez de abrir. */
+    selectionMode?: boolean;
+    selected?: boolean;
+    onToggleSelect?: (note: NoteSummary) => void;
+    /** Long-press fuera del modo selección (entra en selección). */
+    onLongPress?: (note: NoteSummary) => void;
 }
 
 /**
@@ -38,6 +45,10 @@ const NoteCard = memo(function NoteCard({
     onOpen,
     onTogglePin,
     onArchive,
+    selectionMode = false,
+    selected = false,
+    onToggleSelect,
+    onLongPress,
 }: NoteCardProps) {
     const { t } = useTranslation('notes');
     const displayName = author?.name?.trim() || t('card.you');
@@ -46,11 +57,24 @@ const NoteCard = memo(function NoteCard({
         ? { uri: author.avatar_url }
         : PLACEHOLDER_AVATAR;
 
-    return (
-        <View style={styles.post}>
+    const bodyContent = (
+        <>
+            <TextMalet style={styles.title} numberOfLines={2}>
+                {noteTitle(note)}
+            </TextMalet>
+            <TextMalet style={styles.excerpt} numberOfLines={4}>
+                {note.excerpt?.trim() || t('labels.emptyNote')}
+            </TextMalet>
+        </>
+    );
+
+    const content = (
+        <>
             <Image source={avatarSource} style={styles.avatar} />
 
-            <View style={styles.content}>
+            <View
+                style={[styles.content, selectionMode && styles.contentSelecting]}
+            >
                 <View style={styles.authorRow}>
                     <View style={styles.nameGroup}>
                         <TextMalet style={styles.name} numberOfLines={1}>
@@ -85,20 +109,27 @@ const NoteCard = memo(function NoteCard({
                     </View>
                 </View>
 
-                <TouchableOpacity
-                    onPress={() => onOpen(note)}
-                    activeOpacity={0.8}
-                    style={styles.body}
-                >
-                    <TextMalet style={styles.title} numberOfLines={2}>
-                        {noteTitle(note)}
-                    </TextMalet>
-                    <TextMalet style={styles.excerpt} numberOfLines={4}>
-                        {note.excerpt?.trim() || t('labels.emptyNote')}
-                    </TextMalet>
-                </TouchableOpacity>
+                {selectionMode ? (
+                    <View style={styles.body}>{bodyContent}</View>
+                ) : (
+                    <TouchableOpacity
+                        style={styles.body}
+                        activeOpacity={0.8}
+                        onPress={() => onOpen(note)}
+                        onLongPress={() => onLongPress?.(note)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('card.openAccessibility')}
+                    >
+                        {bodyContent}
+                    </TouchableOpacity>
+                )}
 
-                <View style={styles.actions}>
+                <View
+                    style={styles.actions}
+                    // En selección las acciones no deben robar el tap: el
+                    // press cae en la tarjeta y alterna la selección.
+                    pointerEvents={selectionMode ? 'none' : 'auto'}
+                >
                     <TouchableOpacity
                         style={styles.action}
                         onPress={() => onTogglePin(note)}
@@ -150,7 +181,46 @@ const NoteCard = memo(function NoteCard({
                     </TouchableOpacity>
                 </View>
             </View>
-        </View>
+
+            {selectionMode ? (
+                <View
+                    style={[styles.check, selected && styles.checkSelected]}
+                    pointerEvents="none"
+                >
+                    {selected ? <Check size={13} color="#fff" /> : null}
+                </View>
+            ) : null}
+        </>
+    );
+
+    if (selectionMode) {
+        return (
+            <TouchableOpacity
+                style={[styles.post, selected && styles.postSelected]}
+                activeOpacity={0.75}
+                onPress={() => onToggleSelect?.(note)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: selected }}
+                accessibilityLabel={t('selection.selectNoteAccessibility', {
+                    title: noteTitle(note),
+                })}
+            >
+                {content}
+            </TouchableOpacity>
+        );
+    }
+
+    return (
+        <TouchableOpacity
+            style={styles.post}
+            activeOpacity={0.85}
+            onPress={() => onOpen(note)}
+            onLongPress={() => onLongPress?.(note)}
+            // El cuerpo y las acciones mantienen su propia accesibilidad.
+            accessible={false}
+        >
+            {content}
+        </TouchableOpacity>
     );
 });
 
@@ -166,6 +236,30 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: '#d4d4d4',
         backgroundColor: '#fff',
+    },
+    postSelected: {
+        backgroundColor: '#f2f6fa',
+    },
+    contentSelecting: {
+        // Deja hueco al check absoluto sin mover el resto del layout.
+        paddingRight: 24,
+    },
+    check: {
+        position: 'absolute',
+        top: 10,
+        right: 12,
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        borderWidth: 1.5,
+        borderColor: '#b6bfc9',
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    checkSelected: {
+        borderColor: '#111',
+        backgroundColor: '#111',
     },
     avatar: {
         width: 42,

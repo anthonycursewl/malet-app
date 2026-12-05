@@ -45,9 +45,14 @@ export default function NotesListScreen() {
     const togglePin = useNotesStore((s) => s.togglePin);
     const deleteNote = useNotesStore((s) => s.deleteNote);
     const restoreNote = useNotesStore((s) => s.restoreNote);
+    const bulkDeleteNotes = useNotesStore((s) => s.bulkDeleteNotes);
+    const bulkRestoreNotes = useNotesStore((s) => s.bulkRestoreNotes);
     const author = useAuthStore((s) => s.user);
 
     const [creatingTutorial, setCreatingTutorial] = useState(false);
+    const [selectionMode, setSelectionMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [bulkDeleting, setBulkDeleting] = useState(false);
 
     // Al volver del editor, la lista se refresca (título/extracto/orden).
     useFocusEffect(
@@ -123,6 +128,83 @@ export default function NotesListScreen() {
         [deleteNote, restoreNote, t]
     );
 
+    const exitSelection = useCallback(() => {
+        setSelectionMode(false);
+        setSelectedIds(new Set());
+    }, []);
+
+    const enterSelection = useCallback((note: NoteSummary) => {
+        setSelectionMode(true);
+        setSelectedIds(new Set([note.id]));
+    }, []);
+
+    const toggleSelect = useCallback((note: NoteSummary) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(note.id)) next.delete(note.id);
+            else next.add(note.id);
+            return next;
+        });
+    }, []);
+
+    // Solo cuentan las notas cargadas: si el feed cambia (refresh/paginación)
+    // los IDs que ya no están simplemente dejan de contar para el borrado.
+    const selectedNotes = notes.filter((note) => selectedIds.has(note.id));
+    const selectedCount = selectedNotes.length;
+    const allSelected = notes.length > 0 && selectedCount === notes.length;
+
+    const toggleSelectAll = useCallback(() => {
+        setSelectedIds(
+            allSelected ? new Set() : new Set(notes.map((note) => note.id))
+        );
+    }, [allSelected, notes]);
+
+    const performBulkDelete = useCallback(
+        async (ids: string[]) => {
+            setBulkDeleting(true);
+            const { deleted, error } = await bulkDeleteNotes(ids);
+            setBulkDeleting(false);
+
+            if (deleted > 0) {
+                exitSelection();
+                notifyUndo(
+                    t('selection.deleteSuccess', { count: deleted }),
+                    () => {
+                        void (async () => {
+                            const { error: restoreError } =
+                                await bulkRestoreNotes(ids);
+                            if (restoreError) notify('error', restoreError);
+                        })();
+                    }
+                );
+            }
+
+            if (error) notify('error', error);
+        },
+        [bulkDeleteNotes, bulkRestoreNotes, exitSelection, t]
+    );
+
+    const handleBulkDelete = () => {
+        if (bulkDeleting) return;
+        const ids = selectedNotes.map((note) => note.id);
+        if (ids.length === 0) return;
+
+        Alert.alert(
+            t('selection.deleteTitle'),
+            t('selection.deleteMessage', { count: ids.length }),
+            [
+                { text: t('common:actions.cancel'), style: 'cancel' },
+                {
+                    text: t('selection.deleteConfirm', { count: ids.length }),
+                    style: 'destructive',
+                    onPress: () => {
+                        void performBulkDelete(ids);
+                    },
+                },
+            ]
+        );
+    };
+
     /** Crea la nota tutorial una vez; si ya existe, la abre. */
     const openTutorial = async () => {
         if (creatingTutorial) return;
@@ -157,6 +239,10 @@ export default function NotesListScreen() {
 
     const handleSearch = useCallback(
         (value: string) => {
+            // Cambiar la búsqueda reorganiza el feed: salir de selección evita
+            // borrar notas que el usuario ya no está viendo.
+            setSelectionMode(false);
+            setSelectedIds(new Set());
             void setSearch(value);
         },
         [setSearch]
@@ -170,9 +256,22 @@ export default function NotesListScreen() {
                 onOpen={openNote}
                 onTogglePin={handleTogglePin}
                 onArchive={handleArchive}
+                selectionMode={selectionMode}
+                selected={selectedIds.has(item.id)}
+                onToggleSelect={toggleSelect}
+                onLongPress={enterSelection}
             />
         ),
-        [author, openNote, handleTogglePin, handleArchive]
+        [
+            author,
+            openNote,
+            handleTogglePin,
+            handleArchive,
+            selectionMode,
+            selectedIds,
+            toggleSelect,
+            enterSelection,
+        ]
     );
 
     return (
@@ -180,72 +279,148 @@ export default function NotesListScreen() {
             <View style={styles.container}>
                 <NotesHeader
                     title={t('list.title')}
-                    subtitle={t('list.subtitle')}
+                    subtitle={
+                        selectionMode
+                            ? t('selection.hint')
+                            : t('list.subtitle')
+                    }
                     right={
-                        <View style={styles.headerActions}>
-                            <TouchableOpacity
-                                style={styles.mapButton}
-                                onPress={() =>
-                                    router.push('/notes/shared' as any)
-                                }
-                                activeOpacity={0.7}
-                                accessibilityLabel={t('sharedNotes.title')}
-                            >
-                                <Users size={17} color="#555" />
-                            </TouchableOpacity>
+                        selectionMode ? (
+                            <View style={styles.headerActions}>
+                                <TouchableOpacity
+                                    style={styles.headerTextButton}
+                                    onPress={toggleSelectAll}
+                                    activeOpacity={0.7}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={
+                                        allSelected
+                                            ? t('selection.deselectAll')
+                                            : t('selection.selectAll')
+                                    }
+                                >
+                                    <TextMalet
+                                        style={styles.headerTextLabel}
+                                        numberOfLines={1}
+                                    >
+                                        {allSelected
+                                            ? t('selection.deselectAll')
+                                            : t('selection.selectAll')}
+                                    </TextMalet>
+                                </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={styles.mapButton}
-                                onPress={() =>
-                                    router.push('/notes/trash' as any)
-                                }
-                                activeOpacity={0.7}
-                                accessibilityLabel={t('trash.title')}
-                            >
-                                <Trash2 size={17} color="#555" />
-                            </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={styles.headerTextButton}
+                                    onPress={exitSelection}
+                                    activeOpacity={0.7}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t('selection.cancel')}
+                                >
+                                    <TextMalet
+                                        style={styles.headerTextLabel}
+                                        numberOfLines={1}
+                                    >
+                                        {t('selection.cancel')}
+                                    </TextMalet>
+                                </TouchableOpacity>
+                            </View>
+                        ) : (
+                            <View style={styles.headerActions}>
+                                <TouchableOpacity
+                                    style={styles.mapButton}
+                                    onPress={() =>
+                                        router.push('/notes/shared' as any)
+                                    }
+                                    activeOpacity={0.7}
+                                    accessibilityLabel={t('sharedNotes.title')}
+                                >
+                                    <Users size={17} color="#555" />
+                                </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={styles.mapButton}
-                                onPress={() =>
-                                    router.push('/notes/help' as any)
-                                }
-                                activeOpacity={0.7}
-                                accessibilityLabel={t('help.title')}
-                            >
-                                <CircleHelp size={17} color="#555" />
-                            </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={styles.mapButton}
+                                    onPress={() =>
+                                        router.push('/notes/trash' as any)
+                                    }
+                                    activeOpacity={0.7}
+                                    accessibilityLabel={t('trash.title')}
+                                >
+                                    <Trash2 size={17} color="#555" />
+                                </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={styles.mapButton}
-                                onPress={() =>
-                                    router.push('/notes/graph' as any)
-                                }
-                                activeOpacity={0.7}
-                                accessibilityLabel={t('graph.title')}
-                            >
-                                <Network size={17} color="#555" />
-                            </TouchableOpacity>
+                                <TouchableOpacity
+                                    style={styles.mapButton}
+                                    onPress={() =>
+                                        router.push('/notes/help' as any)
+                                    }
+                                    activeOpacity={0.7}
+                                    accessibilityLabel={t('help.title')}
+                                >
+                                    <CircleHelp size={17} color="#555" />
+                                </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={styles.tutorialButton}
-                                onPress={openTutorial}
-                                disabled={creatingTutorial || notesLoading}
-                                activeOpacity={0.7}
-                                accessibilityLabel={t('tutorial.createAccessibility')}
-                            >
-                                {creatingTutorial ? (
-                                    <ActivityIndicator size="small" color="#555" />
-                                ) : (
-                                    <>
-                                        <BookOpen size={16} color="#555" />
-                                        <TextMalet style={styles.tutorialText}>
-                                            {t('tutorial.label')}
-                                        </TextMalet>
-                                    </>
-                                )}
-                            </TouchableOpacity>
-                        </View>
+                                <TouchableOpacity
+                                    style={styles.mapButton}
+                                    onPress={() =>
+                                        router.push('/notes/graph' as any)
+                                    }
+                                    activeOpacity={0.7}
+                                    accessibilityLabel={t('graph.title')}
+                                >
+                                    <Network size={17} color="#555" />
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.tutorialButton}
+                                    onPress={openTutorial}
+                                    disabled={creatingTutorial || notesLoading}
+                                    activeOpacity={0.7}
+                                    accessibilityLabel={t(
+                                        'tutorial.createAccessibility'
+                                    )}
+                                >
+                                    {creatingTutorial ? (
+                                        <ActivityIndicator
+                                            size="small"
+                                            color="#555"
+                                        />
+                                    ) : (
+                                        <>
+                                            <BookOpen size={16} color="#555" />
+                                            <TextMalet
+                                                style={styles.tutorialText}
+                                            >
+                                                {t('tutorial.label')}
+                                            </TextMalet>
+                                        </>
+                                    )}
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={styles.headerTextButton}
+                                    onPress={() => setSelectionMode(true)}
+                                    disabled={notes.length === 0}
+                                    activeOpacity={0.7}
+                                    accessibilityRole="button"
+                                    accessibilityState={{
+                                        disabled: notes.length === 0,
+                                    }}
+                                    accessibilityLabel={t(
+                                        'selection.enterAccessibility'
+                                    )}
+                                >
+                                    <TextMalet
+                                        style={[
+                                            styles.headerTextLabel,
+                                            notes.length === 0 &&
+                                                styles.headerTextLabelDisabled,
+                                        ]}
+                                        numberOfLines={1}
+                                    >
+                                        {t('selection.select')}
+                                    </TextMalet>
+                                </TouchableOpacity>
+                            </View>
+                        )
                     }
                 />
 
@@ -329,14 +504,64 @@ export default function NotesListScreen() {
                     />
                 )}
 
-                <TouchableOpacity
-                    style={styles.fab}
-                    activeOpacity={0.85}
-                    onPress={() => router.push('/notes/note' as any)}
-                    accessibilityLabel={t('editor.newNoteAccessibility')}
-                >
-                    <Plus size={24} color="#fff" />
-                </TouchableOpacity>
+                {selectionMode ? (
+                    <View style={styles.selectionBar}>
+                        <View style={styles.selectionInfo}>
+                            <TextMalet style={styles.selectionCount}>
+                                {t('selection.selectedCount', {
+                                    count: selectedCount,
+                                })}
+                            </TextMalet>
+                            {selectedCount === 0 ? (
+                                <TextMalet
+                                    style={styles.selectionHint}
+                                    numberOfLines={1}
+                                >
+                                    {t('selection.emptyHint')}
+                                </TextMalet>
+                            ) : null}
+                        </View>
+
+                        <TouchableOpacity
+                            style={[
+                                styles.deleteButton,
+                                (selectedCount === 0 || bulkDeleting) &&
+                                    styles.deleteButtonDisabled,
+                            ]}
+                            onPress={handleBulkDelete}
+                            disabled={selectedCount === 0 || bulkDeleting}
+                            activeOpacity={0.8}
+                            accessibilityRole="button"
+                            accessibilityState={{
+                                disabled: selectedCount === 0 || bulkDeleting,
+                                busy: bulkDeleting,
+                            }}
+                            accessibilityLabel={t('selection.deleteCount', {
+                                count: selectedCount,
+                            })}
+                        >
+                            {bulkDeleting ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                                <Trash2 size={16} color="#fff" />
+                            )}
+                            <TextMalet style={styles.deleteButtonLabel}>
+                                {t('selection.delete', {
+                                    count: selectedCount,
+                                })}
+                            </TextMalet>
+                        </TouchableOpacity>
+                    </View>
+                ) : (
+                    <TouchableOpacity
+                        style={styles.fab}
+                        activeOpacity={0.85}
+                        onPress={() => router.push('/notes/note' as any)}
+                        accessibilityLabel={t('editor.newNoteAccessibility')}
+                    >
+                        <Plus size={24} color="#fff" />
+                    </TouchableOpacity>
+                )}
             </View>
         </LayoutAuthenticated>
     );
@@ -362,20 +587,83 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 5,
         paddingVertical: 8,
-        paddingHorizontal: 6,
+        paddingHorizontal: 4,
     },
     headerActions: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 2,
+        flexShrink: 1,
     },
     mapButton: {
-        padding: 8,
+        // Compacto para que la cabecera admita el botón "Seleccionar".
+        padding: 6,
     },
     tutorialText: {
         fontSize: 12.5,
         fontWeight: '600',
         color: '#555',
+    },
+    headerTextButton: {
+        paddingHorizontal: 4,
+        paddingVertical: 8,
+    },
+    headerTextLabel: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#111',
+    },
+    headerTextLabelDisabled: {
+        color: '#b6bfc9',
+    },
+    selectionBar: {
+        position: 'absolute',
+        left: -LAYOUT_HORIZONTAL_PADDING,
+        right: -LAYOUT_HORIZONTAL_PADDING,
+        bottom: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 18,
+        paddingTop: 12,
+        paddingBottom: 16,
+        backgroundColor: '#fff',
+        borderTopWidth: 1,
+        borderTopColor: '#e1e1e1',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: -2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        elevation: 8,
+    },
+    selectionInfo: {
+        flex: 1,
+        gap: 2,
+    },
+    selectionCount: {
+        fontSize: 14,
+        fontWeight: '700',
+        color: '#111',
+    },
+    selectionHint: {
+        fontSize: 11.5,
+        color: '#8a8a8a',
+    },
+    deleteButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 999,
+        backgroundColor: '#b91c1c',
+    },
+    deleteButtonDisabled: {
+        opacity: 0.45,
+    },
+    deleteButtonLabel: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: '#fff',
     },
     listContent: {
         paddingBottom: 110,

@@ -44,6 +44,21 @@ const searchCache = new Map<string, SearchCacheEntry>();
 const NOTES_PERSISTED_CACHE_TTL_MS = 15 * 60_000;
 const NOTES_FRESH_MS = 10_000;
 
+/** El backend acepta como máximo 100 IDs por petición masiva. */
+const NOTES_BULK_BATCH = 100;
+
+/** Deduplica y parte los IDs en lotes de 100 para `bulk-delete` / `bulk-restore`. */
+const chunkNoteIds = (ids: string[]): string[][] => {
+  const unique = Array.from(
+    new Set(ids.filter((id) => typeof id === 'string' && id.trim().length > 0))
+  );
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length; i += NOTES_BULK_BATCH) {
+    batches.push(unique.slice(i, i + NOTES_BULK_BATCH));
+  }
+  return batches;
+};
+
 interface PersistedNotesPage {
   data: NoteSummary[];
   nextCursor: string | null;
@@ -154,6 +169,14 @@ interface NotesStore {
   deleteNote: (id: string) => Promise<string | null>;
   restoreNote: (id: string) => Promise<string | null>;
   hardDeleteNote: (id: string) => Promise<string | null>;
+  /** Borrado lógico masivo en lotes de 100, con actualización optimista del feed. */
+  bulkDeleteNotes: (
+    ids: string[]
+  ) => Promise<{ deleted: number; error: string | null }>;
+  /** Restaura varias notas de la papelera y refresca el feed. */
+  bulkRestoreNotes: (
+    ids: string[]
+  ) => Promise<{ restored: number; error: string | null }>;
 }
 
 export const useNotesStore = create<NotesStore>((set, get) => ({
@@ -487,6 +510,90 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
     } catch (e: any) {
       return e?.message ?? 'Error al eliminar la nota';
     }
+  },
+
+  bulkDeleteNotes: async (ids) => {
+    const batches = chunkNoteIds(ids);
+    if (batches.length === 0) return { deleted: 0, error: null };
+
+    const previousNotes = get().notes;
+    const previousPagination = get().notesPagination;
+    const idSet = new Set(batches.flat());
+
+    // Optimista: las notas salen del feed antes de esperar a la red.
+    set((s) => ({ notes: s.notes.filter((n) => !idSet.has(n.id)) }));
+
+    let deleted = 0;
+    let error: string | null = null;
+
+    try {
+      // No se corta en el primer fallo: el resto de lotes aún puede borrarse.
+      for (const batch of batches) {
+        const { error: batchError, response } =
+          await notesService.bulkDeleteNotes(batch);
+        if (batchError) {
+          error = error ?? batchError;
+          continue;
+        }
+        deleted +=
+          typeof response?.deleted === 'number'
+            ? response.deleted
+            : batch.length;
+      }
+    } catch (e: any) {
+      error = error ?? e?.message ?? 'Error al eliminar las notas';
+    }
+
+    if (deleted === 0 && error) {
+      // Nada llegó a borrarse: restaura el feed que había.
+      set({ notes: previousNotes, notesPagination: previousPagination });
+      return { deleted: 0, error };
+    }
+
+    invalidateNotesCache();
+    // Mantén fresca la primera página persistida tras el borrado optimista.
+    const state = get();
+    const ownerId =
+      state.notesOwnerId ?? useAuthStore.getState().user?.id ?? '';
+    if (ownerId && !state.search.trim()) {
+      writePersistedNotes(ownerId, state.notes, state.notesPagination.cursor);
+    }
+    // `useCache: false` fuerza red: el refresh de frescura no debe devolver la
+    // página vieja con las notas ya borradas.
+    await get().loadNotes({ refresh: true, useCache: false });
+    return { deleted, error };
+  },
+
+  bulkRestoreNotes: async (ids) => {
+    const batches = chunkNoteIds(ids);
+    if (batches.length === 0) return { restored: 0, error: null };
+
+    let restored = 0;
+    let error: string | null = null;
+
+    try {
+      for (const batch of batches) {
+        const { error: batchError, response } =
+          await notesService.bulkRestoreNotes(batch);
+        if (batchError) {
+          error = error ?? batchError;
+          continue;
+        }
+        restored +=
+          typeof response?.restored === 'number'
+            ? response.restored
+            : batch.length;
+      }
+    } catch (e: any) {
+      error = error ?? e?.message ?? 'Error al restaurar las notas';
+    }
+
+    if (restored > 0 || !error) {
+      invalidateNotesCache();
+      // Al deshacer hay que volver a pedir la página: no hay copia optimista.
+      await get().loadNotes({ refresh: true, useCache: false });
+    }
+    return { restored, error };
   },
 }));
 
