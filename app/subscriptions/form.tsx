@@ -2,6 +2,7 @@ import { InputField } from '@/components/AddWallet/InputField';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import CategorySelect from '@/components/subscriptions/CategorySelect';
+import CurrencySelect from '@/components/subscriptions/CurrencySelect';
 import SubscriptionIcon from '@/components/subscriptions/SubscriptionIcon';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { currencies } from '@/shared/entities/Currencies';
@@ -358,7 +359,9 @@ export default function SubscriptionFormScreen() {
   const iconPreview = localIcon ?? form.icon_url;
 
   // Si el backend devuelve una moneda fuera del catálogo, se muestra igual.
-  const currencyOptions = useMemo<{ name: string; label: string }[]>(() => {
+  const currencyOptions = useMemo<
+    { name: string; label: string; img?: string }[]
+  >(() => {
     if (currencies.some((currency) => currency.name === form.currency)) {
       return currencies;
     }
@@ -466,14 +469,12 @@ export default function SubscriptionFormScreen() {
             autoCapitalize="sentences"
           />
 
-          <View style={styles.categoryField}>
-            <CategorySelect
-              label={t('form.category.label')}
-              value={form.category}
-              onChange={(value) => updateField('category', value)}
-              disabled={saving}
-            />
-          </View>
+          <CategorySelect
+            label={t('form.category.label')}
+            value={form.category}
+            onChange={(value) => updateField('category', value)}
+            disabled={saving}
+          />
 
           <InputField
             label={`${t('form.plan.label')} · ${t('form.plan.optional')}`}
@@ -540,74 +541,43 @@ export default function SubscriptionFormScreen() {
             {t('form.sectionBilling')}
           </TextMalet>
 
-          <View style={styles.row}>
-            <View style={styles.rowField}>
-              <InputField
-                label={t('form.amount.label')}
-                placeholder={t('form.amount.placeholder')}
-                value={form.amount}
-                onChangeText={(value) => updateField('amount', value)}
-                keyboardType="decimal-pad"
-                error={attempted ? errors.amount : undefined}
-              />
-            </View>
-            <View style={styles.rowFieldWide}>
-              <TextMalet style={styles.fieldLabel}>
-                {t('form.currency.label')}
-              </TextMalet>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipRow}
-                keyboardShouldPersistTaps="handled"
-              >
-                {currencyOptions.map((currency) => {
-                  const selected = form.currency === currency.name;
-                  return (
-                    <TouchableOpacity
-                      key={currency.name}
-                      style={[styles.chip, selected && styles.chipActive]}
-                      onPress={() => updateField('currency', currency.name)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      accessibilityLabel={currency.label}
-                    >
-                      <TextMalet
-                        style={[
-                          styles.chipText,
-                          selected && styles.chipTextActive,
-                        ]}
-                      >
-                        {currency.name}
-                      </TextMalet>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          </View>
+          <InputField
+            label={t('form.amount.label')}
+            placeholder={t('form.amount.placeholder')}
+            value={form.amount}
+            onChangeText={(value) => updateField('amount', value)}
+            keyboardType="decimal-pad"
+            error={attempted ? errors.amount : undefined}
+          />
 
-          <TextMalet style={styles.fieldLabel}>{t('form.cycle.label')}</TextMalet>
-          <View style={styles.chipRow}>
-            {BILLING_CYCLES.map((cycle) => {
-              const selected = form.cycle === cycle;
-              return (
-                <TouchableOpacity
-                  key={cycle}
-                  style={[styles.chip, selected && styles.chipActive]}
-                  onPress={() => setCycle(cycle)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={t(cycleLabelKey(cycle))}
-                >
-                  <TextMalet
-                    style={[styles.chipText, selected && styles.chipTextActive]}
+          <View style={styles.chipGroup}>
+            <TextMalet style={styles.fieldLabel}>
+              {t('form.cycle.label')}
+            </TextMalet>
+            <View style={styles.chipRow}>
+              {BILLING_CYCLES.map((cycle) => {
+                const selected = form.cycle === cycle;
+                return (
+                  <TouchableOpacity
+                    key={cycle}
+                    style={[styles.chip, selected && styles.chipActive]}
+                    onPress={() => setCycle(cycle)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={t(cycleLabelKey(cycle))}
                   >
-                    {t(cycleLabelKey(cycle))}
-                  </TextMalet>
-                </TouchableOpacity>
-              );
-            })}
+                    <TextMalet
+                      style={[
+                        styles.chipText,
+                        selected && styles.chipTextActive,
+                      ]}
+                    >
+                      {t(cycleLabelKey(cycle))}
+                    </TextMalet>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
 
           <InputField
@@ -658,6 +628,14 @@ export default function SubscriptionFormScreen() {
           </View>
           <TextMalet style={styles.hint}>{t('form.billingDay.hint')}</TextMalet>
           <TextMalet style={styles.hint}>{t('form.alertDays.hint')}</TextMalet>
+
+          <CurrencySelect
+            label={t('form.currency.label')}
+            value={form.currency}
+            options={currencyOptions}
+            onChange={(value) => updateField('currency', value)}
+            disabled={saving}
+          />
 
           <InputField
             label={t('form.nextChargeDate.label')}
@@ -764,6 +742,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 40,
+    gap: 12,
   },
   center: {
     flex: 1,
@@ -792,8 +771,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   sectionTitle: {
-    marginTop: 10,
-    marginBottom: 10,
+    marginTop: 8,
+    marginBottom: 0,
     fontSize: 11.5,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -801,23 +780,23 @@ const styles = StyleSheet.create({
     color: '#71717a',
   },
   sectionSpacing: {
-    marginTop: 24,
+    marginTop: 12,
   },
   fieldLabel: {
-    marginBottom: 6,
+    marginBottom: 0,
     fontSize: 12,
     fontWeight: '600',
     color: 'rgba(0,0,0,0.6)',
     letterSpacing: 0.3,
   },
-  categoryField: {
-    marginBottom: 14,
+  chipGroup: {
+    gap: 6,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 7,
-    marginBottom: 14,
+    marginBottom: 0,
   },
   chip: {
     flexDirection: 'row',
@@ -846,8 +825,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    marginTop: 2,
-    marginBottom: 16,
   },
   iconPreview: {
     width: 66,
@@ -874,6 +851,7 @@ const styles = StyleSheet.create({
   },
   iconActions: {
     flex: 1,
+    gap: 6,
   },
   iconButtons: {
     flexDirection: 'row',
@@ -911,12 +889,9 @@ const styles = StyleSheet.create({
   rowField: {
     flex: 1,
   },
-  rowFieldWide: {
-    flex: 1.35,
-  },
   hint: {
     marginTop: -6,
-    marginBottom: 12,
+    marginBottom: 0,
     fontSize: 11,
     lineHeight: 15,
     color: '#8b8b93',
@@ -926,7 +901,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     paddingVertical: 4,
-    marginBottom: 4,
   },
   switchText: {
     flex: 1,
@@ -937,13 +911,13 @@ const styles = StyleSheet.create({
     color: '#27272a',
   },
   errorText: {
-    marginTop: 4,
-    marginBottom: 4,
+    marginTop: 0,
+    marginBottom: 0,
     fontSize: 12.5,
     color: '#b91c1c',
   },
   submit: {
-    marginTop: 24,
+    marginTop: 8,
     paddingVertical: 12,
   },
   primaryButton: {
