@@ -1,8 +1,8 @@
+import ModalOptions from "@/components/shared/ModalOptions";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { Account } from "@/shared/entities/Account";
 import IconAt from "@/svgs/dashboard/IconAt";
-import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, FlatList, Modal, StyleSheet, Text, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
+import { FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
 
 interface Props {
   visible: boolean;
@@ -19,47 +19,6 @@ export default function AccountSelectorModal({
   selectedAccountId,
   onSelectAccount,
 }: Props) {
-  const [isModalVisible, setIsModalVisible] = useState(visible);
-  const slideAnim = useRef(new Animated.Value(300)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (visible) {
-      setIsModalVisible(true);
-      Animated.parallel([
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          useNativeDriver: true,
-          damping: 25,
-          stiffness: 300,
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 150,
-          useNativeDriver: true,
-          easing: Easing.out(Easing.cubic),
-        }),
-      ]).start();
-    } else {
-      Animated.parallel([
-        Animated.timing(slideAnim, {
-          toValue: 400,
-          duration: 150,
-          useNativeDriver: true,
-          easing: Easing.in(Easing.cubic),
-        }),
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 150,
-          useNativeDriver: true,
-          easing: Easing.in(Easing.cubic),
-        }),
-      ]).start(() => {
-        setIsModalVisible(false);
-      });
-    }
-  }, [visible, slideAnim, fadeAnim]);
-
   const renderAccountItem = ({ item }: { item: Account }) => {
     const isSelected = item.id === selectedAccountId;
 
@@ -71,89 +30,67 @@ export default function AccountSelectorModal({
           onClose();
         }}
       >
-        <TextMalet style={[
-          styles.accountName, 
-          isSelected ? styles.selectedAccountName : undefined
-        ]}>
+        <TextMalet
+          style={[
+            styles.accountName,
+            isSelected ? styles.selectedAccountName : undefined,
+          ]}
+        >
           {item.name}
         </TextMalet>
-        {isSelected && <Text style={styles.checkMark}>✓</Text>}
+        {isSelected && <TextMalet style={styles.checkMark}>✓</TextMalet>}
       </TouchableOpacity>
     );
   };
 
   return (
-    <Modal
-      transparent={true}
-      visible={isModalVisible}
-      onRequestClose={onClose}
-      statusBarTranslucent={true}
-      animationType="none"
-    >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <Animated.View 
-          style={[
-            styles.modalOverlay,
-            { opacity: fadeAnim }
-          ]}
-        >
-          <TouchableWithoutFeedback>
-            <Animated.View 
-              style={[
-                styles.modalContent,
-                { 
-                  transform: [{ translateY: slideAnim }],
-                }
-              ]}
-            >
-              <View style={{ alignItems: 'center', justifyContent: 'flex-start', flexDirection: 'row', gap: 8,
-                marginBottom: 25
-               }}>
-                <IconAt style={{ width: 20, height: 20 }}/>
-                <TextMalet style={styles.modalTitle}>Seleccionar Cuenta</TextMalet>
-              </View>
+    <ModalOptions visible={visible} onClose={onClose} heightRatio={0.6}>
+      <View style={styles.content}>
+        <View style={styles.header}>
+          <IconAt style={styles.headerIcon} />
+          <TextMalet style={styles.modalTitle}>Seleccionar Cuenta</TextMalet>
+        </View>
 
-              <FlatList
-                data={accounts}
-                renderItem={renderAccountItem}
-                keyExtractor={(item) => item.id}
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ gap: 12 }}
-              />
+        <FlatList
+          data={accounts}
+          renderItem={renderAccountItem}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+        />
 
-              <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-                <TextMalet style={styles.closeButtonText}>Cerrar</TextMalet>
-              </TouchableOpacity>
-            </Animated.View>
-          </TouchableWithoutFeedback>
-        </Animated.View>
-      </TouchableWithoutFeedback>
-    </Modal>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <TextMalet style={styles.closeButtonText}>Cerrar</TextMalet>
+        </TouchableOpacity>
+      </View>
+    </ModalOptions>
   );
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  content: {
+    flex: 1,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
-  modalContent: {
-    backgroundColor: 'white',
-    padding: 22,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    maxHeight: '60%',
-    width: '100%',
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 18,
+  },
+  headerIcon: {
+    width: 20,
+    height: 20,
   },
   modalTitle: {
     fontSize: 18,
     textAlign: 'center',
     color: '#1f2937',
+  },
+  listContent: {
+    gap: 12,
+    paddingBottom: 4,
   },
   accountItem: {
     paddingVertical: 16,
@@ -184,7 +121,7 @@ const styles = StyleSheet.create({
     color: '#4f46e5',
   },
   closeButton: {
-    marginTop: 20,
+    marginTop: 14,
     padding: 12,
     alignItems: 'center',
   },

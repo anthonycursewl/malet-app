@@ -1,19 +1,12 @@
 import { Feather } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useLanguageStore } from '@/shared/stores/useLanguageStore';
 import type { AppLanguage } from '@/shared/i18n/language';
-
-const ABSOLUTE_FILL = {
-  position: 'absolute' as const,
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-};
 
 interface LanguageSwitcherProps {
   disabled?: boolean;
@@ -68,89 +61,71 @@ export default function LanguageSwitcher({
         <Feather name="chevron-right" size={17} color="#94a3b8" />
       </TouchableOpacity>
 
-      <Modal
+      <ModalOptions
         visible={visible}
-        transparent
-        animationType="fade"
-        statusBarTranslucent
-        onRequestClose={() => setVisible(false)}
+        onClose={() => setVisible(false)}
+        heightRatio={0.55}
       >
-        <View style={styles.overlay}>
+        <ScrollView
+          contentContainerStyle={styles.sheetContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <TextMalet style={styles.sheetTitle}>
+            {t('language.modalTitle')}
+          </TextMalet>
+          <TextMalet style={styles.sheetDescription}>
+            {t('language.modalDescription')}
+          </TextMalet>
+
+          <View style={styles.options}>
+            {options.map((option) => {
+              const selected = option.code === language;
+
+              return (
+                <TouchableOpacity
+                  key={option.code}
+                  style={[styles.option, selected && styles.optionSelected]}
+                  onPress={() => handleSelect(option.code)}
+                  activeOpacity={0.82}
+                  accessibilityRole="radio"
+                  accessibilityLabel={
+                    selected
+                      ? `${option.label}, ${t('language.selected')}`
+                      : option.label
+                  }
+                  accessibilityState={{ checked: selected }}
+                >
+                  <TextMalet
+                    style={[
+                      styles.optionLabel,
+                      selected && styles.optionLabelSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </TextMalet>
+                  {selected ? (
+                    <View style={styles.checkWrap}>
+                      <Feather name="check" size={16} color="#ffffff" />
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
           <TouchableOpacity
-            style={styles.backdrop}
-            activeOpacity={1}
+            style={styles.closeButton}
             onPress={() => setVisible(false)}
+            activeOpacity={0.82}
             accessibilityRole="button"
             accessibilityLabel={t('language.close')}
-          />
-
-          <View
-            style={styles.sheet}
-            accessibilityViewIsModal
-            accessible={false}
           >
-            <View style={styles.handle} />
-
-            <TextMalet style={styles.sheetTitle}>
-              {t('language.modalTitle')}
+            <TextMalet style={styles.closeText}>
+              {t('language.close')}
             </TextMalet>
-            <TextMalet style={styles.sheetDescription}>
-              {t('language.modalDescription')}
-            </TextMalet>
-
-            <View style={styles.options}>
-              {options.map((option) => {
-                const selected = option.code === language;
-
-                return (
-                  <TouchableOpacity
-                    key={option.code}
-                    style={[
-                      styles.option,
-                      selected && styles.optionSelected,
-                    ]}
-                    onPress={() => handleSelect(option.code)}
-                    activeOpacity={0.82}
-                    accessibilityRole="radio"
-                    accessibilityLabel={
-                      selected
-                        ? `${option.label}, ${t('language.selected')}`
-                        : option.label
-                    }
-                    accessibilityState={{ checked: selected }}
-                  >
-                    <TextMalet
-                      style={[
-                        styles.optionLabel,
-                        selected && styles.optionLabelSelected,
-                      ]}
-                    >
-                      {option.label}
-                    </TextMalet>
-                    {selected ? (
-                      <View style={styles.checkWrap}>
-                        <Feather name="check" size={16} color="#ffffff" />
-                      </View>
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setVisible(false)}
-              activeOpacity={0.82}
-              accessibilityRole="button"
-              accessibilityLabel={t('language.close')}
-            >
-              <TextMalet style={styles.closeText}>
-                {t('language.close')}
-              </TextMalet>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+          </TouchableOpacity>
+        </ScrollView>
+      </ModalOptions>
     </>
   );
 }
@@ -191,29 +166,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#475569',
   },
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-  },
-  backdrop: {
-    ...ABSOLUTE_FILL,
-  },
-  sheet: {
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 28,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 42,
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: '#e2e8f0',
-    marginBottom: 18,
+  sheetContent: {
+    paddingTop: 4,
+    paddingBottom: 12,
   },
   sheetTitle: {
     fontSize: 18,

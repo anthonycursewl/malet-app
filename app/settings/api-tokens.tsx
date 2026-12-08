@@ -7,7 +7,6 @@ import { Trans, useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
     Alert,
-    Modal,
     Platform,
     RefreshControl,
     ScrollView,
@@ -846,91 +845,91 @@ export default function ApiTokensScreen() {
             </ModalOptions>
 
             {created ? (
-                <Modal
+                <ModalOptions
                     visible
-                    transparent
-                    animationType="fade"
-                    onRequestClose={handleRevealRequestClose}
+                    onClose={handleRevealRequestClose}
+                    heightRatio={0.68}
                 >
-                    <View style={styles.revealBackdrop}>
-                        <View style={styles.revealCard}>
-                            <View style={styles.revealIcon}>
-                                <Feather
-                                    name="shield"
-                                    size={22}
-                                    color="#0f172a"
-                                />
-                            </View>
-                            <TextMalet style={styles.revealTitle}>
-                                {t('reveal.title')}
-                            </TextMalet>
-                            <TextMalet style={styles.revealText}>
-                                <Trans
-                                    ns="apiTokens"
-                                    i18nKey="reveal.description"
-                                    values={{ name: created.name }}
-                                    components={{
-                                        name: (
-                                            <TextMalet style={styles.revealName}>
-                                                {''}
-                                            </TextMalet>
-                                        ),
-                                    }}
-                                />
-                            </TextMalet>
-
-                            <View style={styles.tokenBox}>
-                                <TextMalet selectable style={styles.tokenValue}>
-                                    {created.token}
-                                </TextMalet>
-                            </View>
-
-                            <TouchableOpacity
-                                style={[
-                                    styles.copyButton,
-                                    copied && styles.copyButtonDone,
-                                ]}
-                                onPress={() => void handleCopy()}
-                                activeOpacity={0.8}
-                            >
-                                <Feather
-                                    name={copied ? 'check' : 'copy'}
-                                    size={15}
-                                    color={copied ? '#15803d' : '#0f172a'}
-                                />
-                                <TextMalet
-                                    style={[
-                                        styles.copyText,
-                                        copied && styles.copyTextDone,
-                                    ]}
-                                >
-                                    {copied ? t('reveal.copied') : t('reveal.copy')}
-                                </TextMalet>
-                            </TouchableOpacity>
-
-                            <View style={styles.warningBox}>
-                                <Feather
-                                    name="alert-triangle"
-                                    size={14}
-                                    color="#64748b"
-                                />
-                                <TextMalet style={styles.warningText}>
-                                    {t('reveal.warning')}
-                                </TextMalet>
-                            </View>
-
-                            <TouchableOpacity
-                                style={styles.doneButton}
-                                onPress={closeReveal}
-                                activeOpacity={0.85}
-                            >
-                                <TextMalet style={styles.doneButtonText}>
-                                    {t('reveal.done')}
-                                </TextMalet>
-                            </TouchableOpacity>
+                    <ScrollView
+                        contentContainerStyle={styles.revealContent}
+                        showsVerticalScrollIndicator={false}
+                    >
+                        <View style={styles.revealIcon}>
+                            <Feather
+                                name="shield"
+                                size={22}
+                                color="#0f172a"
+                            />
                         </View>
-                    </View>
-                </Modal>
+                        <TextMalet style={styles.revealTitle}>
+                            {t('reveal.title')}
+                        </TextMalet>
+                        <TextMalet style={styles.revealText}>
+                            <Trans
+                                ns="apiTokens"
+                                i18nKey="reveal.description"
+                                values={{ name: created.name }}
+                                components={{
+                                    name: (
+                                        <TextMalet style={styles.revealName}>
+                                            {''}
+                                        </TextMalet>
+                                    ),
+                                }}
+                            />
+                        </TextMalet>
+
+                        <View style={styles.tokenBox}>
+                            <TextMalet selectable style={styles.tokenValue}>
+                                {created.token}
+                            </TextMalet>
+                        </View>
+
+                        <TouchableOpacity
+                            style={[
+                                styles.copyButton,
+                                copied && styles.copyButtonDone,
+                            ]}
+                            onPress={() => void handleCopy()}
+                            activeOpacity={0.8}
+                        >
+                            <Feather
+                                name={copied ? 'check' : 'copy'}
+                                size={15}
+                                color={copied ? '#15803d' : '#0f172a'}
+                            />
+                            <TextMalet
+                                style={[
+                                    styles.copyText,
+                                    copied && styles.copyTextDone,
+                                ]}
+                            >
+                                {copied ? t('reveal.copied') : t('reveal.copy')}
+                            </TextMalet>
+                        </TouchableOpacity>
+
+                        <View style={styles.warningBox}>
+                            <Feather
+                                name="alert-triangle"
+                                size={14}
+                                color="#64748b"
+                            />
+                            <TextMalet style={styles.warningText}>
+                                {t('reveal.warning')}
+                            </TextMalet>
+                        </View>
+
+                        <TouchableOpacity
+                            style={styles.doneButton}
+                            onPress={closeReveal}
+                            activeOpacity={0.85}
+                        >
+                            <TextMalet style={styles.doneButtonText}>
+                                {t('reveal.done')}
+                            </TextMalet>
+                        </TouchableOpacity>
+                    </ScrollView>
+                </ModalOptions>
             ) : null}
         </LayoutAuthenticated>
     );
@@ -1415,19 +1414,9 @@ const styles = StyleSheet.create({
     buttonDisabled: {
         opacity: 0.6,
     },
-    revealBackdrop: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-        backgroundColor: 'rgba(15, 23, 42, 0.55)',
-    },
-    revealCard: {
-        width: '100%',
-        maxWidth: 420,
-        borderRadius: 20,
-        padding: 20,
-        backgroundColor: '#ffffff',
+    revealContent: {
+        paddingTop: 4,
+        paddingBottom: 12,
     },
     revealIcon: {
         width: 44,

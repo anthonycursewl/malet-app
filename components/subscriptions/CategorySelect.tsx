@@ -1,4 +1,5 @@
 import { InputField } from '@/components/AddWallet/InputField';
+import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import {
   SUBSCRIPTION_CATEGORIES,
@@ -8,7 +9,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface CategorySelectProps {
   label: string;
@@ -56,142 +57,100 @@ export default function CategorySelect({
         onRightIconPress={open}
       />
 
-      <Modal
+      <ModalOptions
         visible={visible}
-        transparent
-        animationType="fade"
-        statusBarTranslucent
-        onRequestClose={() => setVisible(false)}
+        onClose={() => setVisible(false)}
+        heightRatio={0.62}
       >
-        <View style={styles.overlay}>
+        <ScrollView
+          contentContainerStyle={styles.sheetContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <TextMalet style={styles.title}>
+            {t('form.category.pickerTitle')}
+          </TextMalet>
+          <TextMalet style={styles.description}>
+            {t('form.category.pickerDescription')}
+          </TextMalet>
+
+          <View style={styles.options}>
+            {SUBSCRIPTION_CATEGORIES.map((option) => {
+              const selected = option.value === value;
+
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[styles.option, selected && styles.optionSelected]}
+                  onPress={() => select(option.value)}
+                  activeOpacity={0.82}
+                  accessibilityRole="radio"
+                  accessibilityLabel={
+                    selected
+                      ? `${t(categoryLabelKey(option.value))}, ${t(
+                          'form.category.selected'
+                        )}`
+                      : t(categoryLabelKey(option.value))
+                  }
+                  accessibilityState={{ checked: selected }}
+                >
+                  <View style={styles.optionLeft}>
+                    <View
+                      style={[
+                        styles.optionIcon,
+                        selected && styles.optionIconSelected,
+                      ]}
+                    >
+                      <Feather
+                        name={
+                          option.icon as React.ComponentProps<
+                            typeof Feather
+                          >['name']
+                        }
+                        size={15}
+                        color={selected ? '#ffffff' : '#52525b'}
+                      />
+                    </View>
+                    <TextMalet
+                      style={[
+                        styles.optionLabel,
+                        selected && styles.optionLabelSelected,
+                      ]}
+                    >
+                      {t(categoryLabelKey(option.value))}
+                    </TextMalet>
+                  </View>
+
+                  {selected ? (
+                    <View style={styles.checkWrap}>
+                      <Feather name="check" size={16} color="#ffffff" />
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
           <TouchableOpacity
-            style={styles.backdrop}
-            activeOpacity={1}
+            style={styles.closeButton}
             onPress={() => setVisible(false)}
+            activeOpacity={0.82}
             accessibilityRole="button"
             accessibilityLabel={t('common:actions.close')}
-          />
-
-          <View
-            style={styles.sheet}
-            accessibilityViewIsModal
-            accessible={false}
           >
-            <View style={styles.handle} />
-
-            <TextMalet style={styles.title}>
-              {t('form.category.pickerTitle')}
+            <TextMalet style={styles.closeText}>
+              {t('common:actions.close')}
             </TextMalet>
-            <TextMalet style={styles.description}>
-              {t('form.category.pickerDescription')}
-            </TextMalet>
-
-            <View style={styles.options}>
-              {SUBSCRIPTION_CATEGORIES.map((option) => {
-                const selected = option.value === value;
-
-                return (
-                  <TouchableOpacity
-                    key={option.value}
-                    style={[
-                      styles.option,
-                      selected && styles.optionSelected,
-                    ]}
-                    onPress={() => select(option.value)}
-                    activeOpacity={0.82}
-                    accessibilityRole="radio"
-                    accessibilityLabel={
-                      selected
-                        ? `${t(categoryLabelKey(option.value))}, ${t(
-                            'form.category.selected'
-                          )}`
-                        : t(categoryLabelKey(option.value))
-                    }
-                    accessibilityState={{ checked: selected }}
-                  >
-                    <View style={styles.optionLeft}>
-                      <View
-                        style={[
-                          styles.optionIcon,
-                          selected && styles.optionIconSelected,
-                        ]}
-                      >
-                        <Feather
-                          name={
-                            option.icon as React.ComponentProps<
-                              typeof Feather
-                            >['name']
-                          }
-                          size={15}
-                          color={selected ? '#ffffff' : '#52525b'}
-                        />
-                      </View>
-                      <TextMalet
-                        style={[
-                          styles.optionLabel,
-                          selected && styles.optionLabelSelected,
-                        ]}
-                      >
-                        {t(categoryLabelKey(option.value))}
-                      </TextMalet>
-                    </View>
-
-                    {selected ? (
-                      <View style={styles.checkWrap}>
-                        <Feather name="check" size={16} color="#ffffff" />
-                      </View>
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => setVisible(false)}
-              activeOpacity={0.82}
-              accessibilityRole="button"
-              accessibilityLabel={t('common:actions.close')}
-            >
-              <TextMalet style={styles.closeText}>
-                {t('common:actions.close')}
-              </TextMalet>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+          </TouchableOpacity>
+        </ScrollView>
+      </ModalOptions>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-  },
-  backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  sheet: {
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 28,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 42,
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: '#e2e8f0',
-    marginBottom: 18,
+  sheetContent: {
+    paddingTop: 4,
+    paddingBottom: 12,
   },
   title: {
     fontSize: 18,

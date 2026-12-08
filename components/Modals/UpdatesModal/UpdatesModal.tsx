@@ -1,4 +1,5 @@
 import Button from '@/components/Button/Button';
+import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { APP_UPDATES, AppUpdate, LATEST_APP_VERSION } from '@/shared/constants/updates';
 import { spacing } from '@/shared/theme';
@@ -7,7 +8,7 @@ import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Animated, Easing, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const UPDATES_VERSION_KEY = '@malet_updates_version';
@@ -27,26 +28,6 @@ export default function UpdatesModal({ visible, onClose }: UpdatesModalProps = {
     const isControlled = visible !== undefined;
     const shown = isControlled ? !!visible : isVisible;
 
-    // Animations
-    const [fadeAnim] = useState(new Animated.Value(0));
-    const [translateY] = useState(new Animated.Value(50));
-
-    const startEntryAnimation = useCallback(() => {
-        Animated.parallel([
-            Animated.timing(fadeAnim, {
-                toValue: 1,
-                duration: 400,
-                useNativeDriver: true,
-            }),
-            Animated.timing(translateY, {
-                toValue: 0,
-                duration: 500,
-                easing: Easing.out(Easing.cubic),
-                useNativeDriver: true,
-            })
-        ]).start();
-    }, [fadeAnim, translateY]);
-
     const checkUpdates = useCallback(async () => {
         try {
             const storedVersion = await AsyncStorage.getItem(UPDATES_VERSION_KEY);
@@ -58,7 +39,6 @@ export default function UpdatesModal({ visible, onClose }: UpdatesModalProps = {
                     setCurrentUpdate(updateInfo);
                     if (visible) {
                         setIsVisible(true);
-                        startEntryAnimation();
                     }
                 }
                 return;
@@ -70,59 +50,43 @@ export default function UpdatesModal({ visible, onClose }: UpdatesModalProps = {
                 if (updateInfo) {
                     setCurrentUpdate(updateInfo);
                     setIsVisible(true);
-                    startEntryAnimation();
                 }
             }
         } catch (e) {
             console.error('Error checking update version inside UpdatesModal', e);
         }
-    }, [isControlled, visible, startEntryAnimation]);
+    }, [isControlled, visible]);
 
     useEffect(() => {
-        checkUpdates();
+        // Diferido para no encadenar renders sincrónicos desde el efecto.
+        const handle = setTimeout(() => {
+            void checkUpdates();
+        }, 0);
+        return () => clearTimeout(handle);
     }, [checkUpdates]);
 
     const handleDismiss = async () => {
-        Animated.parallel([
-            Animated.timing(fadeAnim, {
-                toValue: 0,
-                duration: 300,
-                useNativeDriver: true,
-            }),
-            Animated.timing(translateY, {
-                toValue: 30,
-                duration: 300,
-                useNativeDriver: true,
-            })
-        ]).start(async () => {
-            setIsVisible(false);
-            if (isControlled) {
-                onClose?.();
-                return;
-            }
-            try {
-                await AsyncStorage.setItem(UPDATES_VERSION_KEY, LATEST_APP_VERSION);
-            } catch (e) {
-                console.error('Failed saving update version', e);
-            }
-        });
+        setIsVisible(false);
+        if (isControlled) {
+            onClose?.();
+            return;
+        }
+        try {
+            await AsyncStorage.setItem(UPDATES_VERSION_KEY, LATEST_APP_VERSION);
+        } catch (e) {
+            console.error('Failed saving update version', e);
+        }
     };
 
     if (!currentUpdate) return null;
 
     return (
-        <Modal
+        <ModalOptions
             visible={shown}
-            animationType="none"
-            transparent={true}
-            statusBarTranslucent
+            onClose={() => void handleDismiss()}
+            heightRatio={0.94}
         >
-            <View style={styles.overlay}>
-                <Animated.View style={[
-                    styles.modalContainer,
-                    { opacity: fadeAnim, transform: [{ translateY }] }
-                ]}>
-                    <SafeAreaView style={styles.safeArea}>
+            <SafeAreaView style={styles.safeArea}>
                         <LinearGradient
                             colors={['#ffffff', '#f8fafc', '#f1f5f9']}
                             style={StyleSheet.absoluteFill}
@@ -196,31 +160,19 @@ export default function UpdatesModal({ visible, onClose }: UpdatesModalProps = {
                                 style={styles.continueButton}
                             />
                         </View>
-                    </SafeAreaView>
-                </Animated.View>
-            </View>
-        </Modal>
+            </SafeAreaView>
+        </ModalOptions>
     );
 }
 
 const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        justifyContent: 'flex-end',
-    },
-    modalContainer: {
-        flex: 1,
-        width: '100%',
-        height: '100%',
-    },
     safeArea: {
         flex: 1,
         overflow: 'hidden',
     },
     scrollContent: {
         paddingHorizontal: 24,
-        paddingTop: 60,
+        paddingTop: 24,
         paddingBottom: 120, // Space for fixed bottom button
     },
     header: {

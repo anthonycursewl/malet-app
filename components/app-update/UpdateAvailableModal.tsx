@@ -1,3 +1,4 @@
+import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { formatPercent } from '@/shared/i18n/format';
 import { formatBytes } from '@/shared/services/app-update';
@@ -8,13 +9,11 @@ import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  Modal,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { runUpdateFlow } from './runUpdateFlow';
 import UpdateProgress from './UpdateProgress';
 
@@ -59,19 +58,14 @@ export default function UpdateAvailableModal() {
   })();
 
   return (
-    <Modal
+    <ModalOptions
       visible={visible}
-      animationType="fade"
-      transparent
-      statusBarTranslucent
-      onRequestClose={dismissModal}
+      onClose={dismissModal}
+      heightRatio={0.7}
+      gesturesEnabled={!busy}
     >
-      <View style={styles.overlay}>
-        <SafeAreaView edges={['bottom']} style={styles.safeArea}>
-          <View style={styles.sheet}>
-            <View style={styles.handle} />
-
-            <View style={styles.header}>
+      <View style={styles.content}>
+        <View style={styles.header}>
               <View style={styles.iconWrap}>
                 <Feather
                   name={isForced ? 'alert-triangle' : 'download-cloud'}
@@ -140,76 +134,54 @@ export default function UpdateAvailableModal() {
               <TextMalet style={styles.errorText}>{error}</TextMalet>
             ) : null}
 
-            <View style={styles.actions}>
-              <TouchableOpacity
-                style={[styles.primaryButton, busy && styles.buttonDisabled]}
-                onPress={handlePrimary}
-                disabled={busy}
-                activeOpacity={0.82}
-                accessibilityRole="button"
-                accessibilityLabel={primaryLabel}
-                accessibilityState={{ disabled: busy }}
-              >
-                {busy ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <Feather
-                    name={isPlayStore ? 'external-link' : 'download'}
-                    size={16}
-                    color="#ffffff"
-                  />
-                )}
-                <TextMalet style={styles.primaryText}>{primaryLabel}</TextMalet>
-              </TouchableOpacity>
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={[styles.primaryButton, busy && styles.buttonDisabled]}
+            onPress={handlePrimary}
+            disabled={busy}
+            activeOpacity={0.82}
+            accessibilityRole="button"
+            accessibilityLabel={primaryLabel}
+            accessibilityState={{ disabled: busy }}
+          >
+            {busy ? (
+              <ActivityIndicator size="small" color="#ffffff" />
+            ) : (
+              <Feather
+                name={isPlayStore ? 'external-link' : 'download'}
+                size={16}
+                color="#ffffff"
+              />
+            )}
+            <TextMalet style={styles.primaryText}>{primaryLabel}</TextMalet>
+          </TouchableOpacity>
 
-              <TouchableOpacity
-                style={styles.secondaryButton}
-                onPress={dismissModal}
-                activeOpacity={0.82}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isForced ? t('modal.secondary.forced') : t('modal.secondary.optional')
-                }
-              >
-                <TextMalet style={styles.secondaryText}>
-                  {isForced
-                    ? t('modal.secondary.forced')
-                    : t('modal.secondary.optional')}
-                </TextMalet>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </SafeAreaView>
+          <TouchableOpacity
+            style={styles.secondaryButton}
+            onPress={dismissModal}
+            activeOpacity={0.82}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isForced ? t('modal.secondary.forced') : t('modal.secondary.optional')
+            }
+          >
+            <TextMalet style={styles.secondaryText}>
+              {isForced
+                ? t('modal.secondary.forced')
+                : t('modal.secondary.optional')}
+            </TextMalet>
+          </TouchableOpacity>
+        </View>
       </View>
-    </Modal>
+    </ModalOptions>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  content: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-    justifyContent: 'flex-end',
-  },
-  safeArea: {
-    width: '100%',
-  },
-  sheet: {
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: spacing.medium,
-    paddingTop: spacing.small,
-    paddingBottom: spacing.medium,
-    maxHeight: '86%',
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 42,
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: '#e2e8f0',
-    marginBottom: spacing.medium,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
   header: {
     flexDirection: 'row',
