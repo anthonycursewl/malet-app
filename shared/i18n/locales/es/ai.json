@@ -1,45 +1,65 @@
 {
   "header": {
-    "subtitle": "Tu asistente financiero",
-    "beta": "Beta"
+    "title": "Malet AI",
+    "back": "Volver",
+    "online": "Operativo",
+    "offline": "Sin conexión",
+    "newChat": "Nuevo chat"
   },
   "errors": {
     "sessionExpiredTitle": "Sesión expirada",
-    "sessionExpiredMessage": "Tu sesión ha expirado. Por favor, inicia sesión nuevamente."
+    "sessionExpiredMessage": "Tu sesión ha expirado. Inicia sesión nuevamente."
   },
   "feedback": {
     "thanksLike": "Gracias por tu valoración",
     "thanksReport": "Gracias por tu reporte",
     "error": "No se pudo enviar tu valoración"
   },
+  "context": {
+    "balance": "Saldo",
+    "subscriptions": "Suscripciones",
+    "upcoming": "Próximos",
+    "notes": "Notas",
+    "tags": "Tags",
+    "noAccount": "Sin cuenta"
+  },
   "welcome": {
-    "greeting": "¡Hola! Soy Malet AI",
-    "subGreeting": "Tu asistente personal de finanzas. Pregúntame sobre ahorro, inversiones, o cómo mejorar tu situación financiera.",
-    "suggestionsTitle": "Sugerencias para comenzar"
+    "eyebrow": "Malet Agent",
+    "title": "¿Qué quieres resolver hoy?",
+    "subtitle": "Tengo contexto de tus finanzas, suscripciones, notas y etiquetas. Pídeme un análisis, un plan o el siguiente paso.",
+    "quickTitle": "Atajos",
+    "contextNote": "El agente usa el contexto cargado de tu cuenta. Los datos sensibles se mantienen en Malet."
   },
-  "suggestions": {
-    "1": "Plan de ahorro",
-    "2": "Analizar gastos",
-    "3": "Inversiones",
-    "4": "Reducir deudas"
-  },
-  "tips": {
-    "0": "Basado en tus gastos recientes, podrías ahorrar un 15% si reduces las comidas fuera de casa esta semana.",
-    "1": "Tu balance ha mejorado un 8% este mes. ¡Sigue así!",
-    "2": "Considera destinar el 20% de tus ingresos al ahorro."
+  "quick": {
+    "finance": {
+      "title": "Revisar finanzas",
+      "description": "Balance, gastos y señales del mes",
+      "prompt": "Revisa mi situación financiera actual: saldo, suscripciones activas y próximos cobros. Dame 3 acciones concretas para esta semana."
+    },
+    "subscriptions": {
+      "title": "Revisar suscripciones",
+      "description": "Cobros y gastos recurrentes",
+      "prompt": "¿Qué suscripciones tengo activas y cuáles cobran pronto? Señala las que debería revisar o cancelar."
+    },
+    "notes": {
+      "title": "Ordenar notas",
+      "description": "Estructura y próximos pasos",
+      "prompt": "Ayúdame a organizar mis notas. Propón una estructura simple y los siguientes pasos."
+    },
+    "tags": {
+      "title": "Simplificar tags",
+      "description": "Menos ruido, mejor clasificación",
+      "prompt": "Revisa mis etiquetas y sugiere cómo simplificarlas o usarlas mejor."
+    }
   },
   "input": {
-    "placeholder": "Escribe tu consulta...",
-    "wait": "Espera {{seconds}}s..."
+    "placeholder": "Pregunta, planifica o pide una acción…",
+    "wait": "Espera {{seconds}}s…",
+    "send": "Enviar mensaje"
   },
-  "disclaimer": "Malet AI puede cometer errores. Verifica la información importante.",
+  "disclaimer": "Malet AI puede equivocarse. Verifica los datos importantes.",
   "rateLimit": {
-    "title": "Límite alcanzado",
-    "messagePrefix": "Podrás enviar mensajes en"
+    "messagePrefix": "Puedes volver a escribir en"
   },
-  "message": {
-    "edit": "Editar"
-  },
-  "thinking": "Pensando...",
-  "tipOfDay": "Tip del día"
+  "thinking": "Trabajando…"
 }

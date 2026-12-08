@@ -1,7 +1,10 @@
 {
   "header": {
-    "subtitle": "Your financial assistant",
-    "beta": "Beta"
+    "title": "Malet AI",
+    "back": "Back",
+    "online": "Online",
+    "offline": "Offline",
+    "newChat": "New chat"
   },
   "errors": {
     "sessionExpiredTitle": "Session expired",
@@ -12,34 +15,51 @@
     "thanksReport": "Thanks for your report",
     "error": "Could not send your feedback"
   },
+  "context": {
+    "balance": "Balance",
+    "subscriptions": "Subscriptions",
+    "upcoming": "Upcoming",
+    "notes": "Notes",
+    "tags": "Tags",
+    "noAccount": "No account"
+  },
   "welcome": {
-    "greeting": "Hi! I'm Malet AI",
-    "subGreeting": "Your personal finance assistant. Ask me about saving, investing, or how to improve your financial situation.",
-    "suggestionsTitle": "Suggestions to get started"
+    "eyebrow": "Malet Agent",
+    "title": "What do you want to get done today?",
+    "subtitle": "I have context from your finances, subscriptions, notes and tags. Ask for an analysis, a plan or the next step.",
+    "quickTitle": "Shortcuts",
+    "contextNote": "The agent uses the context loaded from your account. Sensitive data stays inside Malet."
   },
-  "suggestions": {
-    "1": "Savings plan",
-    "2": "Analyze expenses",
-    "3": "Investments",
-    "4": "Reduce debt"
-  },
-  "tips": {
-    "0": "Based on your recent expenses, you could save 15% by cutting back on eating out this week.",
-    "1": "Your balance has improved 8% this month. Keep it up!",
-    "2": "Consider putting 20% of your income into savings."
+  "quick": {
+    "finance": {
+      "title": "Review finances",
+      "description": "Balance, spending and monthly signals",
+      "prompt": "Review my current financial situation: balance, active subscriptions and upcoming charges. Give me 3 concrete actions for this week."
+    },
+    "subscriptions": {
+      "title": "Review subscriptions",
+      "description": "Recurring charges and expenses",
+      "prompt": "Which subscriptions are active and which charge soon? Point out the ones I should review or cancel."
+    },
+    "notes": {
+      "title": "Organize notes",
+      "description": "Structure and next steps",
+      "prompt": "Help me organize my notes. Propose a simple structure and the next steps."
+    },
+    "tags": {
+      "title": "Simplify tags",
+      "description": "Less noise, better classification",
+      "prompt": "Review my tags and suggest how to simplify or use them better."
+    }
   },
   "input": {
-    "placeholder": "Type your question...",
-    "wait": "Wait {{seconds}}s..."
+    "placeholder": "Ask, plan or request an action…",
+    "wait": "Wait {{seconds}}s…",
+    "send": "Send message"
   },
-  "disclaimer": "Malet AI can make mistakes. Verify important information.",
+  "disclaimer": "Malet AI can make mistakes. Verify important data.",
   "rateLimit": {
-    "title": "Limit reached",
-    "messagePrefix": "You can send messages in"
+    "messagePrefix": "You can write again in"
   },
-  "message": {
-    "edit": "Edit"
-  },
-  "thinking": "Thinking...",
-  "tipOfDay": "Tip of the day"
+  "thinking": "Working…"
 }
