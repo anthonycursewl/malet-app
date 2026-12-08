@@ -2,7 +2,6 @@ import * as React from 'react';
 import { memo } from 'react';
 import Svg, {
   Defs,
-  G,
   LinearGradient,
   Path,
   Stop,
@@ -10,9 +9,8 @@ import Svg, {
 } from 'react-native-svg';
 
 /**
- * Insignia de verificación business con el color de la app.
- * El SVG original usaba `<use href="#icon-verified-business-color">`; aquí se
- * incluye el glifo completo para que sea autocontenido en React Native.
+ * Insignia de verificación business de X, portada a React Native.
+ * Fuente: símbolo `icon-verified-business-color`.
  */
 const IconVerifiedBusinessColorMemo = ({
   width = 24,
@@ -26,21 +24,52 @@ const IconVerifiedBusinessColorMemo = ({
     height={height}
     {...props}
   >
+    <Path
+      fill="url(#verifiedBusinessA)"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M14.54 4.2 12 1.75 9.47 4.2l-3.5-.5-.6 3.48-3.12 1.65L3.8 12l-1.55 3.17 3.11 1.65.61 3.48 3.5-.5L12 22.25l2.54-2.45 3.49.5.6-3.48 3.12-1.65L20.2 12l1.55-3.17-3.11-1.65-.61-3.48zM6.8 12.46l3.74 3.74 6.2-6.77-1.47-1.36-4.8 5.23-2.26-2.26z"
+    />
+    <Path
+      fill="url(#verifiedBusinessB)"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M14.3 4.95 12 2.73 9.7 4.95 6.56 4.5 6 7.64l-2.82 1.5L4.58 12l-1.4 2.87L6 16.37l.55 3.13 3.16-.44L12 21.27l2.3-2.21 3.15.44.55-3.14 2.82-1.5-1.4-2.86 1.4-2.87L18 7.64l-.55-3.14zm-7.5 7.51 3.74 3.74 6.2-6.77-1.47-1.36-4.8 5.23-2.26-2.26z"
+    />
+    <Path
+      fill="#d18800"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="m6.8 12.46 3.74 3.74 6.2-6.77v1.53l-6.2 6.77-3.74-3.74z"
+    />
+
     <Defs>
-      <LinearGradient id="verifiedBusiness" x1="3" y1="2" x2="21" y2="22">
-        <Stop offset="0" stopColor="#f6b73c" />
-        <Stop offset="0.55" stopColor="#e29624" />
-        <Stop offset="1" stopColor="#ce7018" />
+      <LinearGradient
+        id="verifiedBusinessA"
+        x1={4.81}
+        x2={19.73}
+        y1={2.72}
+        y2={23.46}
+        gradientUnits="userSpaceOnUse"
+      >
+        <Stop stopColor="#f4e72a" />
+        <Stop offset={0.54} stopColor="#cd8105" />
+        <Stop offset={0.68} stopColor="#cb7b00" />
+        <Stop offset={1} stopColor="#f4e72a" />
+      </LinearGradient>
+      <LinearGradient
+        id="verifiedBusinessB"
+        x1={5.84}
+        x2={17.85}
+        y1={3.7}
+        y2={20.87}
+        gradientUnits="userSpaceOnUse"
+      >
+        <Stop stopColor="#f9e87f" />
+        <Stop offset={0.41} stopColor="#e2b719" />
+        <Stop offset={0.99} stopColor="#e2b719" />
       </LinearGradient>
     </Defs>
-
-    <G fill="url(#verifiedBusiness)">
-      <Path
-        opacity={0.55}
-        d="M9.592 3.2a5.727 5.727 0 0 1-.495.399c-.298.2-.633.338-.985.408-.153.03-.313.043-.632.068-.801.064-1.202.096-1.536.214a2.713 2.713 0 0 0-1.655 1.655c-.118.334-.15.735-.214 1.536-.025.319-.038.479-.068.632-.07.352-.208.687-.408.985-.087.13-.191.252-.399.495-.521.612-.782.918-.935 1.238-.353.74-.353 1.6 0 2.34.153.32.414.626.935 1.238.208.243.312.365.399.495.2.298.338.633.408.985.03.153.043.313.068.632.064.801.096 1.202.214 1.536a2.713 2.713 0 0 0 1.655 1.655c.334.118.735.15 1.536.214.319.025.479.038.632.068.352.07.687.209.985.408.13.087.252.191.495.399.612.521.918.782 1.238.935.74.353 1.6.353 2.34 0 .32-.153.626-.414 1.238-.935.243-.208.365-.312.495-.399.298-.2.633-.338.985-.408.153-.03.313-.043.632-.068.801-.064 1.202-.096 1.536-.214a2.713 2.713 0 0 0 1.655-1.655c.118-.334.15-.735.214-1.536.025-.319.038-.479.068-.632.07-.352.209-.687.408-.985.087-.13.191-.252.399-.495.521-.612.782-.918.935-1.238.353-.74.353-1.6 0-2.34-.153-.32-.414-.626-.935-1.238-.208-.243-.312-.365-.399-.495a2.713 2.713 0 0 1-.408-.985 5.72 5.72 0 0 1-.068-.632c-.064-.801-.096-1.202-.214-1.536a2.713 2.713 0 0 0-1.655-1.655c-.334-.118-.735-.15-1.536-.214-.319-.025-.479-.038-.632-.068a2.713 2.713 0 0 1-.985-.408 5.73 5.73 0 0 1-.495-.399c-.612-.521-.918-.782-1.238-.935a2.713 2.713 0 0 0-2.34 0c-.32.153-.626.414-1.238.935Z"
-      />
-      <Path d="M16.374 9.863a.814.814 0 0 0-1.151-1.151l-4.85 4.85-1.595-1.595a.814.814 0 0 0-1.151 1.151l2.17 2.17a.814.814 0 0 0 1.15 0l5.427-5.425Z" />
-    </G>
   </Svg>
 );
 
