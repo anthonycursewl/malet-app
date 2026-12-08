@@ -1,9 +1,17 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 // components
 import Button from "@/components/Button/Button";
 import Input from "@/components/Input/Input";
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import TextMalet from "@/components/TextMalet/TextMalet";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
+} from 'react-native';
 // interfaces and hooks
 import { Account } from "@/shared/entities/Account";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
@@ -52,7 +60,7 @@ export default function EditAccount() {
 
     useEffect(() => {
         if (error) {
-            Alert.alert('Malet | Error', error);
+            appAlert.alert('Malet | Error', error);
         }
     }, [error]);
 
@@ -85,12 +93,12 @@ export default function EditAccount() {
 
     const submit = async () => {
         if (!accountDetails.name || !accountDetails.currency) {
-            Alert.alert("Error", t('edit.required'));
+            appAlert.alert("Error", t('edit.required'));
             return;
         }
 
         if (!accountId) {
-            Alert.alert("Error", t('edit.missingId'));
+            appAlert.alert("Error", t('edit.missingId'));
             return;
         }
 
@@ -98,7 +106,7 @@ export default function EditAccount() {
         const updatedAccount = await updateAccount(accountId, accountDetails);
 
         if (updatedAccount) {
-            Alert.alert(
+            appAlert.alert(
                 t('edit.successTitle'),
                 t('edit.successMessage'),
                 [
@@ -112,7 +120,7 @@ export default function EditAccount() {
     };
 
     const handleDelete = () => {
-        Alert.alert(
+        appAlert.alert(
             t('edit.deleteTitle'),
             t('edit.deleteMessage'),
             [
@@ -124,7 +132,7 @@ export default function EditAccount() {
                         if (!accountId) return;
                         const success = await deleteAccount(accountId);
                         if (success) {
-                            Alert.alert(
+                            appAlert.alert(
                                 t('edit.deleteSuccessTitle'),
                                 t('edit.deleteSuccessMessage'),
                                 [{ text: 'OK', onPress: () => router.back() }]

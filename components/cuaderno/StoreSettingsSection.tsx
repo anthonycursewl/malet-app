@@ -1,14 +1,15 @@
-import { Settings } from 'lucide-react-native';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  Settings } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -79,7 +80,7 @@ export default function StoreSettingsSection() {
     };
 
     const changeCurrency = (next: StoreCurrency) => {        if (!currentStore || next === currentCurrency) return;
-        Alert.alert(
+        appAlert.alert(
             t('settings.changeCurrencyTitle'),
             t('settings.changeCurrencyMessage', { currency: next }),
             [
@@ -152,7 +153,7 @@ export default function StoreSettingsSection() {
 
     const confirmSoftDelete = () => {
         if (!currentStore) return;
-        Alert.alert(
+        appAlert.alert(
             t('settings.deleteStoreTitle'),
             t('settings.deleteStoreMessage', { name: currentStore.name }),
             [
@@ -181,7 +182,7 @@ export default function StoreSettingsSection() {
 
     const confirmHardDelete = () => {
         if (!currentStore) return;
-        Alert.alert(
+        appAlert.alert(
             t('settings.hardDeleteTitle'),
             t('settings.hardDeleteMessage', { name: currentStore.name }),
             [

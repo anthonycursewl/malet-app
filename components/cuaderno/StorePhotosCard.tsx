@@ -1,16 +1,18 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import * as ImgPicker from 'expo-image-picker';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import {
+  ImageManipulator,
+  SaveFormat } from 'expo-image-manipulator';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    Image,
-    Modal,
-    Pressable,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Image,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import Button from '@/components/Button/Button';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -100,7 +102,7 @@ export default function StorePhotosCard() {
 
         const permission = await ImgPicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-            Alert.alert(
+            appAlert.alert(
                 t('common.errorTitle'),
                 t('photos.galleryPermission')
             );

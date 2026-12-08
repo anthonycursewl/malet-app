@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import { AccountItem } from "@/components/Modals/ModalAccounts/AccountItem";
 import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
@@ -8,7 +9,7 @@ import IconAt from "@/svgs/dashboard/IconAt";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
+import { FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
 
 export default function TrashAccounts() {
     const { t } = useTranslation('accounts');
@@ -22,7 +23,7 @@ export default function TrashAccounts() {
     }, [getDeletedAccounts]);
 
     const handleRestore = useCallback((account: Account) => {
-        Alert.alert(
+        appAlert.alert(
             t('trash.restoreTitle'),
             t('trash.restoreMessage', { name: account.name }),
             [
@@ -32,7 +33,7 @@ export default function TrashAccounts() {
                     onPress: async () => {
                         const success = await restoreAccount(account.id);
                         if (success) {
-                            Alert.alert(t('trash.restoreSuccessTitle'), t('trash.restoreSuccessMessage'));
+                            appAlert.alert(t('trash.restoreSuccessTitle'), t('trash.restoreSuccessMessage'));
                         }
                     }
                 }

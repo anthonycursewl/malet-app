@@ -1,24 +1,27 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import * as Clipboard from 'expo-clipboard';
 import {
-    Check,
-    Clock,
-    Copy,
-    Link2,
-    Search,
-    Trash2,
-    UserPlus,
-} from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+  Check,
+  Clock,
+  Copy,
+  Link2,
+  Search,
+  Trash2,
+  UserPlus,
+  } from 'lucide-react-native';
+import { useCallback,
+  useEffect,
+  useRef,
+  useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    Image,
-    ImageSourcePropType,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Image,
+  ImageSourcePropType,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { InputField } from '@/components/AddWallet/InputField';
 import Button from '@/components/Button/Button';
@@ -246,7 +249,7 @@ export default function ShareNoteModal({
                 ? share.label?.trim() || t('share.thisLink')
                 : share.sharedWith?.name ||
                   `@${share.sharedWith?.username ?? t('common:states.userFallback')}`;
-        Alert.alert(
+        appAlert.alert(
             t('share.revokeTitle'),
             t('share.revokeMessage', { who }),
             [

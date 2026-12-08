@@ -1,7 +1,8 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { useState } from 'react';
 import { CreditCard } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -89,7 +90,7 @@ export default function PaymentMethodsSection() {
     };
 
     const confirmHardDelete = (method: PaymentMethod) => {
-        Alert.alert(
+        appAlert.alert(
             t('paymentMethods.deleteTitle'),
             t('paymentMethods.deleteMessage', { name: method.name }),
             [

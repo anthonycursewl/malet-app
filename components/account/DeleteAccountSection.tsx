@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 /**
  * Tarjeta de eliminación de cuenta (requisito Google Play).
  *
@@ -19,18 +20,17 @@
  * La doble confirmación se hace con `Alert`; `onDeleted` solo se invoca cuando
  * el backend confirma el borrado y debe encargarse de limpiar la sesión local.
  */
-import { Feather } from '@expo/vector-icons';
-import { useCallback, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
-    ActivityIndicator,
-    Alert,
-    StyleProp,
-    StyleSheet,
-    TouchableOpacity,
-    View,
-    ViewStyle,
-} from 'react-native';
+  Feather } from '@expo/vector-icons';
+import { useCallback,
+  useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator,
+  StyleProp,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  ViewStyle } from 'react-native';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { deleteMyAccount } from '@/shared/services/account/account.service';
 import { spacing } from '@/shared/theme';
@@ -77,7 +77,7 @@ export default function DeleteAccountSection({
     }, [onDeleted, t]);
 
     const confirmDelete = useCallback(() => {
-        Alert.alert(
+        appAlert.alert(
             t('deleteAccount.alerts.title'),
             t('deleteAccount.alerts.message'),
             [
@@ -86,7 +86,7 @@ export default function DeleteAccountSection({
                     text: t('deleteAccount.alerts.continue'),
                     style: 'destructive',
                     onPress: () => {
-                        Alert.alert(
+                        appAlert.alert(
                             t('deleteAccount.alerts.confirmTitle'),
                             t('deleteAccount.alerts.confirmMessage'),
                             [

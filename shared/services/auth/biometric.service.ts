@@ -1,6 +1,7 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
-import { Alert } from 'react-native';
+
 
 const BIOMETRIC_TOKEN_KEY = 'user_biometric_token';
 
@@ -43,7 +44,7 @@ export class BiometricService {
         }
 
         return new Promise((resolve) => {
-            Alert.alert(
+            appAlert.alert(
                 'Seguridad Biométrica',
                 '¿Deseas habilitar tu huella o reconocimiento facial para proteger tu cuenta e iniciar sesión más rápido?',
                 [
@@ -58,7 +59,7 @@ export class BiometricService {
                             const success = await this.authenticate();
                             if (success) {
                                 await this.saveToken(token);
-                                Alert.alert('Malet | Éxito', 'Biometría configurada correctamente.');
+                                appAlert.alert('Malet | Éxito', 'Biometría configurada correctamente.');
                             }
                             resolve();
                         }

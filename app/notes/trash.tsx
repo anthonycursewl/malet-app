@@ -1,14 +1,19 @@
-import { FlashList } from '@shopify/flash-list';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  FlashList } from '@shopify/flash-list';
 import { useFocusEffect } from 'expo-router';
-import { Inbox, RotateCcw, Trash2 } from 'lucide-react-native';
-import { useCallback, useRef, useState } from 'react';
+import { Inbox,
+  RotateCcw,
+  Trash2 } from 'lucide-react-native';
+import { useCallback,
+  useRef,
+  useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -111,7 +116,7 @@ export default function TrashNotesScreen() {
         (note: NoteSummary) => {
             if (busyId) return;
 
-            Alert.alert(
+            appAlert.alert(
                 t('trash.restoreTitle'),
                 t('trash.restoreMessage', { title: noteTitle(note) }),
                 [
@@ -159,7 +164,7 @@ export default function TrashNotesScreen() {
         (note: NoteSummary) => {
             if (busyId) return;
 
-            Alert.alert(
+            appAlert.alert(
                 t('trash.deleteForeverTitle'),
                 t('trash.deleteForeverMessage', { title: noteTitle(note) }),
                 [
@@ -168,7 +173,7 @@ export default function TrashNotesScreen() {
                         text: t('common:actions.continue'),
                         style: 'destructive',
                         onPress: () => {
-                            Alert.alert(
+                            appAlert.alert(
                                 t('trash.confirmTitle'),
                                 t('trash.confirmMessage'),
                                 [

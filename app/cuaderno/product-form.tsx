@@ -1,14 +1,12 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    Alert,
-    KeyboardAvoidingView,
+import { KeyboardAvoidingView,
     Platform,
     ScrollView,
     StyleSheet,
-    View,
-} from 'react-native';
+    View, } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -87,7 +85,7 @@ export default function ProductFormScreen() {
 
     const confirmSoftDelete = () => {
         if (!productId || !existing) return;
-        Alert.alert(t('productForm.deleteTitle'), t('productForm.deleteMessage', { name: existing.name }), [
+        appAlert.alert(t('productForm.deleteTitle'), t('productForm.deleteMessage', { name: existing.name }), [
             { text: t('common:actions.cancel'), style: 'cancel' },
             {
                 text: t('common:actions.delete'),
@@ -110,7 +108,7 @@ export default function ProductFormScreen() {
 
     const confirmHardDelete = () => {
         if (!productId || !existing) return;
-        Alert.alert(
+        appAlert.alert(
             t('productForm.deletePermanentTitle'),
             t('productForm.deletePermanentMessage', { name: existing.name }),
             [

@@ -1,10 +1,11 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { useGoogleAuth } from "@/shared/hooks/useGoogleAuth";
 import { BiometricService } from "@/shared/services/auth/biometric.service";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { router } from "expo-router";
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert } from "react-native";
+
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,7 +42,7 @@ export const useLoginLogic = () => {
 
   useEffect(() => {
     if (error) {
-      Alert.alert(t('login.errorTitle'), error);
+      appAlert.alert(t('login.errorTitle'), error);
     }
   }, [error, t])
 

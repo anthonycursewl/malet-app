@@ -1,4 +1,6 @@
-import { InputField } from '@/components/AddWallet/InputField';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  InputField } from '@/components/AddWallet/InputField';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import CategorySelect from '@/components/subscriptions/CategorySelect';
@@ -17,24 +19,25 @@ import {
   parseDateOnly,
   suggestNextChargeDate,
   toDateOnly,
-} from '@/shared/entities/Subscription';
+  } from '@/shared/entities/Subscription';
 import { formatDate } from '@/shared/i18n/format';
 import { useSubscriptionsStore } from '@/shared/stores/useSubscriptionsStore';
 import { Feather } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, {
+import { router,
+  useLocalSearchParams } from 'expo-router';
+import React,
+  {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-} from 'react';
+  } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -42,7 +45,7 @@ import {
   StyleSheet,
   Switch,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 
 type DateField = 'activation' | 'next';
@@ -238,7 +241,7 @@ export default function SubscriptionFormScreen() {
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert(
+        appAlert.alert(
           t('form.alerts.permissionTitle'),
           t('form.alerts.permissionMessage')
         );
@@ -254,7 +257,7 @@ export default function SubscriptionFormScreen() {
         setLocalIcon(result.assets[0].uri);
       }
     } catch {
-      Alert.alert(t('form.alerts.errorTitle'), t('form.errors.saveFailed'));
+      appAlert.alert(t('form.alerts.errorTitle'), t('form.errors.saveFailed'));
     }
   }, [t]);
 
@@ -268,7 +271,7 @@ export default function SubscriptionFormScreen() {
     if (!isValid) {
       const firstError = Object.values(errors)[0];
       if (firstError) {
-        Alert.alert(t('form.alerts.errorTitle'), firstError);
+        appAlert.alert(t('form.alerts.errorTitle'), firstError);
       }
       return;
     }
@@ -297,7 +300,7 @@ export default function SubscriptionFormScreen() {
         setUploadingIcon(false);
         if (uploaded.error || !uploaded.url) {
           setSaving(false);
-          Alert.alert(
+          appAlert.alert(
             t('form.alerts.errorTitle'),
             uploaded.error ?? t('form.errors.saveFailed')
           );
@@ -329,7 +332,7 @@ export default function SubscriptionFormScreen() {
 
       if (result.error) {
         setError(result.error);
-        Alert.alert(t('form.alerts.errorTitle'), result.error);
+        appAlert.alert(t('form.alerts.errorTitle'), result.error);
         setSaving(false);
         return;
       }
@@ -339,7 +342,7 @@ export default function SubscriptionFormScreen() {
       setSaving(false);
       setUploadingIcon(false);
       setError(t('form.errors.saveFailed'));
-      Alert.alert(t('form.alerts.errorTitle'), t('form.errors.saveFailed'));
+      appAlert.alert(t('form.alerts.errorTitle'), t('form.errors.saveFailed'));
     }
   }, [
     createSubscription,

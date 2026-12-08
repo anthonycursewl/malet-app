@@ -1,9 +1,10 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Plus, ScanLine } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -112,7 +113,7 @@ export default function CuadernoVentasScreen() {
     }, [loadStores]);
 
     useEffect(() => {
-        if (error) Alert.alert(t('common.errorTitle'), error);
+        if (error) appAlert.alert(t('common.errorTitle'), error);
     }, [error, t]);
 
     const submitCreate = async () => {

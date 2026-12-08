@@ -1,14 +1,23 @@
-import { FlashList } from '@shopify/flash-list';
-import { router, useFocusEffect } from 'expo-router';
-import { BookOpen, CircleHelp, Network, Plus, Trash2, Users } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  FlashList } from '@shopify/flash-list';
+import { router,
+  useFocusEffect } from 'expo-router';
+import { BookOpen,
+  CircleHelp,
+  Network,
+  Plus,
+  Trash2,
+  Users } from 'lucide-react-native';
+import { useCallback,
+  useEffect,
+  useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated, {
@@ -126,7 +135,7 @@ export default function NotesListScreen() {
 
     const handleArchive = useCallback(
         (note: NoteSummary) => {
-            Alert.alert(
+            appAlert.alert(
                 t('archive.title'),
                 t('archive.message', { title: noteTitle(note) }),
                 [
@@ -212,7 +221,7 @@ export default function NotesListScreen() {
         const ids = selectedNotes.map((note) => note.id);
         if (ids.length === 0) return;
 
-        Alert.alert(
+        appAlert.alert(
             t('selection.deleteTitle'),
             t('selection.deleteMessage', { count: ids.length }),
             [

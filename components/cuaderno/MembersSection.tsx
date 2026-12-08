@@ -1,15 +1,17 @@
-import { FlashList } from '@shopify/flash-list';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
-import { QrCode, UserCheck } from 'lucide-react-native';
+import { QrCode,
+  UserCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    Image,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
@@ -76,7 +78,7 @@ export default function MembersSection({ storeId }: { storeId: string }) {
 
     const onPressMember = (m: StoreMember) => {
         if (m.user_id === currentStore?.user_id) {
-            Alert.alert(t('common.member'), t('members.ownerAlert'));
+            appAlert.alert(t('common.member'), t('members.ownerAlert'));
             return;
         }
         const label = memberLabel(m);
@@ -112,7 +114,7 @@ export default function MembersSection({ storeId }: { storeId: string }) {
                 },
             });
         }
-        Alert.alert(label, undefined, buttons);
+        appAlert.alert(label, undefined, buttons);
     };
 
     const header = (

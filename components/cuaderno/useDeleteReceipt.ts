@@ -1,4 +1,5 @@
-import { Alert } from 'react-native';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Receipt } from '@/shared/entities/SalesModule';
@@ -29,7 +30,7 @@ export function useDeleteReceipt() {
             return;
         }
 
-        Alert.alert(
+        appAlert.alert(
             t('deleteReceipt.title'),
             t('deleteReceipt.message', { number: receipt.number }),
             [

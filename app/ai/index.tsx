@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import Input from "@/components/Input/Input";
 import {
     AIAvatar,
@@ -22,9 +23,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-    Alert,
-    Animated,
+import { Animated,
     FlatList,
     Image,
     Keyboard,
@@ -33,8 +32,7 @@ import {
     StatusBar,
     StyleSheet,
     TouchableOpacity,
-    View
-} from "react-native";
+    View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AIAgentScreen() {
@@ -73,7 +71,7 @@ Sé conciso pero útil en tus respuestas.`,
         },
         onError: (error) => {
             if (error.code === 'UNAUTHORIZED' || error.code === 'AI_AUTH_FAILED') {
-                Alert.alert(
+                appAlert.alert(
                     t('errors.sessionExpiredTitle'),
                     t('errors.sessionExpiredMessage'),
                     [{ text: 'OK', onPress: () => router.back() }]

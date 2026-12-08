@@ -1,8 +1,9 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import TextMalet from "@/components/TextMalet/TextMalet";
 import IconGoogle from "@/svgs/auth/IconGoogle";
 import { router } from "expo-router";
 import { useTranslation } from 'react-i18next';
-import { Alert, Animated, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Animated, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface AuthFooterProps {
   footerOpacity: any;
@@ -28,7 +29,7 @@ const AuthFooter = ({ footerOpacity, request, onGoogleLogin }: AuthFooterProps) 
         <TouchableOpacity
           style={[styles.socialButton, styles.brdButton]}
           activeOpacity={0.8}
-          onPress={() => Alert.alert(t('login.brdTitle'), t('login.brdMessage'))}
+          onPress={() => appAlert.alert(t('login.brdTitle'), t('login.brdMessage'))}
         >
           <View style={styles.brdIconContainer}>
             <Image

@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { useLocalSearchParams } from 'expo-router';
 import {
     CreditCard,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Animated, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import LayoutAuthenticated, {
     LAYOUT_HORIZONTAL_PADDING,
 } from '@/components/Layout/LayoutAuthenticated';
@@ -97,7 +98,7 @@ export default function StorePanelScreen() {
     }, [storeId, enterStore]);
 
     useEffect(() => {
-        if (error) Alert.alert(t('common.errorTitle'), error);
+        if (error) appAlert.alert(t('common.errorTitle'), error);
     }, [error, t]);
 
     const memberCount = currentStore?.member_count ?? members.length;

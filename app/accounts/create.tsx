@@ -1,9 +1,18 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 // components
 import Button from "@/components/Button/Button";
 import Input from "@/components/Input/Input";
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import TextMalet from "@/components/TextMalet/TextMalet";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
+} from 'react-native';
 // interfaces and hooks
 import { Account } from "@/shared/entities/Account";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
@@ -39,7 +48,7 @@ export default function Create() {
 
     useEffect(() => {
         if (error) {
-            Alert.alert('Malet | Error', error)
+            appAlert.alert('Malet | Error', error)
         }
     }, [error])
 
@@ -74,7 +83,7 @@ export default function Create() {
         console.log("Enviando datos de la cuenta:", accountDetails);
         const account = await createAccount(accountDetails)
         if (account) {
-            Alert.alert(t('create.successTitle'), t('create.successMessage'))
+            appAlert.alert(t('create.successTitle'), t('create.successMessage'))
 
             if (router.canGoBack()) {
                 router.back()

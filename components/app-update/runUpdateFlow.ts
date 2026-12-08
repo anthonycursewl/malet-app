@@ -1,4 +1,5 @@
-import { Alert } from 'react-native';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+
 import i18n from '@/shared/i18n';
 import {
   openInstallPermissionSettings,
@@ -19,7 +20,7 @@ export async function runUpdateFlow(): Promise<StartUpdateResult> {
   const result = await useAppUpdateStore.getState().startUpdate();
 
   if (result === 'needs-permission') {
-    Alert.alert(
+    appAlert.alert(
       i18n.t('updates:flow.permissionTitle'),
       i18n.t('updates:flow.permissionMessage'),
       [
@@ -49,7 +50,7 @@ export async function runUpdateFlow(): Promise<StartUpdateResult> {
   if (result === 'failed') {
     const message = useAppUpdateStore.getState().error;
     if (message) {
-      Alert.alert(i18n.t('updates:flow.failedTitle'), message);
+      appAlert.alert(i18n.t('updates:flow.failedTitle'), message);
     }
   }
 

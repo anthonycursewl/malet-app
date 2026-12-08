@@ -1,6 +1,9 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Alert, Platform } from 'react-native';
+import {
+  Platform
+} from 'react-native';
 import i18n from '@/shared/i18n';
 import { Invoice, InvoiceStatus, StoreCurrency } from '@/shared/entities/SalesModule';
 import { formatMoney, formatSaleDate } from './format';
@@ -182,7 +185,7 @@ export async function shareInvoicePdf(data: InvoicePdfData): Promise<{ error: st
     } catch (e: any) {
         const message = e?.message ?? i18n.t('sales:pdf.invoiceError');
         if (!message.includes('did not share')) {
-            Alert.alert(i18n.t('sales:common.errorTitle'), message);
+            appAlert.alert(i18n.t('sales:common.errorTitle'), message);
             return { error: message };
         }
         return { error: null };

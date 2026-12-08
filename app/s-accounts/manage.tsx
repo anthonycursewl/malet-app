@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import Button from "@/components/Button/Button";
 import Input from "@/components/Input/Input";
 import TextMalet from "@/components/TextMalet/TextMalet";
@@ -6,7 +7,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { AlertCircle, ChevronLeft, Info } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ManageSAccount() {
@@ -42,12 +43,12 @@ export default function ManageSAccount() {
 
     const handleSave = async () => {
         if (!name.trim()) {
-            Alert.alert(t('manage.errorTitle'), t('manage.nameRequired'));
+            appAlert.alert(t('manage.errorTitle'), t('manage.nameRequired'));
             return;
         }
 
         if (!accountId.trim()) {
-            Alert.alert(t('manage.errorTitle'), t('manage.accountIdRequired'));
+            appAlert.alert(t('manage.errorTitle'), t('manage.accountIdRequired'));
             return;
         }
 
@@ -73,11 +74,11 @@ export default function ManageSAccount() {
     };
 
     const showOptionalTooltip = () => {
-        Alert.alert(t('manage.infoTitle'), t('manage.optionalField'));
+        appAlert.alert(t('manage.infoTitle'), t('manage.optionalField'));
     };
 
     const showMandatoryTooltip = () => {
-        Alert.alert(t('manage.infoTitle'), t('manage.requiredField'));
+        appAlert.alert(t('manage.infoTitle'), t('manage.requiredField'));
     };
 
     return (

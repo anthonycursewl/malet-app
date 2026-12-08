@@ -1,5 +1,7 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import Button from "@/components/Button/Button";
-import { InputField } from "@/components/AddWallet/InputField";
+import {
+  InputField } from "@/components/AddWallet/InputField";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { UserPrimitives } from "@/shared/entities/User";
 import { formatList } from "@/shared/i18n/format";
@@ -7,9 +9,16 @@ import { useAuthStore } from "@/shared/stores/useAuthStore";
 import IconAt from "@/svgs/dashboard/IconAt";
 import { router } from "expo-router";
 import type { TFunction } from 'i18next';
-import { useEffect, useState } from "react";
+import { useEffect,
+  useState } from "react";
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View
+} from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type RegisterPayload = Pick<UserPrimitives, 'name' | 'username' | 'email' | 'password'>;
@@ -108,7 +117,7 @@ export default function Register() {
 
   useEffect(() => {
     if (error) {
-      Alert.alert(t('login.errorTitle'), error);
+      appAlert.alert(t('login.errorTitle'), error);
     }
   }, [error, t]);
 
@@ -163,7 +172,7 @@ export default function Register() {
 
     const r = await register(dataTrimmed);
     if (r) {
-      Alert.alert(
+      appAlert.alert(
         t('register.successTitle'),
         t('register.successMessage', { name: dataTrimmed.name })
       );

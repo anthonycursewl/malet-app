@@ -4,6 +4,7 @@ import { useAccountStore } from '../shared/stores/useAccountStore';
 import { useAuthStore } from '../shared/stores/useAuthStore';
 import { useAppStore } from '../shared/stores/useAppStore';
 import { usePrivacyStore } from '../shared/stores/usePrivacyStore';
+import AppAlertProvider from './shared/AppAlertProvider';
 import { ToastProvider } from './Toast/ToastProvider';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -31,6 +32,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <>
       {children}
       <ToastProvider />
+      <AppAlertProvider />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import {
     getCurrentMonthStart,
     getMonthBounds,
@@ -13,7 +14,7 @@ import { useWalletStore } from "@/shared/stores/useWalletStore";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Animated, AppState } from 'react-native';
+import { Animated, AppState } from 'react-native';
 
 interface HistoryFetchParams {
     refresh: boolean;
@@ -219,7 +220,7 @@ export function useTransactions() {
 
     useEffect(() => {
         if (error) {
-            Alert.alert('Malet | Error', error);
+            appAlert.alert('Malet | Error', error);
         }
     }, [error]);
 

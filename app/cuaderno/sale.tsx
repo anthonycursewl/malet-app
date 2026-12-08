@@ -1,17 +1,15 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
 import { Calendar, ChevronDown, Plus, Sparkles, Trash2, UserRound } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    Alert,
-    KeyboardAvoidingView,
+import { KeyboardAvoidingView,
     Platform,
     ScrollView,
     StyleSheet,
     TouchableOpacity,
-    View,
-} from 'react-native';
+    View, } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -154,7 +152,7 @@ export default function SaleFormScreen() {
                 if (!dirty) return;
 
                 event.preventDefault();
-                Alert.alert(
+                appAlert.alert(
                     t('saleForm.inProgressTitle'),
                     t('saleForm.inProgressMessage'),
                     [
@@ -186,7 +184,7 @@ export default function SaleFormScreen() {
             const { sale: fetched, error } = await fetchSale(saleId);
             if (!mounted) return;
             if (error || !fetched) {
-                Alert.alert(t('common.errorTitle'), error ?? t('saleForm.saleNotFound'));
+                appAlert.alert(t('common.errorTitle'), error ?? t('saleForm.saleNotFound'));
                 if (router.canGoBack()) router.back();
                 return;
             }
@@ -494,7 +492,7 @@ export default function SaleFormScreen() {
 
     const confirmSoftDelete = () => {
         if (!saleId) return;
-        Alert.alert(t('saleForm.deleteTitle'), t('saleForm.deleteMessage'), [
+        appAlert.alert(t('saleForm.deleteTitle'), t('saleForm.deleteMessage'), [
             { text: t('common:actions.cancel'), style: 'cancel' },
             {
                 text: t('common:actions.delete'),
@@ -525,7 +523,7 @@ export default function SaleFormScreen() {
 
     const confirmHardDelete = () => {
         if (!saleId) return;
-        Alert.alert(t('saleForm.deletePermanentTitle'), t('saleForm.deletePermanentMessage'), [
+        appAlert.alert(t('saleForm.deletePermanentTitle'), t('saleForm.deletePermanentMessage'), [
             { text: t('common:actions.cancel'), style: 'cancel' },
             {
                 text: t('common:actions.delete'),

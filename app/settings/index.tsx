@@ -1,10 +1,12 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import DeleteAccountSection from "@/components/account/DeleteAccountSection";
 import UpdateSettingsCard from "@/components/app-update/UpdateSettingsCard";
 import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import VerificationBadge from "@/components/shared/VerificationBadge";
-import { MALET_WEB_URL } from "@/shared/config/malet.config";
+import {
+  MALET_WEB_URL } from "@/shared/config/malet.config";
 import { formatDate } from "@/shared/i18n/format";
 import { useAccountStore } from "@/shared/stores/useAccountStore";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
@@ -15,19 +17,21 @@ import { Feather } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import React, { useCallback, useEffect, useState } from "react";
+import React,
+  { useCallback,
+  useEffect,
+  useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
     ActivityIndicator,
-    Alert,
-    Image,
-    Linking,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    TouchableOpacity,
-    View,
-} from "react-native";
+  Image,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  TouchableOpacity,
+  View
+} from 'react-native';
 
 /** Ofusca un correo para mostrarlo en la interfaz (mismo criterio que la web). */
 function obfuscateEmail(email: string): string {
@@ -201,7 +205,7 @@ export default function SettingsScreen() {
         const subject = encodeURIComponent(t('billing.mailSubject'));
         void Linking.openURL(`mailto:hola@malet.app?subject=${subject}`).catch(
             () => {
-                Alert.alert(
+                appAlert.alert(
                     t('billing.alertTitle'),
                     t('billing.alertMessage')
                 );
@@ -237,7 +241,7 @@ export default function SettingsScreen() {
             await logout();
             router.replace("/");
         } catch {
-            Alert.alert(
+            appAlert.alert(
                 t('session.errorTitle'),
                 t('session.errorMessage')
             );
@@ -247,7 +251,7 @@ export default function SettingsScreen() {
     }, [logout, logoutAccount, logoutWallet, t]);
 
     const handleLogout = useCallback(() => {
-        Alert.alert(
+        appAlert.alert(
             t('session.confirmTitle'),
             t('session.confirmMessage'),
             [

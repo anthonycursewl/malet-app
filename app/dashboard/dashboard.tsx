@@ -1,10 +1,13 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
 import PrivacyToggle from "@/components/dashboard/PrivacyToggle";
 import LastTransactions from "@/components/dashboard/LastTransactions";
 import NotesEntryCard from "@/components/notes/NotesEntryCard";
 import SubscriptionsPreview from "@/components/dashboard/SubscriptionsPreview";
-import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
+import {
+  SkeletonBlock,
+  SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalAccounts from "@/components/Modals/ModalAccounts/ModalAccounts";
 import UpdatesModal from "@/components/Modals/UpdatesModal/UpdatesModal";
 import TextMalet from "@/components/TextMalet/TextMalet";
@@ -22,11 +25,28 @@ import IconAt from "@/svgs/dashboard/IconAt";
 import VerificationBadge from "@/components/shared/VerificationBadge";
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from "expo-linear-gradient";
-import { BlurTargetView, BlurView } from "expo-blur";
+import { BlurTargetView,
+  BlurView } from "expo-blur";
 import { router } from "expo-router";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Animated, Easing, Image, ScrollView, StyleProp, StyleSheet, TextStyle, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator,
+  Animated,
+  Easing,
+  Image,
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  TextStyle,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 
@@ -676,7 +696,7 @@ export default function Dashboard() {
 
     useEffect(() => {
         if (error) {
-            Alert.alert(t('error.title'), error);
+            appAlert.alert(t('error.title'), error);
         }
     }, [error, t]);
 

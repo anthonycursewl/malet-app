@@ -1,16 +1,14 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Pencil, ReceiptText, Share2, ShoppingCart, Trash2, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    Alert,
-    Image,
+import { Image,
     Platform,
     ScrollView,
     StyleSheet,
     TouchableOpacity,
-    View,
-} from 'react-native';
+    View, } from 'react-native';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
@@ -124,7 +122,7 @@ export default function InvoiceScreen() {
 
     const confirmCancel = () => {
         if (!invoice) return;
-        Alert.alert(
+        appAlert.alert(
             t('invoiceScreen.cancelTitle'),
             t('invoiceScreen.cancelMessage'),
             [
@@ -153,7 +151,7 @@ export default function InvoiceScreen() {
 
     const confirmDelete = () => {
         if (!invoice) return;
-        Alert.alert(t('invoiceScreen.deleteTitle'), t('invoiceScreen.deleteMessage'), [
+        appAlert.alert(t('invoiceScreen.deleteTitle'), t('invoiceScreen.deleteMessage'), [
             { text: t('common:actions.back'), style: 'cancel' },
             {
                 text: t('common:actions.delete'),

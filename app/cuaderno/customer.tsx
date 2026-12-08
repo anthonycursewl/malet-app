@@ -1,7 +1,8 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import { InputField } from '@/components/AddWallet/InputField';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
@@ -96,7 +97,7 @@ export default function CustomerDetailScreen() {
 
     const confirmUnlink = () => {
         if (!customerId) return;
-        Alert.alert(
+        appAlert.alert(
             t('customerDetail.unlinkTitle'),
             t('customerDetail.unlinkMessage'),
             [
@@ -120,7 +121,7 @@ export default function CustomerDetailScreen() {
 
     const confirmHardDelete = () => {
         if (!customerId) return;
-        Alert.alert(
+        appAlert.alert(
             t('customerDetail.hardDeleteTitle'),
             t('customerDetail.hardDeleteMessage'),
             [

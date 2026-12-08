@@ -1,8 +1,11 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import Button from "@/components/Button/Button";
 import Input from "@/components/Input/Input";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import EmailVerificationCard from "@/components/profile/EmailVerificationCard";
-import { dataCache, CACHE_KEYS } from "@/shared/offline/dataCache";
+import {
+  dataCache,
+  CACHE_KEYS } from "@/shared/offline/dataCache";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useProfileStore } from "@/shared/stores/useProfileStore";
 import { normalizeUserVerification } from "@/shared/utils/userVerification";
@@ -10,20 +13,22 @@ import IconCross from "@/svgs/common/IconCross";
 import IconVerified from "@/svgs/common/IconVerified";
 import IconAt from "@/svgs/dashboard/IconAt";
 import * as ImgPicker from 'expo-image-picker';
-import React, { useEffect, useState, useCallback } from "react";
+import React,
+  { useEffect,
+  useState,
+  useCallback } from "react";
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    Image,
-    ImageSourcePropType,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View
-} from "react-native";
+  Image,
+  ImageSourcePropType,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const PLACEHOLDER_AVATAR = require("@/assets/images/placeholders/placeholder_avatar.png");
@@ -71,7 +76,7 @@ export default function EditProfile() {
 
     const handleChangeAvatar = async () => {
         const permissionResult = await ImgPicker.requestMediaLibraryPermissionsAsync();
-        if (!permissionResult.granted) return Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.permissionMessage'));
+        if (!permissionResult.granted) return appAlert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.permissionMessage'));
 
         let result = await ImgPicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
@@ -87,7 +92,7 @@ export default function EditProfile() {
 
     const handleChangeBanner = async () => {
         const permissionResult = await ImgPicker.requestMediaLibraryPermissionsAsync();
-        if (!permissionResult.granted) return Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.permissionMessage'));
+        if (!permissionResult.granted) return appAlert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.permissionMessage'));
 
         let result = await ImgPicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
@@ -103,7 +108,7 @@ export default function EditProfile() {
 
     const handleSave = async () => {
         if (!form.name || !form.username) {
-            Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.nameRequired'));
+            appAlert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.nameRequired'));
             return;
         }
 
@@ -118,7 +123,7 @@ export default function EditProfile() {
             const { error, response } = await updateProfile(dataToUpdate);
 
             if (error) {
-                Alert.alert(t('edit.alerts.errorTitle'), error);
+                appAlert.alert(t('edit.alerts.errorTitle'), error);
                 setIsLoading(false);
                 return;
             }
@@ -127,10 +132,10 @@ export default function EditProfile() {
             setUser(normalizedUser);
             setPickedImages({ banner: null, avatar: null });
             dataCache.set(CACHE_KEYS.USER, normalizedUser);
-            Alert.alert(t('edit.alerts.successTitle'), t('edit.alerts.successMessage'));
+            appAlert.alert(t('edit.alerts.successTitle'), t('edit.alerts.successMessage'));
             setIsLoading(false);
         } catch {
-            Alert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.updateErrorMessage'));
+            appAlert.alert(t('edit.alerts.errorTitle'), t('edit.alerts.updateErrorMessage'));
             setIsLoading(false);
         }
     };
@@ -169,7 +174,7 @@ export default function EditProfile() {
         if (form.username === user.username) return setUsernameTaken(false)
         const { error, response } = await checkUsernameAvailability(form.username);
         if (error) {
-            Alert.alert(t('edit.alerts.errorTitle'), error);
+            appAlert.alert(t('edit.alerts.errorTitle'), error);
             return;
         }
         setUsernameTaken(response)

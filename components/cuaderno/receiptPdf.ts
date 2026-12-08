@@ -1,8 +1,9 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { Asset } from 'expo-asset';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import i18n from '@/shared/i18n';
 import { Receipt, StoreCurrency } from '@/shared/entities/SalesModule';
 import { formatMoney, formatSaleDate } from './format';
@@ -259,7 +260,7 @@ export async function shareReceiptPdf(data: ReceiptPdfData): Promise<{ error: st
     } catch (e: any) {
         const message = e?.message ?? i18n.t('sales:pdf.receiptError');
         if (!message.includes('did not share')) {
-            Alert.alert(i18n.t('sales:common.errorTitle'), message);
+            appAlert.alert(i18n.t('sales:common.errorTitle'), message);
             return { error: message };
         }
         // El usuario cerró la hoja de compartir: no es un error.

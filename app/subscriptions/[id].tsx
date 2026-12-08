@@ -1,3 +1,4 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import SubscriptionIcon from '@/components/subscriptions/SubscriptionIcon';
 import SubscriptionStatusBadge from '@/components/subscriptions/SubscriptionStatusBadge';
@@ -8,20 +9,26 @@ import {
   formatSubscriptionAmount,
   getCategoryOption,
   parseDateOnly,
-} from '@/shared/entities/Subscription';
-import { formatDate, formatDateTime } from '@/shared/i18n/format';
+  } from '@/shared/entities/Subscription';
+import { formatDate,
+  formatDateTime } from '@/shared/i18n/format';
 import { useSubscriptionsStore } from '@/shared/stores/useSubscriptionsStore';
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { router,
+  useLocalSearchParams } from 'expo-router';
+import React,
+  { useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 
 function InfoRow({
@@ -86,75 +93,108 @@ export default function SubscriptionDetailScreen() {
     [id, subscriptions]
   );
 
-  const handleMarkCharged = useCallback(async () => {
+  const handleMarkCharged = useCallback(() => {
     if (!id || !subscription) return;
-    setBusy('charge');
-    const result = await markCharged(id);
-    setBusy(null);
-    if (result.error) {
-      Alert.alert(t('detail.errorTitle'), result.error);
-      return;
-    }
-    const nextDate = result.subscription
-      ? parseDateOnly(result.subscription.next_charge_date)
-      : null;
-    Alert.alert(
-      t('detail.markCharged'),
-      nextDate
-        ? t('detail.markChargedSuccess', { date: formatDate(nextDate) })
-        : t('detail.statusChanged')
-    );
+
+    appAlert.confirm({
+      title: t('detail.markChargedTitle'),
+      message: t('detail.markChargedMessage', { name: subscription.name }),
+      confirmText: t('detail.markCharged'),
+      cancelText: t('common:actions.cancel'),
+      loadingText: t('detail.markingCharged'),
+      successText: t('detail.markChargedDone'),
+      errorText: t('detail.actionError'),
+      onConfirm: async () => {
+        setBusy('charge');
+        try {
+          const result = await markCharged(id);
+          if (result.error) throw new Error(result.error);
+        } finally {
+          setBusy(null);
+        }
+      },
+    });
   }, [id, markCharged, subscription, t]);
 
-  const handleToggleStatus = useCallback(async () => {
+  const handleToggleStatus = useCallback(() => {
     if (!id || !subscription) return;
-    const nextStatus = subscription.status === 'active' ? 'paused' : 'active';
-    setBusy('status');
-    const result = await updateSubscription(id, { status: nextStatus });
-    setBusy(null);
-    if (result.error) {
-      Alert.alert(t('detail.errorTitle'), result.error);
-      return;
-    }
-    Alert.alert(t('detail.statusChanged'));
+
+    const isActive = subscription.status === 'active';
+    const nextStatus = isActive ? 'paused' : 'active';
+
+    appAlert.confirm({
+      title: isActive
+        ? t('detail.pauseTitle')
+        : t('detail.activateTitle'),
+      message: isActive
+        ? t('detail.pauseMessage', { name: subscription.name })
+        : t('detail.activateMessage', { name: subscription.name }),
+      confirmText: isActive ? t('detail.pause') : t('detail.activate'),
+      cancelText: t('common:actions.cancel'),
+      loadingText: t('detail.statusUpdating'),
+      successText: isActive
+        ? t('detail.pausedSuccess')
+        : t('detail.activatedSuccess'),
+      errorText: t('detail.actionError'),
+      onConfirm: async () => {
+        setBusy('status');
+        try {
+          const result = await updateSubscription(id, { status: nextStatus });
+          if (result.error) throw new Error(result.error);
+        } finally {
+          setBusy(null);
+        }
+      },
+    });
   }, [id, subscription, t, updateSubscription]);
 
   const handleDelete = useCallback(() => {
     if (!id || !subscription) return;
-    Alert.alert(
-      t('detail.deleteTitle'),
-      t('detail.deleteMessage', { name: subscription.name }),
-      [
-        { text: t('common:actions.cancel'), style: 'cancel' },
-        {
-          text: t('detail.deleteConfirm'),
-          style: 'destructive',
-          onPress: async () => {
-            setBusy('delete');
-            const result = await deleteSubscription(id);
-            setBusy(null);
-            if (result.error) {
-              Alert.alert(t('detail.errorTitle'), result.error);
-              return;
-            }
-            router.back();
-          },
-        },
-      ]
-    );
+
+    appAlert.confirm({
+      title: t('detail.deleteTitle'),
+      message: t('detail.deleteMessage', { name: subscription.name }),
+      confirmText: t('detail.deleteConfirm'),
+      cancelText: t('common:actions.cancel'),
+      destructive: true,
+      loadingText: t('detail.deleting'),
+      successText: t('detail.deleteSuccess'),
+      errorText: t('detail.deleteError'),
+      onConfirm: async () => {
+        setBusy('delete');
+        try {
+          const result = await deleteSubscription(id);
+          if (result.error) throw new Error(result.error);
+        } finally {
+          setBusy(null);
+        }
+      },
+      onSuccess: () => router.back(),
+    });
   }, [deleteSubscription, id, subscription, t]);
 
-  const handleRestore = useCallback(async () => {
-    if (!id) return;
-    setBusy('restore');
-    const result = await restoreSubscription(id);
-    setBusy(null);
-    if (result.error) {
-      Alert.alert(t('detail.errorTitle'), result.error);
-      return;
-    }
-    Alert.alert(t('detail.restoreSuccess'));
-  }, [id, restoreSubscription, t]);
+  const handleRestore = useCallback(() => {
+    if (!id || !subscription) return;
+
+    appAlert.confirm({
+      title: t('detail.restoreTitle'),
+      message: t('detail.restoreMessage', { name: subscription.name }),
+      confirmText: t('detail.restore'),
+      cancelText: t('common:actions.cancel'),
+      loadingText: t('detail.restoring'),
+      successText: t('detail.restoreSuccess'),
+      errorText: t('detail.actionError'),
+      onConfirm: async () => {
+        setBusy('restore');
+        try {
+          const result = await restoreSubscription(id);
+          if (result.error) throw new Error(result.error);
+        } finally {
+          setBusy(null);
+        }
+      },
+    });
+  }, [id, restoreSubscription, subscription, t]);
 
   if (id && !subscription && !loaded) {
     return (

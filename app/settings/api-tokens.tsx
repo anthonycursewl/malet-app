@@ -1,18 +1,24 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Feather } from '@expo/vector-icons';
+import {
+  Feather } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import React,
+  { useCallback,
+  useEffect,
+  useMemo,
+  useState } from 'react';
+import { Trans,
+  useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    Platform,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 import { InputField } from '@/components/AddWallet/InputField';
@@ -242,7 +248,7 @@ export default function ApiTokensScreen() {
     };
 
     const handleRevealRequestClose = () => {
-        Alert.alert(
+        appAlert.alert(
             t('alerts.revealTitle'),
             t('alerts.revealMessage'),
             [
@@ -279,7 +285,7 @@ export default function ApiTokensScreen() {
     };
 
     const confirmRevoke = (token: ApiToken) => {
-        Alert.alert(
+        appAlert.alert(
             t('alerts.revokeTitle'),
             t('alerts.revokeMessage', { name: token.name }),
             [
@@ -288,7 +294,7 @@ export default function ApiTokensScreen() {
                     text: t('common:actions.continue'),
                     style: 'destructive',
                     onPress: () => {
-                        Alert.alert(
+                        appAlert.alert(
                             t('alerts.revokeConfirmTitle'),
                             t('alerts.revokeConfirmMessage'),
                             [

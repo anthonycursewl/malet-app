@@ -1,6 +1,7 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Share } from 'react-native';
+import { Share } from 'react-native';
 import { router } from 'expo-router';
 import { useSharedAccountStore } from '@/shared/stores/useSharedAccountStore';
 import { useToastStore } from '@/shared/stores/useToastStore';
@@ -138,7 +139,7 @@ export const useSAccounts = () => {
 
     /** Dos confirmaciones explícitas antes de borrar de forma irreversible. */
     const handleHardDelete = useCallback((account: SharedAccount) => {
-        Alert.alert(
+        appAlert.alert(
             t('alerts.hardDeleteTitle'),
             t('alerts.hardDeleteMessage', { name: account.name }),
             [
@@ -147,7 +148,7 @@ export const useSAccounts = () => {
                     text: t('alerts.continue'),
                     style: 'destructive',
                     onPress: () => {
-                        Alert.alert(
+                        appAlert.alert(
                             t('alerts.lastConfirmTitle'),
                             t('alerts.lastConfirmMessage'),
                             [

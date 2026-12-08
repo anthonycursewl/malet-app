@@ -1,4 +1,6 @@
-import { InputField } from '@/components/AddWallet';
+import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  InputField } from '@/components/AddWallet';
 import Button from '@/components/Button/Button';
 import GarzonHeader from '@/components/garzon/GarzonHeader';
 import ModalOptions from '@/components/shared/ModalOptions';
@@ -9,18 +11,20 @@ import { secureFetch } from '@/shared/http/secureFetch';
 import { useGarzonStore } from '@/shared/stores/useGarzonStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo,
+  useCallback,
+  useEffect,
+  useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/shared/i18n/format';
 import {
     ActivityIndicator,
-    Alert,
-    FlatList,
-    Image,
-    RefreshControl,
-    StyleSheet,
-    TouchableOpacity,
-    View
+  FlatList,
+  Image,
+  RefreshControl,
+  StyleSheet,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -275,7 +279,7 @@ export default function GarzonWalletScreen() {
     }, [savedId]);
 
     const handleKeypadConfirm = useCallback(async () => {
-        if (!keypadDigits.trim()) { Alert.alert(t('common.error'), t('wallet.errors.idRequired')); return; }
+        if (!keypadDigits.trim()) { appAlert.alert(t('common.error'), t('wallet.errors.idRequired')); return; }
         const fullId = 'V' + keypadDigits;
         try {
             await AsyncStorage.setItem(STORAGE_KEY_WALLET_ID, fullId);
@@ -284,7 +288,7 @@ export default function GarzonWalletScreen() {
             setShowIDModal(false);
             setError(null);
             fetchWallet(fullId);
-        } catch { Alert.alert(t('common.error'), t('wallet.errors.idSave')); }
+        } catch { appAlert.alert(t('common.error'), t('wallet.errors.idSave')); }
     }, [keypadDigits, t]);
 
     const onRefresh = useCallback(() => {
@@ -298,7 +302,7 @@ export default function GarzonWalletScreen() {
         setIsGeneratingToken(true);
         try {
             const wallet = walletData.wallets.find(w => w.walletId === selectedWalletId);
-            if (!wallet) { setShowQRModal(false); Alert.alert(t('common.error'), t('wallet.errors.walletNotFound')); return; }
+            if (!wallet) { setShowQRModal(false); appAlert.alert(t('common.error'), t('wallet.errors.walletNotFound')); return; }
             const { response, error } = await secureFetch<TokenResponse>({
                 url: `${MALET_API_URL}/garzon/wallet/token`,
                 method: 'POST',
@@ -312,7 +316,7 @@ export default function GarzonWalletScreen() {
             setTokenData(response.data[0].wallet.token.toUpperCase());
             if (savedId) fetchWallet(savedId);
         } catch (err: any) {
-            Alert.alert(t('common.error'), err.message || t('wallet.errors.tokenSave'));
+            appAlert.alert(t('common.error'), err.message || t('wallet.errors.tokenSave'));
         } finally {
             setIsGeneratingToken(false);
         }
@@ -321,7 +325,7 @@ export default function GarzonWalletScreen() {
     const copyToClipboard = useCallback(async () => {
         if (tokenData) {
             await Clipboard.setStringAsync(tokenData);
-            Alert.alert(t('wallet.copiedTitle'), t('wallet.copiedMessage'));
+            appAlert.alert(t('wallet.copiedTitle'), t('wallet.copiedMessage'));
         }
     }, [tokenData, t]);
 
@@ -461,7 +465,7 @@ export default function GarzonWalletScreen() {
     }, [isGeneratingToken, tokenData, modalCodeTab, copyToClipboard, closeModal, t]);
 
     const handleLogout = useCallback(() => {
-        Alert.alert(
+        appAlert.alert(
             t('wallet.logoutTitle'),
             t('wallet.logoutMessage'),
             [

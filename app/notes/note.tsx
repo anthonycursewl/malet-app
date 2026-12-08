@@ -1,35 +1,43 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import * as Clipboard from 'expo-clipboard';
-import { File } from 'expo-file-system';
+import {
+  File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
-import { router, useFocusEffect, useLocalSearchParams, useNavigation } from 'expo-router';
+import { router,
+  useFocusEffect,
+  useLocalSearchParams,
+  useNavigation } from 'expo-router';
 import {
     BookOpen,
-    Check,
-    Copy,
-    Globe,
-    Lock,
-    Pencil,
-    Pin,
-    Plus,
-    Share2,
-    Trash2,
-    UserCheck,
-    UserRound,
-} from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+  Check,
+  Copy,
+  Globe,
+  Lock,
+  Pencil,
+  Pin,
+  Plus,
+  Share2,
+  Trash2,
+  UserCheck,
+  UserRound,
+  } from 'lucide-react-native';
+import { useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
-    Alert,
-    Keyboard,
-    KeyboardAvoidingView,
-    LayoutChangeEvent,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Keyboard,
+  KeyboardAvoidingView,
+  LayoutChangeEvent,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Button from '@/components/Button/Button';
@@ -544,7 +552,7 @@ export default function NoteScreen() {
                 if (mode !== 'edit' || !dirty) return;
 
                 event.preventDefault();
-                Alert.alert(
+                appAlert.alert(
                     t('editor.unsavedTitle'),
                     t('editor.unsavedMessage'),
                     [
@@ -633,7 +641,7 @@ export default function NoteScreen() {
             ? t('editor.publishMessageAuthor')
             : t('editor.publishMessage');
 
-        Alert.alert(
+        appAlert.alert(
             t('editor.publishTitle'),
             message,
             [
@@ -788,7 +796,7 @@ export default function NoteScreen() {
             })();
         };
 
-        Alert.alert(
+        appAlert.alert(
             t('editor.deleteTitle'),
             t('editor.deleteMessage'),
             [
@@ -798,7 +806,7 @@ export default function NoteScreen() {
                     text: t('editor.deleteForever'),
                     style: 'destructive',
                     onPress: () =>
-                        Alert.alert(
+                        appAlert.alert(
                             t('editor.deleteForever'),
                             t('editor.deleteForeverMessage'),
                             [
@@ -838,7 +846,7 @@ export default function NoteScreen() {
         const clean = rawTitle.trim();
         if (!clean) return;
 
-        Alert.alert(
+        appAlert.alert(
             t('editor.createTitle'),
             t('editor.createLinkMessage', { title: clean }),
             [
@@ -1020,7 +1028,7 @@ export default function NoteScreen() {
             const permission =
                 await ImagePicker.requestMediaLibraryPermissionsAsync();
             if (!permission.granted) {
-                Alert.alert(
+                appAlert.alert(
                     t('editor.photosPermissionTitle'),
                     t('editor.photosPermissionMessage')
                 );
@@ -1115,7 +1123,7 @@ export default function NoteScreen() {
             return;
         }
 
-        Alert.alert(
+        appAlert.alert(
             t('editor.publishAndCopyTitle'),
             t('editor.publishAndCopyMessage').concat(
                 showAuthor ? t('editor.publishAndCopyAuthorSuffix') : ''
