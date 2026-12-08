@@ -3,7 +3,7 @@ import HarnessMessage from '@/components/malet-ai/HarnessMessage';
 import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAIChat } from '@/shared/hooks/useAIChat';
-import { useMockAgent } from '@/shared/hooks/useMockAgent';
+import { useMockAgent, type MockScenarioId } from '@/shared/hooks/useMockAgent';
 import {
   getAvailableModels,
   sendFeedback,
@@ -145,6 +145,12 @@ export default function AIAgentScreen() {
         : null,
       accounts: accounts.length,
       activeSubscriptions: activeSubscriptions.length,
+      subscriptions: activeSubscriptions.map((item) => ({
+        name: item.name,
+        amount: item.amount,
+        currency: item.currency,
+        next_charge_date: item.next_charge_date,
+      })),
       upcoming: upcoming.map((item) => ({
         name: item.name,
         amount: item.amount,
@@ -152,15 +158,17 @@ export default function AIAgentScreen() {
         next_charge_date: item.next_charge_date,
       })),
       notes: notes.length,
+      noteTitles: notes.slice(0, 5).map((note) => note.title),
       tags: tags.length,
+      tagNames: tags.slice(0, 8).map((tag) => tag.name),
     }),
     [
       accounts.length,
-      activeSubscriptions.length,
+      activeSubscriptions,
       i18n.language,
-      notes.length,
+      notes,
       selectedAccount,
-      tags.length,
+      tags,
       upcoming,
       user?.name,
     ]
@@ -257,6 +265,7 @@ export default function AIAgentScreen() {
         status: message.status,
         steps: message.steps,
         isRunning: message.isRunning,
+        proposal: message.proposal,
       })),
     [chatMessages]
   );
@@ -312,6 +321,12 @@ export default function AIAgentScreen() {
     clearMessages();
     setInputText('');
   }, [clearMessages]);
+
+  const handleRunScenario = (id: MockScenarioId) => {
+    setSettingsOpen(false);
+    setInputText('');
+    void mockAgent.sendScenario(id);
+  };
 
   useEffect(() => {
     if (messages.length === 0) return;
@@ -535,9 +550,13 @@ export default function AIAgentScreen() {
         <ModalOptions
           visible={settingsOpen}
           onClose={() => setSettingsOpen(false)}
-          heightRatio={0.58}
+          heightRatio={0.78}
         >
-          <View style={styles.modelSheet}>
+          <ScrollView
+            style={styles.settingsScroll}
+            contentContainerStyle={styles.modelSheet}
+            showsVerticalScrollIndicator={false}
+          >
             <TextMalet style={styles.modelSheetTitle}>
               {t('settings.title')}
             </TextMalet>
@@ -559,6 +578,36 @@ export default function AIAgentScreen() {
                 ios_backgroundColor="#e4e4e7"
               />
             </View>
+
+            {mockMode ? (
+              <>
+                <TextMalet style={styles.settingsSection}>
+                  {t('settings.scenarios')}
+                </TextMalet>
+                <View style={styles.scenarioGrid}>
+                  {mockAgent.scenarios.map((scenario) => (
+                    <TouchableOpacity
+                      key={scenario.id}
+                      style={styles.scenarioButton}
+                      onPress={() => handleRunScenario(scenario.id)}
+                      activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel={scenario.label}
+                    >
+                      <TextMalet style={styles.scenarioLabel}>
+                        {scenario.label}
+                      </TextMalet>
+                      <TextMalet
+                        style={styles.scenarioDescription}
+                        numberOfLines={1}
+                      >
+                        {scenario.description}
+                      </TextMalet>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            ) : null}
 
             <TextMalet style={styles.settingsSection}>
               {t('settings.model')}
@@ -610,7 +659,7 @@ export default function AIAgentScreen() {
                 {t('settings.newChat')}
               </TextMalet>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
         </ModalOptions>
         </View>
       </SafeAreaView>
@@ -907,6 +956,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
+  settingsScroll: {
+    flex: 1,
+  },
   settingsToggleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -941,6 +993,32 @@ const styles = StyleSheet.create({
     color: '#71717a',
     fontSize: 11,
     fontWeight: '600',
+  },
+  scenarioGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7,
+    marginBottom: 10,
+  },
+  scenarioButton: {
+    flexBasis: '48%',
+    flexGrow: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 10,
+    backgroundColor: '#ffffff',
+  },
+  scenarioLabel: {
+    color: '#18181b',
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  scenarioDescription: {
+    marginTop: 1,
+    color: '#a1a1aa',
+    fontSize: 9.5,
   },
   settingsAction: {
     minHeight: 48,

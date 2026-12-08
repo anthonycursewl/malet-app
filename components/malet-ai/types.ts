@@ -1,4 +1,4 @@
-import type { AgentStep } from '@/shared/services/ai/ai.types';
+import type { AgentProposal, AgentStep } from '@/shared/services/ai/ai.types';
 
 export type { AgentStep };
 
@@ -11,6 +11,7 @@ export interface Message {
     status?: 'sending' | 'sent' | 'error';
     steps?: AgentStep[];
     isRunning?: boolean;
+    proposal?: AgentProposal;
 }
 
 export interface Suggestion {

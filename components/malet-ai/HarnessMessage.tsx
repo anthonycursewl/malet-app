@@ -119,6 +119,9 @@ export default function HarnessMessage({
   const markdownStyles = useMarkdownStyles();
   const [feedback, setFeedback] = useState<'like' | 'dislike' | null>(null);
   const [copied, setCopied] = useState(false);
+  const [proposalDecision, setProposalDecision] = useState<
+    'pending' | 'applied' | 'dismissed'
+  >('pending');
 
   const handleCopy = useCallback(async () => {
     await Clipboard.setStringAsync(message.text);
@@ -169,6 +172,7 @@ export default function HarnessMessage({
             const running = step.status === 'running';
             const done = step.status === 'done';
             const pending = step.status === 'pending';
+            const failed = step.status === 'error';
             const last = index === message.steps!.length - 1;
 
             return (
@@ -182,10 +186,13 @@ export default function HarnessMessage({
                       styles.stepDot,
                       running && styles.stepDotRunning,
                       done && styles.stepDotDone,
+                      failed && styles.stepDotError,
                     ]}
                   >
                     {done ? (
                       <Feather name="check" size={8} color="#ffffff" />
+                    ) : failed ? (
+                      <Feather name="alert-triangle" size={7} color="#dc2626" />
                     ) : null}
                   </View>
                   {!last ? <View style={styles.stepLine} /> : null}
@@ -193,13 +200,20 @@ export default function HarnessMessage({
 
                 <View style={styles.stepBody}>
                   <View style={styles.stepHeader}>
-                    <TextMalet style={styles.stepLabel}>
+                    <TextMalet
+                      style={[
+                        styles.stepLabel,
+                        failed && styles.stepLabelError,
+                      ]}
+                    >
                       {step.label}
                     </TextMalet>
                     {step.kind === 'tool' ? (
                       <TextMalet style={styles.stepKind}>TOOL</TextMalet>
                     ) : step.kind === 'context' ? (
                       <TextMalet style={styles.stepKind}>CTX</TextMalet>
+                    ) : step.kind === 'action' ? (
+                      <TextMalet style={styles.stepKind}>ACTION</TextMalet>
                     ) : null}
                   </View>
                   {running ? (
@@ -207,9 +221,71 @@ export default function HarnessMessage({
                       <SkeletonBlock h={4} w="68%" r={2} />
                     </SkeletonShimmer>
                   ) : step.detail && !pending ? (
-                    <TextMalet style={styles.stepDetail}>
+                    <TextMalet
+                      style={[
+                        styles.stepDetail,
+                        failed && styles.stepDetailError,
+                      ]}
+                    >
                       {step.detail}
                     </TextMalet>
+                  ) : null}
+
+                  {step.result &&
+                  !pending &&
+                  ((step.result.rows && step.result.rows.length > 0) ||
+                    (step.result.chips && step.result.chips.length > 0) ||
+                    step.result.note) ? (
+                    <View style={styles.stepResult}>
+                      {step.result.rows?.map((row, rowIndex) => (
+                        <View
+                          key={`${row.label}-${rowIndex}`}
+                          style={[
+                            styles.stepResultRow,
+                            rowIndex > 0 && styles.stepResultRowDivider,
+                          ]}
+                        >
+                          <TextMalet
+                            style={styles.stepResultLabel}
+                            numberOfLines={1}
+                          >
+                            {row.label}
+                          </TextMalet>
+                          <TextMalet
+                            style={[
+                              styles.stepResultValue,
+                              row.tone === 'muted' &&
+                                styles.stepResultValueMuted,
+                              row.tone === 'positive' &&
+                                styles.stepResultValuePositive,
+                              row.tone === 'warning' &&
+                                styles.stepResultValueWarning,
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {row.value}
+                          </TextMalet>
+                        </View>
+                      ))}
+
+                      {step.result.chips && step.result.chips.length > 0 ? (
+                        <View style={styles.stepChips}>
+                          {step.result.chips.map((chip) => (
+                            <View key={chip} style={styles.stepChip}>
+                              <TextMalet style={styles.stepChipText}>
+                                {chip}
+                              </TextMalet>
+                            </View>
+                          ))}
+                        </View>
+                      ) : null}
+
+                      {step.result.note ? (
+                        <TextMalet style={styles.stepNote}>
+                          {step.result.note}
+                        </TextMalet>
+                      ) : null}
+                    </View>
                   ) : null}
                 </View>
 
@@ -227,6 +303,64 @@ export default function HarnessMessage({
       {message.text ? (
         <View style={styles.agentBody}>
           <Markdown style={markdownStyles}>{message.text}</Markdown>
+        </View>
+      ) : null}
+
+      {message.proposal && !message.isRunning ? (
+        <View style={styles.proposal}>
+          <TextMalet style={styles.proposalTitle}>
+            {message.proposal.title}
+          </TextMalet>
+          <TextMalet style={styles.proposalDetail}>
+            {message.proposal.detail}
+          </TextMalet>
+
+          {proposalDecision === 'pending' ? (
+            <View style={styles.proposalActions}>
+              <TouchableOpacity
+                style={styles.proposalCancel}
+                onPress={() => setProposalDecision('dismissed')}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={message.proposal.cancelLabel}
+              >
+                <TextMalet style={styles.proposalCancelText}>
+                  {message.proposal.cancelLabel}
+                </TextMalet>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.proposalConfirm}
+                onPress={() => setProposalDecision('applied')}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={message.proposal.confirmLabel}
+              >
+                <Feather name="check" size={12} color="#ffffff" />
+                <TextMalet style={styles.proposalConfirmText}>
+                  {message.proposal.confirmLabel}
+                </TextMalet>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.proposalReceipt}>
+              <Feather
+                name={proposalDecision === 'applied' ? 'check' : 'x'}
+                size={12}
+                color={proposalDecision === 'applied' ? '#15803d' : '#71717a'}
+              />
+              <TextMalet
+                style={[
+                  styles.proposalReceiptText,
+                  proposalDecision === 'applied' &&
+                    styles.proposalReceiptTextApplied,
+                ]}
+              >
+                {proposalDecision === 'applied'
+                  ? message.proposal.appliedLabel
+                  : message.proposal.dismissedLabel}
+              </TextMalet>
+            </View>
+          )}
         </View>
       ) : null}
 
@@ -362,6 +496,10 @@ const styles = StyleSheet.create({
     borderColor: '#18181b',
     backgroundColor: '#18181b',
   },
+  stepDotError: {
+    borderColor: '#dc2626',
+    backgroundColor: '#fef2f2',
+  },
   stepLine: {
     flex: 1,
     width: 1,
@@ -384,6 +522,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 16,
   },
+  stepLabelError: {
+    color: '#b91c1c',
+  },
   stepKind: {
     color: '#a1a1aa',
     fontFamily: 'monospace',
@@ -397,6 +538,77 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 14,
   },
+  stepDetailError: {
+    color: '#b91c1c',
+  },
+  stepResult: {
+    marginTop: 7,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ececef',
+    borderRadius: 10,
+    backgroundColor: '#fafafa',
+  },
+  stepResultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+  },
+  stepResultRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: '#ececef',
+  },
+  stepResultLabel: {
+    flex: 1,
+    color: '#71717a',
+    fontSize: 10.5,
+  },
+  stepResultValue: {
+    maxWidth: '58%',
+    color: '#18181b',
+    fontSize: 10.5,
+    fontWeight: '600',
+    textAlign: 'right',
+  },
+  stepResultValueMuted: {
+    color: '#a1a1aa',
+    fontWeight: '500',
+  },
+  stepResultValuePositive: {
+    color: '#15803d',
+  },
+  stepResultValueWarning: {
+    color: '#b45309',
+  },
+  stepChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 5,
+    padding: 8,
+  },
+  stepChip: {
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 999,
+    backgroundColor: '#ffffff',
+  },
+  stepChipText: {
+    color: '#3f3f46',
+    fontSize: 9.5,
+  },
+  stepNote: {
+    paddingHorizontal: 9,
+    paddingTop: 2,
+    paddingBottom: 7,
+    color: '#a1a1aa',
+    fontSize: 9.5,
+    lineHeight: 13,
+  },
   stepShimmer: {
     marginTop: 3,
     width: '72%',
@@ -406,6 +618,75 @@ const styles = StyleSheet.create({
     color: '#b4b4bb',
     fontFamily: 'monospace',
     fontSize: 8.5,
+  },
+  proposal: {
+    marginTop: 12,
+    padding: 13,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 14,
+    backgroundColor: '#fafafa',
+  },
+  proposalTitle: {
+    color: '#18181b',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: -0.1,
+  },
+  proposalDetail: {
+    marginTop: 4,
+    color: '#71717a',
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  proposalActions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  proposalCancel: {
+    flex: 1,
+    minHeight: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#dedee2',
+    borderRadius: 10,
+    backgroundColor: '#ffffff',
+  },
+  proposalCancelText: {
+    color: '#52525b',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  proposalConfirm: {
+    flex: 1,
+    minHeight: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderRadius: 10,
+    backgroundColor: '#18181b',
+  },
+  proposalConfirmText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  proposalReceipt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 10,
+  },
+  proposalReceiptText: {
+    color: '#71717a',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  proposalReceiptTextApplied: {
+    color: '#15803d',
   },
   actions: {
     flexDirection: 'row',

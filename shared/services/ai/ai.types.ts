@@ -5,8 +5,21 @@
 // Roles de mensaje soportados por el API
 export type MessageRole = 'user' | 'assistant' | 'system';
 
-export type AgentStepKind = 'thinking' | 'tool' | 'context';
+export type AgentStepKind = 'thinking' | 'tool' | 'context' | 'action';
 export type AgentStepStatus = 'pending' | 'running' | 'done' | 'error';
+
+export interface AgentStepResultRow {
+  label: string;
+  value: string;
+  tone?: 'default' | 'muted' | 'positive' | 'warning';
+}
+
+/** Resultado compacto que puede mostrar una tool o una fase de contexto. */
+export interface AgentStepResult {
+  rows?: AgentStepResultRow[];
+  chips?: string[];
+  note?: string;
+}
 
 /** Fase visible de una ejecución del agente (pensar, consultar tools, etc.). */
 export interface AgentStep {
@@ -16,6 +29,18 @@ export interface AgentStep {
   detail?: string;
   status: AgentStepStatus;
   durationMs?: number;
+  result?: AgentStepResult;
+}
+
+/** Propuesta de acción que el agente deja al usuario para confirmar o descartar. */
+export interface AgentProposal {
+  id: string;
+  title: string;
+  detail: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  appliedLabel: string;
+  dismissedLabel: string;
 }
 
 // Mensaje individual en la conversación
@@ -27,14 +52,15 @@ export interface ChatMessage {
     status?: 'sending' | 'sent' | 'error';
     steps?: AgentStep[];
     isRunning?: boolean;
+    proposal?: AgentProposal;
 }
 
 // Request al API
 export interface AIChatRequest {
-    messages: Array<{
+    messages: {
         role: MessageRole;
         content: string;
-    }>;
+    }[];
     model?: string;
     maxTokens?: number;
     temperature?: number;
