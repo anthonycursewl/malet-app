@@ -2,6 +2,7 @@ import { memo } from "react";
 import { TouchableOpacity } from "react-native";
 import { getUserVerification } from "@/shared/constants/VERIFICATION_DETAILS";
 import IconVerified from "@/svgs/common/IconVerified";
+import IconVerifiedAI from "@/svgs/common/IconVerifiedAI";
 import IconVerifiedBusinessColor from "@/svgs/common/IconVerifiedBusinessColor";
 import IconVerifiedPremium from "@/svgs/common/IconVerifiedPremium";
 
@@ -35,6 +36,8 @@ const VerificationBadge = memo(({ user, size = 20, onPress }: VerificationBadgeP
     const icon =
         verification.type === 'malet-business-verification' ? (
             <IconVerifiedBusinessColor width={size} height={size} />
+        ) : verification.type === 'malet-ai-verification' ? (
+            <IconVerifiedAI width={size} height={size} />
         ) : verification.type === 'malet-main-verification' ? (
             <IconVerifiedPremium width={size} height={size} />
         ) : (
