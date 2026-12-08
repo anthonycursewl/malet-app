@@ -1,4 +1,5 @@
 import { appAlert } from '@/shared/services/alerts/appAlert';
+import { InputField } from '@/components/AddWallet/InputField';
 import Button from "@/components/Button/Button";
 import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalOptions from "@/components/shared/ModalOptions";
@@ -13,7 +14,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StatusBar,
    StyleSheet,
-   TextInput,
    TouchableOpacity,
    View,
    ScrollView, } from "react-native";
@@ -243,18 +243,14 @@ export default function TagsPage() {
         <View style={styles.modalContent}>
           <TextMalet style={styles.modalTitle}>{title}</TextMalet>
 
-          <View style={styles.modalField}>
-            <TextMalet style={styles.modalLabel}>{t('nameLabel')}</TextMalet>
-            <TextInput
-              autoCapitalize="none"
-              autoFocus
-              placeholder={t('namePlaceholder')}
-              value={tagName}
-              onChangeText={(v) => setTagName(v.toLowerCase())}
-              style={styles.modalInput}
-              placeholderTextColor="#94a3b8"
-            />
-          </View>
+          <InputField
+            label={t('nameLabel')}
+            placeholder={t('namePlaceholder')}
+            value={tagName}
+            onChangeText={(v) => setTagName(v.toLowerCase())}
+            autoCapitalize="none"
+            autoFocus
+          />
 
           <View style={styles.modalField}>
             <TextMalet style={styles.modalLabel}>{t('colorsLabel')}</TextMalet>
@@ -440,7 +436,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#f8fafc',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -542,7 +537,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#f8fafc',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -608,15 +602,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#64748b',
     marginBottom: 8,
-  },
-  modalInput: {
-    backgroundColor: '#f8fafc',
-    borderRadius: 14,
-    padding: 14,
-    fontSize: 16,
-    color: '#0f172a',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
   },
   colorGrid: {
     flexDirection: 'row',

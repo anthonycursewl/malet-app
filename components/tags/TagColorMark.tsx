@@ -1,8 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-const OPACITIES = [0.32, 0.55, 0.32, 0.55, 1, 0.55, 0.32, 0.55, 0.32];
-
 /** Marca de color 3×3: un cuadrado compuesto por cuadros pequeños. */
 export default function TagColorMark({
   color,
@@ -18,13 +16,7 @@ export default function TagColorMark({
           {[0, 1, 2].map((column) => (
             <View
               key={column}
-              style={[
-                styles.cell,
-                {
-                  backgroundColor: color,
-                  opacity: OPACITIES[row * 3 + column],
-                },
-              ]}
+              style={[styles.cell, { backgroundColor: color }]}
             />
           ))}
         </View>
