@@ -2,6 +2,8 @@ import { memo } from "react";
 import { TouchableOpacity } from "react-native";
 import { getUserVerification } from "@/shared/constants/VERIFICATION_DETAILS";
 import IconVerified from "@/svgs/common/IconVerified";
+import IconVerifiedBusinessColor from "@/svgs/common/IconVerifiedBusinessColor";
+import IconVerifiedPremium from "@/svgs/common/IconVerifiedPremium";
 
 interface VerificationBadgeProps {
     /** Usuario (o cualquier objeto con `verified` y `verification_type`) */
@@ -30,7 +32,14 @@ const VerificationBadge = memo(({ user, size = 20, onPress }: VerificationBadgeP
 
     if (!verification) return null;
 
-    const icon = <IconVerified width={size} height={size} fill={verification.color} />;
+    const icon =
+        verification.type === 'malet-business-verification' ? (
+            <IconVerifiedBusinessColor width={size} height={size} />
+        ) : verification.type === 'malet-main-verification' ? (
+            <IconVerifiedPremium width={size} height={size} />
+        ) : (
+            <IconVerified width={size} height={size} fill={verification.color} />
+        );
 
     if (!onPress) return icon;
 
