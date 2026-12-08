@@ -4,7 +4,7 @@ import Button from "@/components/Button/Button";
 import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalOptions from "@/components/shared/ModalOptions";
 import TagColorMark from "@/components/tags/TagColorMark";
-import TagPaletteBar from "@/components/tags/TagPaletteBar";
+import TagPreview from "@/components/tags/TagPreview";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { TransactionTag } from "@/shared/entities/TagItem";
 import { useTagStore } from "@/shared/stores/useTagStore";
@@ -122,27 +122,16 @@ export default function TagsPage() {
     setIsEditModalVisible(true);
   }, []);
 
-  const renderPaletteGradient = (color?: string, palette?: string[]) => {
-    if (!palette || palette.length === 0) return null;
-    return (
-      <TagPaletteBar colors={[color || palette[0], ...palette]} width={54} height={6} />
-    );
-  };
-
   const renderTag = useCallback(({ item }: { item: TransactionTag }) => {
     const displayName = item.name.startsWith('#') ? item.name.toLowerCase() : '#' + item.name.toLowerCase();
     return (
       <View style={styles.tagRow}>
-        <View style={styles.tagInfo}>
-          <TagColorMark color={item.color || '#999'} size={18} />
-          <View style={{ flex: 1 }}>
-            <TextMalet style={styles.tagName}>{displayName}</TextMalet>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
-              <TextMalet style={styles.tagSlug}>{item.slug}</TextMalet>
-              {renderPaletteGradient(item.color, item.palette)}
-            </View>
-          </View>
-        </View>
+        <TagPreview
+          name={item.name}
+          color={item.color}
+          palette={item.palette}
+          slug={item.slug}
+        />
         <View style={styles.tagActions}>
           <TouchableOpacity
             onPress={() => openEdit(item)}
@@ -262,25 +251,15 @@ export default function TagsPage() {
             )}
           </View>
 
-          {/* Preview */}
+          {/* Preview: misma composición que una etiqueta real. */}
           <View style={styles.previewRow}>
             <TextMalet style={styles.modalLabel}>{t('preview')}</TextMalet>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={[styles.previewChip, { backgroundColor: tagColor + '20', borderColor: tagColor }]}>
-                <TextMalet
-                  style={{
-                    color: tagColor,
-                    fontWeight: '600',
-                    fontSize: 13,
-                    fontFamily: 'monospace',
-                  }}
-                >
-                  {tagName.startsWith('#') ? tagName : '#' + (tagName || t('example'))}
-                </TextMalet>
-              </View>
-              {tagPalette.length > 0 && (
-                <TagPaletteBar colors={[tagColor, ...tagPalette]} width={72} height={6} />
-              )}
+            <View style={styles.tagRow}>
+              <TagPreview
+                name={tagName || t('example')}
+                color={tagColor}
+                palette={tagPalette}
+              />
             </View>
           </View>
 
