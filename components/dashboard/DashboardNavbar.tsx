@@ -1,11 +1,22 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { ArrowLeftRight, FileText, Plus, ShoppingCart } from 'lucide-react-native';
-import { memo } from 'react';
+import {
+    ArrowLeftRight,
+    Bot,
+    Calculator,
+    ChevronUp,
+    FileText,
+    Plus,
+    Repeat2,
+    ShoppingCart,
+    Tags,
+} from 'lucide-react-native';
+import { memo, useState } from 'react';
 import type { RefObject } from 'react';
 import {
     Image,
+    Modal,
     Platform,
     StyleSheet,
     TouchableOpacity,
@@ -13,6 +24,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 
 type GlassModule = typeof import('expo-glass-effect');
@@ -36,25 +48,14 @@ if (Platform.OS === 'ios') {
 
 interface NavItem {
     key: string;
-    route: string;
+    route?: string;
     icon?: typeof ArrowLeftRight;
 }
 
 const ITEMS: NavItem[] = [
     {
-        key: 'transactions',
-        route: '/wallet/transactions/getAllTransaction',
-        icon: ArrowLeftRight,
-    },
-    {
-        key: 'notes',
-        route: '/notes',
-        icon: FileText,
-    },
-    {
-        key: 'create',
-        route: '/wallet/add',
-        icon: Plus,
+        key: 'more',
+        icon: ChevronUp,
     },
     {
         key: 'sales',
@@ -62,8 +63,46 @@ const ITEMS: NavItem[] = [
         icon: ShoppingCart,
     },
     {
+        key: 'create',
+        route: '/wallet/add',
+        icon: Plus,
+    },
+    {
+        key: 'transactions',
+        route: '/wallet/transactions/getAllTransaction',
+        icon: ArrowLeftRight,
+    },
+    {
         key: 'profile',
         route: '/profile',
+    },
+];
+
+const MORE_ITEMS: NavItem[] = [
+    {
+        key: 'notes',
+        route: '/notes',
+        icon: FileText,
+    },
+    {
+        key: 'subscriptions',
+        route: '/subscriptions',
+        icon: Repeat2,
+    },
+    {
+        key: 'tags',
+        route: '/tags',
+        icon: Tags,
+    },
+    {
+        key: 'ai',
+        route: '/ai',
+        icon: Bot,
+    },
+    {
+        key: 'calculator',
+        route: '/calculator',
+        icon: Calculator,
     },
 ];
 
@@ -82,13 +121,16 @@ const DashboardNavbar = memo(function DashboardNavbar({
     const { t } = useTranslation('dashboard');
     const insets = useSafeAreaInsets();
     const user = useAuthStore((s) => s.user);
+    const [moreOpen, setMoreOpen] = useState(false);
     const NativeGlassView =
         canUseNativeGlass && glassModule ? glassModule.GlassView : null;
+    const navbarBottom = Math.max(insets.bottom, 10) + 8;
 
     return (
+        <>
         <View
             pointerEvents="box-none"
-            style={[styles.wrapper, { bottom: Math.max(insets.bottom, 10) + 8 }]}
+            style={[styles.wrapper, { bottom: navbarBottom }]}
         >
             <View style={styles.shadow}>
                 <View
@@ -173,9 +215,15 @@ const DashboardNavbar = memo(function DashboardNavbar({
                                         t(`nav.${item.key}`)
                                     }
                                     accessibilityRole="button"
-                                    onPress={() =>
-                                        router.push(item.route as any)
-                                    }
+                                    onPress={() => {
+                                        if (item.key === 'more') {
+                                            setMoreOpen(true);
+                                            return;
+                                        }
+                                        if (item.route) {
+                                            router.push(item.route as any);
+                                        }
+                                    }}
                                 >
                                     {isCreate ? (
                                         <View style={styles.createButton}>
@@ -218,6 +266,68 @@ const DashboardNavbar = memo(function DashboardNavbar({
                 </View>
             </View>
         </View>
+
+        <Modal
+            visible={moreOpen}
+            transparent
+            animationType="fade"
+            statusBarTranslucent
+            onRequestClose={() => setMoreOpen(false)}
+        >
+            <View style={styles.moreOverlay}>
+                <TouchableOpacity
+                    style={StyleSheet.absoluteFill}
+                    activeOpacity={1}
+                    onPress={() => setMoreOpen(false)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('nav.closeMore')}
+                />
+
+                <View
+                    style={[
+                        styles.moreMenu,
+                        { bottom: navbarBottom + 72 },
+                    ]}
+                    accessibilityViewIsModal
+                >
+                    <TextMalet style={styles.moreTitle}>
+                        {t('nav.moreTitle')}
+                    </TextMalet>
+                    <View style={styles.moreGrid}>
+                        {MORE_ITEMS.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <TouchableOpacity
+                                    key={item.key}
+                                    style={styles.moreItem}
+                                    activeOpacity={0.75}
+                                    onPress={() => {
+                                        setMoreOpen(false);
+                                        if (item.route) {
+                                            router.push(item.route as any);
+                                        }
+                                    }}
+                                >
+                                    <View style={styles.moreIcon}>
+                                        {Icon ? (
+                                            <Icon
+                                                size={17}
+                                                color="#3f3f46"
+                                                strokeWidth={1.9}
+                                            />
+                                        ) : null}
+                                    </View>
+                                    <TextMalet style={styles.moreLabel}>
+                                        {t(`nav.${item.key}`)}
+                                    </TextMalet>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
+                </View>
+            </View>
+        </Modal>
+        </>
     );
 });
 
@@ -308,5 +418,65 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.24,
         shadowRadius: 8,
         elevation: 8,
+    },
+    moreOverlay: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: 'rgba(15, 23, 42, 0.12)',
+    },
+    moreMenu: {
+        position: 'absolute',
+        left: 16,
+        right: 16,
+        padding: 14,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.7)',
+        borderRadius: 22,
+        backgroundColor: 'rgba(255,255,255,0.97)',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: 0.18,
+        shadowRadius: 28,
+        elevation: 16,
+    },
+    moreTitle: {
+        marginBottom: 10,
+        color: '#71717a',
+        fontSize: 10.5,
+        fontWeight: '700',
+        letterSpacing: 0.7,
+        textTransform: 'uppercase',
+    },
+    moreGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+    },
+    moreItem: {
+        flexBasis: '48%',
+        flexGrow: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 9,
+        paddingHorizontal: 10,
+        paddingVertical: 10,
+        borderWidth: 1,
+        borderColor: '#ececef',
+        borderRadius: 12,
+        backgroundColor: '#ffffff',
+    },
+    moreIcon: {
+        width: 30,
+        height: 30,
+        borderRadius: 9,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#f4f4f5',
+    },
+    moreLabel: {
+        flexShrink: 1,
+        color: '#18181b',
+        fontSize: 12.5,
+        fontWeight: '600',
     },
 });

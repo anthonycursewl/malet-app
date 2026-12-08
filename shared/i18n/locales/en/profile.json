@@ -38,6 +38,10 @@
         "title": "Subscriptions",
         "subtitle": "Recurring payments and alerts"
       },
+      "tags": {
+        "title": "Tags",
+        "subtitle": "Organize your movements"
+      },
       "updates": {
         "title": "What's new",
         "subtitle": "Latest updates"

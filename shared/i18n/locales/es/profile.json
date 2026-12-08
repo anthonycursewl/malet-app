@@ -38,6 +38,10 @@
         "title": "Suscripciones",
         "subtitle": "Pagos recurrentes y avisos"
       },
+      "tags": {
+        "title": "Etiquetas",
+        "subtitle": "Organiza tus movimientos"
+      },
       "updates": {
         "title": "Novedades",
         "subtitle": "Últimas actualizaciones"

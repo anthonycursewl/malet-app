@@ -1,8 +1,10 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import LayoutAuthenticated from "@/components/Layout/LayoutAuthenticated";
 import UpdatesModal from "@/components/Modals/UpdatesModal/UpdatesModal";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import VerificationBadge from "@/components/shared/VerificationBadge";
-import { useAccountStore } from "@/shared/stores/useAccountStore";
+import {
+  useAccountStore } from "@/shared/stores/useAccountStore";
 import { useAuthStore } from "@/shared/stores/useAuthStore";
 import { useWalletStore } from "@/shared/stores/useWalletStore";
 import { useNotesPrefetch } from "@/shared/hooks/useNotesPrefetch";
@@ -12,17 +14,19 @@ import { Feather } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import React, { useCallback, useMemo, useState } from "react";
+import React,
+  { useCallback,
+  useMemo,
+  useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
     ActivityIndicator,
-    Alert,
-    Image,
-    ScrollView,
-    StyleSheet,
-    TouchableOpacity,
-    View,
-} from "react-native";
+  Image,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View
+} from 'react-native';
 
 type OptionTone = "default" | "danger";
 
@@ -102,7 +106,7 @@ export default function ProfileView() {
     }, [logout, logoutAccount, logoutWallet]);
 
     const handleLogout = useCallback(() => {
-        Alert.alert(t('index.logoutAlert.title'), t('index.logoutAlert.message'), [
+        appAlert.alert(t('index.logoutAlert.title'), t('index.logoutAlert.message'), [
             { text: t('index.logoutAlert.cancel'), style: "cancel" },
             {
                 text: t('index.logoutAlert.confirm'),
@@ -175,6 +179,13 @@ export default function ProfileView() {
                 title: t('index.options.subscriptions.title'),
                 subtitle: t('index.options.subscriptions.subtitle'),
                 onPress: () => router.push("/subscriptions" as any),
+            },
+            {
+                id: "tags",
+                icon: "tag" as const,
+                title: t('index.options.tags.title'),
+                subtitle: t('index.options.tags.subtitle'),
+                onPress: () => router.push("/tags" as any),
             },
             {
                 id: "updates",

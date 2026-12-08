@@ -14,7 +14,14 @@
     "notes": "Abrir notas",
     "create": "Crear nueva transacción",
     "sales": "Abrir Malet Sales",
-    "profile": "Abrir perfil"
+    "profile": "Abrir perfil",
+    "more": "Más opciones",
+    "closeMore": "Cerrar más opciones",
+    "moreTitle": "Más opciones",
+    "subscriptions": "Suscripciones",
+    "tags": "Etiquetas",
+    "ai": "Malet AI",
+    "calculator": "Calculadora"
   },
   "balance": {
     "general": "General"

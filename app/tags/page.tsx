@@ -1,6 +1,9 @@
+import { appAlert } from '@/shared/services/alerts/appAlert';
 import Button from "@/components/Button/Button";
 import { SkeletonBlock, SkeletonShimmer } from "@/components/cuaderno/Skeletons";
 import ModalOptions from "@/components/shared/ModalOptions";
+import TagColorMark from "@/components/tags/TagColorMark";
+import TagPaletteBar from "@/components/tags/TagPaletteBar";
 import TextMalet from "@/components/TextMalet/TextMalet";
 import { TransactionTag } from "@/shared/entities/TagItem";
 import { useTagStore } from "@/shared/stores/useTagStore";
@@ -8,15 +11,12 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-   Alert,
-   StatusBar,
+import { StatusBar,
    StyleSheet,
    TextInput,
    TouchableOpacity,
    View,
-   ScrollView,
-} from "react-native";
+   ScrollView, } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -80,7 +80,7 @@ export default function TagsPage() {
       setNewTagPalette([]);
       setIsCreateModalVisible(false);
     } catch (e: any) {
-      Alert.alert('Error', e.message || t('createError'));
+      appAlert.alert('Error', e.message || t('createError'));
     }
   }, [newTagName, newTagColor, newTagPalette, addTag, t]);
 
@@ -100,7 +100,7 @@ export default function TagsPage() {
   }, [editingTag, editTagName, editTagColor, editTagPalette, updateTag]);
 
   const handleDelete = useCallback((tag: TransactionTag) => {
-    Alert.alert(
+    appAlert.alert(
       t('deleteTitle'),
       t('deleteMessage', { name: tag.name }),
       [
@@ -122,14 +122,10 @@ export default function TagsPage() {
     setIsEditModalVisible(true);
   }, []);
 
-  const renderPaletteDots = (palette?: string[]) => {
+  const renderPaletteGradient = (color?: string, palette?: string[]) => {
     if (!palette || palette.length === 0) return null;
     return (
-      <View style={styles.paletteDots}>
-        {palette.map((c, i) => (
-          <View key={i} style={[styles.paletteDotSmall, { backgroundColor: c }]} />
-        ))}
-      </View>
+      <TagPaletteBar colors={[color || palette[0], ...palette]} width={54} height={6} />
     );
   };
 
@@ -138,12 +134,12 @@ export default function TagsPage() {
     return (
       <View style={styles.tagRow}>
         <View style={styles.tagInfo}>
-          <View style={[styles.tagColorDot, { backgroundColor: item.color || '#999' }]} />
+          <TagColorMark color={item.color || '#999'} size={18} />
           <View style={{ flex: 1 }}>
             <TextMalet style={styles.tagName}>{displayName}</TextMalet>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
               <TextMalet style={styles.tagSlug}>{item.slug}</TextMalet>
-              {renderPaletteDots(item.palette)}
+              {renderPaletteGradient(item.color, item.palette)}
             </View>
           </View>
         </View>
@@ -184,11 +180,15 @@ export default function TagsPage() {
             onPress={() => onSelect(c)}
             style={[
               styles.colorOption,
-              { backgroundColor: c },
               selected === c && styles.colorOptionSelected,
             ]}
           >
-            {selected === c && <MaterialIcons name="check" size={16} color="#fff" />}
+            <TagColorMark color={c} size={28} />
+            {selected === c && (
+              <View style={styles.colorOptionBadge}>
+                <MaterialIcons name="check" size={10} color="#fff" />
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -208,10 +208,11 @@ export default function TagsPage() {
               onPress={() => onTogglePalette(c)}
               style={[
                 styles.colorOption,
-                { backgroundColor: c, opacity: (!isInPalette && palette.length >= MAX_PALETTE_SIZE) ? 0.3 : 1 },
+                { opacity: (!isInPalette && palette.length >= MAX_PALETTE_SIZE) ? 0.3 : 1 },
                 isInPalette && styles.colorOptionPalette,
               ]}
             >
+              <TagColorMark color={c} size={28} />
               {isInPalette && (
                 <View style={styles.paletteIndex}>
                   <TextMalet style={styles.paletteIndexText}>{palette.indexOf(c) + 1}</TextMalet>
@@ -270,16 +271,19 @@ export default function TagsPage() {
             <TextMalet style={styles.modalLabel}>{t('preview')}</TextMalet>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={[styles.previewChip, { backgroundColor: tagColor + '20', borderColor: tagColor }]}>
-                <TextMalet style={{ color: tagColor, fontWeight: '600', fontSize: 13 }}>
+                <TextMalet
+                  style={{
+                    color: tagColor,
+                    fontWeight: '600',
+                    fontSize: 13,
+                    fontFamily: 'monospace',
+                  }}
+                >
                   {tagName.startsWith('#') ? tagName : '#' + (tagName || t('example'))}
                 </TextMalet>
               </View>
               {tagPalette.length > 0 && (
-                <View style={styles.paletteDots}>
-                  {tagPalette.map((c, i) => (
-                    <View key={i} style={[styles.paletteDotSmall, { backgroundColor: c }]} />
-                  ))}
-                </View>
+                <TagPaletteBar colors={[tagColor, ...tagPalette]} width={72} height={6} />
               )}
             </View>
           </View>
@@ -509,14 +513,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 14,
   },
-  tagColorDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
   tagName: {
-    fontSize: 16,
+    fontFamily: 'monospace',
+    fontSize: 15,
     fontWeight: '600',
+    letterSpacing: -0.3,
     color: '#0f172a',
   },
   tagSlug: {
@@ -530,7 +531,7 @@ const styles = StyleSheet.create({
   paletteDotSmall: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 1.5,
   },
   tagActions: {
     flexDirection: 'row',
@@ -623,24 +624,33 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   colorOption: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    backgroundColor: '#ffffff',
     justifyContent: 'center',
     alignItems: 'center',
   },
   colorOptionSelected: {
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: '#0f172a',
   },
   colorOptionPalette: {
     borderWidth: 2,
-    borderColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 4,
+    borderColor: '#0f172a',
+  },
+  colorOptionBadge: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0f172a',
   },
   paletteHint: {
     fontSize: 12,
@@ -650,13 +660,14 @@ const styles = StyleSheet.create({
   paletteIndex: {
     width: 18,
     height: 18,
-    borderRadius: 9,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 4,
+    backgroundColor: 'rgba(0,0,0,0.55)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   paletteIndexText: {
     color: '#fff',
+    fontFamily: 'monospace',
     fontSize: 10,
     fontWeight: '700',
   },
@@ -666,8 +677,8 @@ const styles = StyleSheet.create({
   previewChip: {
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
 });
