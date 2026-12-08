@@ -1,3 +1,7 @@
+import {
+  SkeletonBlock,
+  SkeletonShimmer,
+} from '@/components/cuaderno/Skeletons';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import * as Clipboard from 'expo-clipboard';
 import { Feather } from '@expo/vector-icons';
@@ -159,57 +163,122 @@ export default function HarnessMessage({
 
   return (
     <View style={styles.agentRow}>
-      <View style={styles.agentBody}>
-        <Markdown style={markdownStyles}>{message.text}</Markdown>
-      </View>
+      {message.steps && message.steps.length > 0 ? (
+        <View style={styles.timeline}>
+          {message.steps.map((step, index) => {
+            const running = step.status === 'running';
+            const done = step.status === 'done';
+            const pending = step.status === 'pending';
+            const last = index === message.steps!.length - 1;
 
-      <View style={styles.actions}>
-        <TouchableOpacity
-          style={styles.action}
-          onPress={() => void handleCopy()}
-          activeOpacity={0.65}
-          accessibilityRole="button"
-          accessibilityLabel={copied ? 'Copiado' : 'Copiar respuesta'}
-        >
-          <Feather
-            name={copied ? 'check' : 'copy'}
-            size={12}
-            color={copied ? '#15803d' : '#a1a1aa'}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.action,
-            feedback === 'like' && styles.actionPositive,
-          ]}
-          onPress={() => handleFeedback('like')}
-          activeOpacity={0.65}
-          accessibilityRole="button"
-          accessibilityLabel="Respuesta útil"
-        >
-          <Feather
-            name="thumbs-up"
-            size={12}
-            color={feedback === 'like' ? '#15803d' : '#a1a1aa'}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.action,
-            feedback === 'dislike' && styles.actionNegative,
-          ]}
-          onPress={() => handleFeedback('dislike')}
-          activeOpacity={0.65}
-          accessibilityRole="button"
-          accessibilityLabel="Respuesta poco útil"
-        >
-          <Feather
-            name="thumbs-down"
-            size={12}
-            color={feedback === 'dislike' ? '#b91c1c' : '#a1a1aa'}
-          />
-        </TouchableOpacity>
-      </View>
+            return (
+              <View
+                key={step.id}
+                style={[styles.stepRow, pending && styles.stepPending]}
+              >
+                <View style={styles.stepRail}>
+                  <View
+                    style={[
+                      styles.stepDot,
+                      running && styles.stepDotRunning,
+                      done && styles.stepDotDone,
+                    ]}
+                  >
+                    {done ? (
+                      <Feather name="check" size={8} color="#ffffff" />
+                    ) : null}
+                  </View>
+                  {!last ? <View style={styles.stepLine} /> : null}
+                </View>
+
+                <View style={styles.stepBody}>
+                  <View style={styles.stepHeader}>
+                    <TextMalet style={styles.stepLabel}>
+                      {step.label}
+                    </TextMalet>
+                    {step.kind === 'tool' ? (
+                      <TextMalet style={styles.stepKind}>TOOL</TextMalet>
+                    ) : step.kind === 'context' ? (
+                      <TextMalet style={styles.stepKind}>CTX</TextMalet>
+                    ) : null}
+                  </View>
+                  {running ? (
+                    <SkeletonShimmer style={styles.stepShimmer}>
+                      <SkeletonBlock h={4} w="68%" r={2} />
+                    </SkeletonShimmer>
+                  ) : step.detail && !pending ? (
+                    <TextMalet style={styles.stepDetail}>
+                      {step.detail}
+                    </TextMalet>
+                  ) : null}
+                </View>
+
+                {done && step.durationMs ? (
+                  <TextMalet style={styles.stepDuration}>
+                    {(step.durationMs / 1000).toFixed(1)}s
+                  </TextMalet>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {message.text ? (
+        <View style={styles.agentBody}>
+          <Markdown style={markdownStyles}>{message.text}</Markdown>
+        </View>
+      ) : null}
+
+      {message.text && !message.isRunning ? (
+        <View style={styles.actions}>
+          <TouchableOpacity
+            style={styles.action}
+            onPress={() => void handleCopy()}
+            activeOpacity={0.65}
+            accessibilityRole="button"
+            accessibilityLabel={copied ? 'Copiado' : 'Copiar respuesta'}
+          >
+            <Feather
+              name={copied ? 'check' : 'copy'}
+              size={12}
+              color={copied ? '#15803d' : '#a1a1aa'}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.action,
+              feedback === 'like' && styles.actionPositive,
+            ]}
+            onPress={() => handleFeedback('like')}
+            activeOpacity={0.65}
+            accessibilityRole="button"
+            accessibilityLabel="Respuesta útil"
+          >
+            <Feather
+              name="thumbs-up"
+              size={12}
+              color={feedback === 'like' ? '#15803d' : '#a1a1aa'}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.action,
+              feedback === 'dislike' && styles.actionNegative,
+            ]}
+            onPress={() => handleFeedback('dislike')}
+            activeOpacity={0.65}
+            accessibilityRole="button"
+            accessibilityLabel="Respuesta poco útil"
+          >
+            <Feather
+              name="thumbs-down"
+              size={12}
+              color={feedback === 'dislike' ? '#b91c1c' : '#a1a1aa'}
+            />
+          </TouchableOpacity>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -255,6 +324,88 @@ const styles = StyleSheet.create({
   },
   agentBody: {
     paddingLeft: 0,
+  },
+  timeline: {
+    marginBottom: 14,
+    gap: 0,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+    minHeight: 34,
+  },
+  stepPending: {
+    opacity: 0.35,
+  },
+  stepRail: {
+    width: 13,
+    alignItems: 'center',
+    alignSelf: 'stretch',
+  },
+  stepDot: {
+    width: 13,
+    height: 13,
+    borderRadius: 4,
+    marginTop: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#d4d4d8',
+    backgroundColor: '#ffffff',
+  },
+  stepDotRunning: {
+    borderColor: '#18181b',
+    backgroundColor: '#f4f4f5',
+  },
+  stepDotDone: {
+    borderColor: '#18181b',
+    backgroundColor: '#18181b',
+  },
+  stepLine: {
+    flex: 1,
+    width: 1,
+    minHeight: 20,
+    backgroundColor: '#e4e4e7',
+  },
+  stepBody: {
+    flex: 1,
+    minWidth: 0,
+    paddingBottom: 9,
+  },
+  stepHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  stepLabel: {
+    color: '#3f3f46',
+    fontSize: 11.5,
+    fontWeight: '600',
+    lineHeight: 16,
+  },
+  stepKind: {
+    color: '#a1a1aa',
+    fontFamily: 'monospace',
+    fontSize: 8,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  stepDetail: {
+    marginTop: 1,
+    color: '#a1a1aa',
+    fontSize: 10,
+    lineHeight: 14,
+  },
+  stepShimmer: {
+    marginTop: 3,
+    width: '72%',
+  },
+  stepDuration: {
+    marginTop: 3,
+    color: '#b4b4bb',
+    fontFamily: 'monospace',
+    fontSize: 8.5,
   },
   actions: {
     flexDirection: 'row',

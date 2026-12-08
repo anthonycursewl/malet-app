@@ -3,6 +3,7 @@ import HarnessMessage from '@/components/malet-ai/HarnessMessage';
 import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAIChat } from '@/shared/hooks/useAIChat';
+import { useMockAgent } from '@/shared/hooks/useMockAgent';
 import {
   getAvailableModels,
   sendFeedback,
@@ -33,6 +34,7 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
+  Switch,
   TextInput,
   TouchableOpacity,
   View,
@@ -53,6 +55,7 @@ export default function AIAgentScreen() {
   const [modelOpen, setModelOpen] = React.useState(false);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [keyboardVisible, setKeyboardVisible] = React.useState(false);
+  const [mockMode, setMockMode] = React.useState(true);
   const [availableModels, setAvailableModels] = React.useState<string[]>([
     'gemini-2.5-flash',
   ]);
@@ -130,17 +133,40 @@ export default function AIAgentScreen() {
     [contextPrompt, model]
   );
 
-  const {
-    messages: aiMessages,
-    isLoading: isTyping,
-    error: aiError,
-    rateLimitCountdown,
-    isRateLimited,
-    canSendMessage,
-    sendMessage: sendAIMessage,
-    retryMessage,
-    clearMessages,
-  } = useAIChat({
+  const mockContext = useMemo(
+    () => ({
+      language: i18n.language.startsWith('en')
+        ? ('en' as const)
+        : ('es' as const),
+      userName: user?.name ?? null,
+      accountName: selectedAccount?.name ?? null,
+      balance: selectedAccount
+        ? `${selectedAccount.balance.toFixed(2)} ${selectedAccount.currency}`
+        : null,
+      accounts: accounts.length,
+      activeSubscriptions: activeSubscriptions.length,
+      upcoming: upcoming.map((item) => ({
+        name: item.name,
+        amount: item.amount,
+        currency: item.currency,
+        next_charge_date: item.next_charge_date,
+      })),
+      notes: notes.length,
+      tags: tags.length,
+    }),
+    [
+      accounts.length,
+      activeSubscriptions.length,
+      i18n.language,
+      notes.length,
+      selectedAccount,
+      tags.length,
+      upcoming,
+      user?.name,
+    ]
+  );
+
+  const aiChat = useAIChat({
     config: chatConfig,
     onError: (error) => {
       if (error.code === 'UNAUTHORIZED' || error.code === 'AI_AUTH_FAILED') {
@@ -153,6 +179,21 @@ export default function AIAgentScreen() {
     },
     onAuthError: () => router.back(),
   });
+
+  const mockAgent = useMockAgent(mockContext);
+  const chat = mockMode ? mockAgent : aiChat;
+
+  const {
+    messages: chatMessages,
+    isLoading: isTyping,
+    error: aiError,
+    rateLimitCountdown,
+    isRateLimited,
+    canSendMessage,
+    sendMessage: sendAIMessage,
+    retryMessage,
+    clearMessages,
+  } = chat;
 
   useEffect(() => {
     void getAllAccounts({ refresh: false });
@@ -208,14 +249,16 @@ export default function AIAgentScreen() {
 
   const messages = useMemo(
     () =>
-      aiMessages.map((message) => ({
+      chatMessages.map((message) => ({
         id: message.id,
         text: message.content,
         isUser: message.role === 'user',
         timestamp: message.timestamp,
         status: message.status,
+        steps: message.steps,
+        isRunning: message.isRunning,
       })),
-    [aiMessages]
+    [chatMessages]
   );
 
   const sendPrompt = useCallback(
@@ -234,6 +277,18 @@ export default function AIAgentScreen() {
 
   const handleFeedback = useCallback(
     async (messageId: string, type: 'like' | 'dislike') => {
+      if (mockMode) {
+        addToast({
+          type: 'success',
+          message:
+            type === 'like'
+              ? t('feedback.thanksLike')
+              : t('feedback.thanksReport'),
+          duration: 2200,
+        });
+        return;
+      }
+
       try {
         await sendFeedback(messageId, type);
         addToast({
@@ -250,7 +305,7 @@ export default function AIAgentScreen() {
         });
       }
     },
-    [addToast, t]
+    [addToast, mockMode, t]
   );
 
   const handleNewChat = useCallback(() => {
@@ -278,14 +333,14 @@ export default function AIAgentScreen() {
   );
 
   const renderFooter = useCallback(() => {
-    if (!isTyping) return null;
+    if (!isTyping || mockMode) return null;
     return (
       <View style={styles.thinking}>
         <ActivityIndicator size="small" color="#18181b" />
         <TextMalet style={styles.thinkingText}>{t('thinking')}</TextMalet>
       </View>
     );
-  }, [isTyping, t]);
+  }, [isTyping, mockMode, t]);
 
   return (
     <View style={styles.root}>
@@ -486,6 +541,24 @@ export default function AIAgentScreen() {
             <TextMalet style={styles.modelSheetTitle}>
               {t('settings.title')}
             </TextMalet>
+
+            <View style={styles.settingsToggleRow}>
+              <View style={styles.settingsToggleCopy}>
+                <TextMalet style={styles.settingsToggleTitle}>
+                  {t('settings.demo')}
+                </TextMalet>
+                <TextMalet style={styles.settingsToggleHint}>
+                  {t('settings.demoHint')}
+                </TextMalet>
+              </View>
+              <Switch
+                value={mockMode}
+                onValueChange={setMockMode}
+                trackColor={{ false: '#e4e4e7', true: '#18181b' }}
+                thumbColor="#ffffff"
+                ios_backgroundColor="#e4e4e7"
+              />
+            </View>
 
             <TextMalet style={styles.settingsSection}>
               {t('settings.model')}
@@ -833,6 +906,34 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
+  },
+  settingsToggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 12,
+    backgroundColor: '#fafafa',
+  },
+  settingsToggleCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  settingsToggleTitle: {
+    color: '#18181b',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  settingsToggleHint: {
+    marginTop: 2,
+    color: '#a1a1aa',
+    fontSize: 10.5,
+    lineHeight: 14,
   },
   settingsSection: {
     marginTop: 4,

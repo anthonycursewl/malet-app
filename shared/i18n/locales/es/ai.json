@@ -60,6 +60,8 @@
   "settings": {
     "title": "Configuración del agente",
     "model": "Modelo",
+    "demo": "Modo demo",
+    "demoHint": "Respuestas simuladas con fases y tools para construir la interfaz.",
     "newChat": "Nuevo chat"
   },
   "input": {

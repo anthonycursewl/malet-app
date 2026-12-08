@@ -5,6 +5,19 @@
 // Roles de mensaje soportados por el API
 export type MessageRole = 'user' | 'assistant' | 'system';
 
+export type AgentStepKind = 'thinking' | 'tool' | 'context';
+export type AgentStepStatus = 'pending' | 'running' | 'done' | 'error';
+
+/** Fase visible de una ejecución del agente (pensar, consultar tools, etc.). */
+export interface AgentStep {
+  id: string;
+  kind: AgentStepKind;
+  label: string;
+  detail?: string;
+  status: AgentStepStatus;
+  durationMs?: number;
+}
+
 // Mensaje individual en la conversación
 export interface ChatMessage {
     id: string;
@@ -12,6 +25,8 @@ export interface ChatMessage {
     content: string;
     timestamp: Date;
     status?: 'sending' | 'sent' | 'error';
+    steps?: AgentStep[];
+    isRunning?: boolean;
 }
 
 // Request al API

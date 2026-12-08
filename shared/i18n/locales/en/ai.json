@@ -60,6 +60,8 @@
   "settings": {
     "title": "Agent settings",
     "model": "Model",
+    "demo": "Demo mode",
+    "demoHint": "Simulated answers with phases and tools to build the interface.",
     "newChat": "New chat"
   },
   "input": {
