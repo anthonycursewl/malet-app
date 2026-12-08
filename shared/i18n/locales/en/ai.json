@@ -54,10 +54,19 @@
       "prompt": "Review my tags and suggest how to simplify or use them better."
     }
   },
+  "model": {
+    "title": "Model"
+  },
+  "settings": {
+    "title": "Agent settings",
+    "model": "Model",
+    "newChat": "New chat"
+  },
   "input": {
     "placeholder": "Ask, plan or request an action…",
     "wait": "Wait {{seconds}}s…",
-    "send": "Send message"
+    "send": "Send message",
+    "model": "Gemini 2.5 Flash"
   },
   "disclaimer": "Malet AI can make mistakes. Verify important data.",
   "rateLimit": {

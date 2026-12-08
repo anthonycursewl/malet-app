@@ -1,14 +1,19 @@
 import { appAlert } from '@/shared/services/alerts/appAlert';
 import HarnessMessage from '@/components/malet-ai/HarnessMessage';
+import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAIChat } from '@/shared/hooks/useAIChat';
-import { sendFeedback } from '@/shared/services/ai/ai.service';
+import {
+  getAvailableModels,
+  sendFeedback,
+} from '@/shared/services/ai/ai.service';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useNotesStore } from '@/shared/stores/useNotesStore';
 import { useSubscriptionsStore } from '@/shared/stores/useSubscriptionsStore';
 import { useTagStore } from '@/shared/stores/useTagStore';
 import { useToastStore } from '@/shared/stores/useToastStore';
+import IconAt from '@/svgs/dashboard/IconAt';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, {
@@ -21,6 +26,8 @@ import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -32,16 +39,23 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-type QuickAction = {
-  id: 'finance' | 'subscriptions' | 'notes' | 'tags';
-  title: string;
-  description: string;
-  prompt: string;
-};
+function formatModelName(value: string): string {
+  return value
+    .replace(/^gemini-/i, 'Gemini ')
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
 export default function AIAgentScreen() {
   const { t, i18n } = useTranslation('ai');
   const [inputText, setInputText] = React.useState('');
+  const [model, setModel] = React.useState('gemini-2.5-flash');
+  const [modelOpen, setModelOpen] = React.useState(false);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [keyboardVisible, setKeyboardVisible] = React.useState(false);
+  const [availableModels, setAvailableModels] = React.useState<string[]>([
+    'gemini-2.5-flash',
+  ]);
   const listRef = useRef<FlatList>(null);
   const addToast = useToastStore((state) => state.add);
 
@@ -109,18 +123,17 @@ export default function AIAgentScreen() {
   const chatConfig = useMemo(
     () => ({
       systemPrompt: contextPrompt,
-      model: 'gemini-2.5-flash',
+      model,
       maxTokens: 4096,
       temperature: 0.5,
     }),
-    [contextPrompt]
+    [contextPrompt, model]
   );
 
   const {
     messages: aiMessages,
     isLoading: isTyping,
     error: aiError,
-    isServiceAvailable,
     rateLimitCountdown,
     isRateLimited,
     canSendMessage,
@@ -155,6 +168,44 @@ export default function AIAgentScreen() {
     loadUpcoming,
   ]);
 
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getAvailableModels()
+      .then((response) => {
+        if (cancelled || !response?.models?.length) return;
+        setAvailableModels(response.models);
+        setModel((current) =>
+          response.models.includes(current)
+            ? current
+            : response.default || response.models[0]
+        );
+      })
+      .catch(() => {
+        // Fallback silencioso al modelo por defecto.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const messages = useMemo(
     () =>
       aiMessages.map((message) => ({
@@ -165,69 +216,6 @@ export default function AIAgentScreen() {
         status: message.status,
       })),
     [aiMessages]
-  );
-
-  const quickActions = useMemo<QuickAction[]>(
-    () => [
-      {
-        id: 'finance',
-        title: t('quick.finance.title'),
-        description: t('quick.finance.description'),
-        prompt: t('quick.finance.prompt'),
-      },
-      {
-        id: 'subscriptions',
-        title: t('quick.subscriptions.title'),
-        description: t('quick.subscriptions.description'),
-        prompt: t('quick.subscriptions.prompt'),
-      },
-      {
-        id: 'notes',
-        title: t('quick.notes.title'),
-        description: t('quick.notes.description'),
-        prompt: t('quick.notes.prompt'),
-      },
-      {
-        id: 'tags',
-        title: t('quick.tags.title'),
-        description: t('quick.tags.description'),
-        prompt: t('quick.tags.prompt'),
-      },
-    ],
-    [t]
-  );
-
-  const contextItems = useMemo(
-    () => [
-      {
-        key: 'balance',
-        label: t('context.balance'),
-        value: selectedAccount
-          ? `${selectedAccount.balance.toFixed(2)} ${selectedAccount.currency}`
-          : t('context.noAccount'),
-      },
-      {
-        key: 'subscriptions',
-        label: t('context.subscriptions'),
-        value: String(activeSubscriptions.length),
-      },
-      {
-        key: 'upcoming',
-        label: t('context.upcoming'),
-        value: String(upcoming.length),
-      },
-      {
-        key: 'notes',
-        label: t('context.notes'),
-        value: String(notes.length),
-      },
-      {
-        key: 'tags',
-        label: t('context.tags'),
-        value: String(tags.length),
-      },
-    ],
-    [activeSubscriptions.length, notes.length, selectedAccount, t, tags.length, upcoming.length]
   );
 
   const sendPrompt = useCallback(
@@ -243,13 +231,6 @@ export default function AIAgentScreen() {
   const handleSend = useCallback(() => {
     void sendPrompt(inputText);
   }, [inputText, sendPrompt]);
-
-  const handleQuickAction = useCallback(
-    (prompt: string) => {
-      void sendPrompt(prompt);
-    },
-    [sendPrompt]
-  );
 
   const handleFeedback = useCallback(
     async (messageId: string, type: 'like' | 'dislike') => {
@@ -308,72 +289,44 @@ export default function AIAgentScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar backgroundColor="#ffffff" barStyle="dark-content" />
+      <StatusBar backgroundColor="#efeff1" barStyle="dark-content" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.shell}>
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={16}
         >
           <View style={styles.header}>
             <TouchableOpacity
-              style={styles.headerButton}
+              style={styles.backButton}
               onPress={() => router.back()}
               accessibilityRole="button"
               accessibilityLabel={t('header.back')}
             >
-              <Feather name="arrow-left" size={18} color="#18181b" />
+              <Feather name="arrow-left" size={20} color="#18181b" />
             </TouchableOpacity>
 
-            <View style={styles.headerIdentity}>
-              <View style={styles.brandMark}>
-                <TextMalet style={styles.brandLetter}>M</TextMalet>
-              </View>
-              <View style={styles.headerText}>
-                <TextMalet style={styles.title}>{t('header.title')}</TextMalet>
-                <View style={styles.statusRow}>
-                  <View
-                    style={[
-                      styles.statusDot,
-                      isServiceAvailable
-                        ? styles.statusDotOnline
-                        : styles.statusDotOffline,
-                    ]}
-                  />
-                  <TextMalet style={styles.statusText}>
-                    {isServiceAvailable
-                      ? t('header.agentMeta')
-                      : t('header.offline')}
-                  </TextMalet>
-                </View>
-              </View>
+            <View style={styles.headerLogo}>
+              <IconAt width={25} height={25} fill="#111113" />
             </View>
 
             <TouchableOpacity
-              style={styles.headerButton}
-              onPress={handleNewChat}
+              style={styles.avatarButton}
+              onPress={() => setSettingsOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={t('header.newChat')}
+              accessibilityLabel={t('settings.title')}
             >
-              <Feather name="rotate-ccw" size={16} color="#52525b" />
+              <Image
+                source={
+                  user?.avatar_url
+                    ? { uri: user.avatar_url }
+                    : require('@/assets/images/placeholders/placeholder_avatar.png')
+                }
+                style={styles.avatar}
+              />
             </TouchableOpacity>
           </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.contextRow}
-            style={styles.contextScroll}
-          >
-            <TextMalet style={styles.contextHeading}>
-              {t('context.title')}
-            </TextMalet>
-            {contextItems.map((item) => (
-              <View key={item.key} style={styles.contextChip}>
-                <TextMalet style={styles.contextLabel}>{item.label}</TextMalet>
-                <TextMalet style={styles.contextValue}>{item.value}</TextMalet>
-              </View>
-            ))}
-          </ScrollView>
 
           {messages.length === 0 ? (
             <ScrollView
@@ -382,48 +335,9 @@ export default function AIAgentScreen() {
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
-              <TextMalet style={styles.eyebrow}>
-                {t('welcome.eyebrow')}
-              </TextMalet>
               <TextMalet style={styles.heroTitle}>
                 {t('welcome.title')}
               </TextMalet>
-              <TextMalet style={styles.heroText}>
-                {t('welcome.subtitle')}
-              </TextMalet>
-
-              <TextMalet style={styles.sectionLabel}>
-                {t('welcome.quickTitle')}
-              </TextMalet>
-              <View style={styles.quickGrid}>
-                {quickActions.map((action, index) => (
-                  <TouchableOpacity
-                    key={action.id}
-                    style={styles.quickCard}
-                    onPress={() => handleQuickAction(action.prompt)}
-                    activeOpacity={0.72}
-                    disabled={!canSendMessage}
-                    accessibilityRole="button"
-                  >
-                    <View style={styles.quickTop}>
-                      <TextMalet style={styles.quickIndex}>
-                        {String(index + 1).padStart(2, '0')}
-                      </TextMalet>
-                      <Feather
-                        name="arrow-up-right"
-                        size={12}
-                        color="#a1a1aa"
-                      />
-                    </View>
-                    <TextMalet style={styles.quickTitle}>
-                      {action.title}
-                    </TextMalet>
-                    <TextMalet style={styles.quickText}>
-                      {action.description}
-                    </TextMalet>
-                  </TouchableOpacity>
-                ))}
-              </View>
 
               <View style={styles.capabilityNote}>
                 <Feather name="database" size={12} color="#a1a1aa" />
@@ -458,7 +372,12 @@ export default function AIAgentScreen() {
             </View>
           ) : null}
 
-          <View style={styles.composerWrap}>
+          <View
+            style={[
+              styles.composerWrap,
+              keyboardVisible && styles.composerWrapKeyboard,
+            ]}
+          >
             <View style={styles.composer}>
               <TextInput
                 style={styles.input}
@@ -474,30 +393,153 @@ export default function AIAgentScreen() {
                 multiline
                 maxLength={2000}
               />
-              <TouchableOpacity
-                style={[
-                  styles.sendButton,
-                  (!inputText.trim() || !canSendMessage) &&
-                    styles.sendButtonDisabled,
-                ]}
-                onPress={handleSend}
-                disabled={!inputText.trim() || !canSendMessage}
-                activeOpacity={0.75}
-                accessibilityRole="button"
-                accessibilityLabel={t('input.send')}
-              >
-                <Feather
-                  name="arrow-up"
-                  size={17}
-                  color={
-                    inputText.trim() && canSendMessage ? '#ffffff' : '#a1a1aa'
-                  }
-                />
-              </TouchableOpacity>
+              <View style={styles.composerFooter}>
+                <TouchableOpacity
+                  style={styles.modelChip}
+                  onPress={() => setModelOpen(true)}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('model.title')}
+                >
+                  <View style={styles.modelDot} />
+                  <TextMalet style={styles.modelText}>
+                    {formatModelName(model)}
+                  </TextMalet>
+                  <Feather name="chevron-down" size={10} color="#52525b" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.sendButton,
+                    (!inputText.trim() || !canSendMessage) &&
+                      styles.sendButtonDisabled,
+                  ]}
+                  onPress={handleSend}
+                  disabled={!inputText.trim() || !canSendMessage}
+                  activeOpacity={0.75}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('input.send')}
+                >
+                  <Feather
+                    name="arrow-up"
+                    size={16}
+                    color={
+                      inputText.trim() && canSendMessage ? '#ffffff' : '#a1a1aa'
+                    }
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
-            <TextMalet style={styles.disclaimer}>{t('disclaimer')}</TextMalet>
           </View>
         </KeyboardAvoidingView>
+
+        <ModalOptions
+          visible={modelOpen}
+          onClose={() => setModelOpen(false)}
+          heightRatio={0.42}
+        >
+          <View style={styles.modelSheet}>
+            <TextMalet style={styles.modelSheetTitle}>
+              {t('model.title')}
+            </TextMalet>
+            {availableModels.map((item) => {
+              const selected = item === model;
+              return (
+                <TouchableOpacity
+                  key={item}
+                  style={[
+                    styles.modelOption,
+                    selected && styles.modelOptionActive,
+                  ]}
+                  onPress={() => {
+                    setModel(item);
+                    setModelOpen(false);
+                  }}
+                  activeOpacity={0.75}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                >
+                  <TextMalet
+                    style={[
+                      styles.modelOptionText,
+                      selected && styles.modelOptionTextActive,
+                    ]}
+                  >
+                    {formatModelName(item)}
+                  </TextMalet>
+                  {selected ? (
+                    <View style={styles.modelCheck}>
+                      <Feather name="check" size={12} color="#ffffff" />
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </ModalOptions>
+
+        <ModalOptions
+          visible={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          heightRatio={0.58}
+        >
+          <View style={styles.modelSheet}>
+            <TextMalet style={styles.modelSheetTitle}>
+              {t('settings.title')}
+            </TextMalet>
+
+            <TextMalet style={styles.settingsSection}>
+              {t('settings.model')}
+            </TextMalet>
+            {availableModels.map((item) => {
+              const selected = item === model;
+              return (
+                <TouchableOpacity
+                  key={`settings-${item}`}
+                  style={[
+                    styles.modelOption,
+                    selected && styles.modelOptionActive,
+                  ]}
+                  onPress={() => {
+                    setModel(item);
+                    setSettingsOpen(false);
+                  }}
+                  activeOpacity={0.75}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                >
+                  <TextMalet
+                    style={[
+                      styles.modelOptionText,
+                      selected && styles.modelOptionTextActive,
+                    ]}
+                  >
+                    {formatModelName(item)}
+                  </TextMalet>
+                  {selected ? (
+                    <View style={styles.modelCheck}>
+                      <Feather name="check" size={12} color="#ffffff" />
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+
+            <TouchableOpacity
+              style={styles.settingsAction}
+              onPress={() => {
+                setSettingsOpen(false);
+                handleNewChat();
+              }}
+              activeOpacity={0.7}
+            >
+              <Feather name="rotate-ccw" size={14} color="#52525b" />
+              <TextMalet style={styles.settingsActionText}>
+                {t('settings.newChat')}
+              </TextMalet>
+            </TouchableOpacity>
+          </View>
+        </ModalOptions>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -506,10 +548,24 @@ export default function AIAgentScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#fafafa',
+    backgroundColor: '#efeff1',
   },
   safe: {
     flex: 1,
+    padding: 7,
+  },
+  shell: {
+    flex: 1,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 26,
+    backgroundColor: '#ffffff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.14,
+    shadowRadius: 34,
+    elevation: 12,
   },
   flex: {
     flex: 1,
@@ -518,133 +574,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 6,
+    paddingTop: 14,
     paddingBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#ececef',
     backgroundColor: '#ffffff',
   },
-  headerButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+  backButton: {
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#ececef',
   },
-  headerIdentity: {
+  headerLogo: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    minWidth: 0,
   },
-  brandMark: {
-    width: 27,
-    height: 27,
-    borderRadius: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#111113',
+  avatarButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    overflow: 'hidden',
   },
-  brandLetter: {
-    color: '#ffffff',
-    fontFamily: 'monospace',
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 17,
-  },
-  headerText: {
-    alignItems: 'flex-start',
-    minWidth: 0,
-  },
-  title: {
-    color: '#0f172a',
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: -0.2,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 2,
-  },
-  statusDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-  },
-  statusDotOnline: {
-    backgroundColor: '#16a34a',
-  },
-  statusDotOffline: {
-    backgroundColor: '#d97706',
-  },
-  statusText: {
-    color: '#a1a1aa',
-    fontFamily: 'monospace',
-    fontSize: 9,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  contextScroll: {
-    flexGrow: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ececef',
-    backgroundColor: '#ffffff',
-  },
-  contextRow: {
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  contextHeading: {
-    marginRight: 2,
-    color: '#a1a1aa',
-    fontFamily: 'monospace',
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-  },
-  contextChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: '#ececef',
-    borderRadius: 8,
-    backgroundColor: '#fafafa',
-  },
-  contextLabel: {
-    color: '#a1a1aa',
-    fontSize: 10,
-    fontWeight: '500',
-  },
-  contextValue: {
-    color: '#18181b',
-    fontFamily: 'monospace',
-    fontSize: 10,
-    fontWeight: '600',
+  avatar: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#f4f4f5',
   },
   welcome: {
     paddingHorizontal: 20,
     paddingTop: 28,
     paddingBottom: 28,
-  },
-  eyebrow: {
-    color: '#a1a1aa',
-    fontFamily: 'monospace',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
   },
   heroTitle: {
     maxWidth: 320,
@@ -769,52 +730,175 @@ const styles = StyleSheet.create({
     color: '#b91c1c',
     fontSize: 11,
   },
+  followUps: {
+    marginHorizontal: 12,
+    marginBottom: 7,
+    padding: 7,
+    gap: 2,
+    borderWidth: 1,
+    borderColor: '#e8e8eb',
+    borderRadius: 14,
+    backgroundColor: '#ffffff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 9 },
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    elevation: 5,
+  },
+  followUpRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 35,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+  },
+  followUpText: {
+    flex: 1,
+    color: '#3f3f46',
+    fontSize: 12,
+    fontWeight: '500',
+  },
   composerWrap: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#ececef',
+    paddingHorizontal: 12,
+    paddingTop: 4,
+    paddingBottom: 8,
     backgroundColor: '#ffffff',
   },
+  composerWrapKeyboard: {
+    paddingBottom: 32,
+  },
   composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-    paddingLeft: 12,
-    paddingRight: 6,
-    paddingVertical: 6,
-    minHeight: 52,
+    paddingHorizontal: 13,
+    paddingTop: 10,
+    paddingBottom: 8,
     borderWidth: 1,
-    borderColor: '#e4e4e7',
-    borderRadius: 16,
-    backgroundColor: '#fafafa',
+    borderColor: '#dedee2',
+    borderRadius: 18,
+    backgroundColor: '#ffffff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    elevation: 4,
   },
   input: {
-    flex: 1,
+    minHeight: 43,
     maxHeight: 120,
-    paddingTop: 8,
+    paddingTop: 2,
     paddingBottom: 8,
     color: '#18181b',
     fontSize: 14,
     lineHeight: 20,
   },
-  sendButton: {
-    width: 36,
-    height: 36,
+  composerFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  modelChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 999,
+    backgroundColor: '#f4f4f5',
+  },
+  modelDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#18181b',
+  },
+  modelText: {
+    color: '#18181b',
+    fontFamily: 'monospace',
+    fontSize: 9,
+    fontWeight: '600',
+  },
+  modelSheet: {
+    paddingTop: 4,
+    paddingBottom: 10,
+    gap: 8,
+  },
+  modelSheetTitle: {
+    marginBottom: 8,
+    color: '#a1a1aa',
+    fontFamily: 'monospace',
+    fontSize: 9.5,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  settingsSection: {
+    marginTop: 4,
+    marginBottom: 6,
+    color: '#71717a',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  settingsAction: {
+    minHeight: 48,
+    marginTop: 8,
+    paddingHorizontal: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 12,
+    backgroundColor: '#ffffff',
+  },
+  settingsActionText: {
+    color: '#18181b',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  modelOption: {
+    minHeight: 48,
+    paddingHorizontal: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#e4e4e7',
+    borderRadius: 12,
+    backgroundColor: '#ffffff',
+  },
+  modelOptionActive: {
+    borderColor: '#18181b',
+    backgroundColor: '#fafafa',
+  },
+  modelOptionText: {
+    color: '#52525b',
+    fontSize: 13.5,
+    fontWeight: '500',
+  },
+  modelOptionTextActive: {
+    color: '#18181b',
+    fontWeight: '600',
+  },
+  modelCheck: {
+    width: 22,
+    height: 22,
     borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#18181b',
+  },
+  sendButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#18181b',
   },
   sendButtonDisabled: {
     backgroundColor: '#f1f1f2',
-  },
-  disclaimer: {
-    marginTop: 6,
-    color: '#b4b4bb',
-    fontSize: 9.5,
-    lineHeight: 13,
-    textAlign: 'center',
   },
 });

@@ -159,11 +159,6 @@ export default function HarnessMessage({
 
   return (
     <View style={styles.agentRow}>
-      <View style={styles.agentLabelRow}>
-        <View style={styles.agentDot} />
-        <TextMalet style={styles.agentLabel}>MALET AGENT</TextMalet>
-      </View>
-
       <View style={styles.agentBody}>
         <Markdown style={markdownStyles}>{message.text}</Markdown>
       </View>
@@ -226,17 +221,20 @@ const styles = StyleSheet.create({
   },
   userBubble: {
     maxWidth: '88%',
-    paddingHorizontal: 14,
+    paddingHorizontal: 15,
     paddingVertical: 10,
-    borderRadius: 16,
-    borderBottomRightRadius: 5,
-    backgroundColor: '#18181b',
+    borderWidth: 1,
+    borderColor: '#ececef',
+    borderRadius: 20,
+    borderBottomRightRadius: 6,
+    backgroundColor: '#f4f4f5',
   },
   userBubbleError: {
-    backgroundColor: '#7f1d1d',
+    borderColor: '#fecaca',
+    backgroundColor: '#fef2f2',
   },
   userText: {
-    color: '#ffffff',
+    color: '#18181b',
     fontSize: 14,
     lineHeight: 20,
   },
@@ -255,29 +253,8 @@ const styles = StyleSheet.create({
   agentRow: {
     marginBottom: 22,
   },
-  agentLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 7,
-  },
-  agentDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#18181b',
-  },
-  agentLabel: {
-    color: '#a1a1aa',
-    fontFamily: 'monospace',
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.9,
-  },
   agentBody: {
-    paddingLeft: 11,
-    borderLeftWidth: 1,
-    borderLeftColor: '#e4e4e7',
+    paddingLeft: 0,
   },
   actions: {
     flexDirection: 'row',
