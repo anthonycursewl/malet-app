@@ -164,7 +164,7 @@ export const CreateTagModal = ({
         </View>
 
         <TouchableOpacity
-          onPress={() => { onClose(); router.push('/tags/page'); }}
+          onPress={() => { onClose(); router.push('/tags' as any); }}
           style={styles.manageLink}
         >
           <TextMalet style={styles.manageLinkText}>{t('createModal.manage')}</TextMalet>

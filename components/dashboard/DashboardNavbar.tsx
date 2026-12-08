@@ -3,18 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import {
     ArrowLeftRight,
-    Bot,
-    Calculator,
     ChevronUp,
-    FileText,
     Plus,
-    Repeat2,
     ShoppingCart,
-    Tags,
 } from 'lucide-react-native';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import {
+    Animated,
     Image,
     Modal,
     Platform,
@@ -24,6 +20,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import AsciiIcon from '@/components/dashboard/AsciiIcon';
+import type { AsciiIconName } from '@/components/dashboard/AsciiIcon';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 
@@ -50,6 +48,7 @@ interface NavItem {
     key: string;
     route?: string;
     icon?: typeof ArrowLeftRight;
+    ascii?: AsciiIconName;
 }
 
 const ITEMS: NavItem[] = [
@@ -82,27 +81,27 @@ const MORE_ITEMS: NavItem[] = [
     {
         key: 'notes',
         route: '/notes',
-        icon: FileText,
+        ascii: 'notes',
     },
     {
         key: 'subscriptions',
         route: '/subscriptions',
-        icon: Repeat2,
+        ascii: 'subscriptions',
     },
     {
         key: 'tags',
         route: '/tags',
-        icon: Tags,
+        ascii: 'tags',
     },
     {
         key: 'ai',
         route: '/ai',
-        icon: Bot,
+        ascii: 'ai',
     },
     {
         key: 'calculator',
         route: '/calculator',
-        icon: Calculator,
+        ascii: 'calculator',
     },
 ];
 
@@ -122,9 +121,34 @@ const DashboardNavbar = memo(function DashboardNavbar({
     const insets = useSafeAreaInsets();
     const user = useAuthStore((s) => s.user);
     const [moreOpen, setMoreOpen] = useState(false);
+    const [menuAnim] = useState(() => new Animated.Value(0));
     const NativeGlassView =
         canUseNativeGlass && glassModule ? glassModule.GlassView : null;
     const navbarBottom = Math.max(insets.bottom, 10) + 8;
+
+    useEffect(() => {
+        if (!moreOpen) {
+            menuAnim.setValue(0);
+            return;
+        }
+
+        menuAnim.setValue(0);
+        Animated.spring(menuAnim, {
+            toValue: 1,
+            useNativeDriver: true,
+            bounciness: 4,
+            speed: 16,
+        }).start();
+    }, [menuAnim, moreOpen]);
+
+    const menuTranslateY = menuAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [22, 0],
+    });
+    const menuScale = menuAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0.94, 1],
+    });
 
     return (
         <>
@@ -283,10 +307,17 @@ const DashboardNavbar = memo(function DashboardNavbar({
                     accessibilityLabel={t('nav.closeMore')}
                 />
 
-                <View
+                <Animated.View
                     style={[
                         styles.moreMenu,
-                        { bottom: navbarBottom + 72 },
+                        {
+                            bottom: navbarBottom + 72,
+                            opacity: menuAnim,
+                            transform: [
+                                { translateY: menuTranslateY },
+                                { scale: menuScale },
+                            ],
+                        },
                     ]}
                     accessibilityViewIsModal
                 >
@@ -295,7 +326,6 @@ const DashboardNavbar = memo(function DashboardNavbar({
                     </TextMalet>
                     <View style={styles.moreGrid}>
                         {MORE_ITEMS.map((item) => {
-                            const Icon = item.icon;
                             return (
                                 <TouchableOpacity
                                     key={item.key}
@@ -309,11 +339,10 @@ const DashboardNavbar = memo(function DashboardNavbar({
                                     }}
                                 >
                                     <View style={styles.moreIcon}>
-                                        {Icon ? (
-                                            <Icon
-                                                size={17}
-                                                color="#3f3f46"
-                                                strokeWidth={1.9}
+                                        {item.ascii ? (
+                                            <AsciiIcon
+                                                name={item.ascii}
+                                                size={3}
                                             />
                                         ) : null}
                                     </View>
@@ -324,7 +353,7 @@ const DashboardNavbar = memo(function DashboardNavbar({
                             );
                         })}
                     </View>
-                </View>
+                </Animated.View>
             </View>
         </Modal>
         </>
@@ -442,10 +471,8 @@ const styles = StyleSheet.create({
     moreTitle: {
         marginBottom: 10,
         color: '#71717a',
-        fontSize: 10.5,
-        fontWeight: '700',
-        letterSpacing: 0.7,
-        textTransform: 'uppercase',
+        fontSize: 12.5,
+        fontWeight: '500',
     },
     moreGrid: {
         flexDirection: 'row',
