@@ -4,6 +4,7 @@
     "back": "Volver",
     "online": "Operativo",
     "offline": "Sin conexión",
+    "agentMeta": "Agent · Gemini 2.5 Flash",
     "newChat": "Nuevo chat"
   },
   "errors": {
@@ -16,6 +17,7 @@
     "error": "No se pudo enviar tu valoración"
   },
   "context": {
+    "title": "Contexto",
     "balance": "Saldo",
     "subscriptions": "Suscripciones",
     "upcoming": "Próximos",

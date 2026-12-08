@@ -4,6 +4,7 @@
     "back": "Back",
     "online": "Online",
     "offline": "Offline",
+    "agentMeta": "Agent · Gemini 2.5 Flash",
     "newChat": "New chat"
   },
   "errors": {
@@ -16,6 +17,7 @@
     "error": "Could not send your feedback"
   },
   "context": {
+    "title": "Context",
     "balance": "Balance",
     "subscriptions": "Subscriptions",
     "upcoming": "Upcoming",

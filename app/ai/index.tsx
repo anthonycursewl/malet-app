@@ -34,7 +34,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 type QuickAction = {
   id: 'finance' | 'subscriptions' | 'notes' | 'tags';
-  icon: React.ComponentProps<typeof Feather>['name'];
   title: string;
   description: string;
   prompt: string;
@@ -172,28 +171,24 @@ export default function AIAgentScreen() {
     () => [
       {
         id: 'finance',
-        icon: 'bar-chart-2',
         title: t('quick.finance.title'),
         description: t('quick.finance.description'),
         prompt: t('quick.finance.prompt'),
       },
       {
         id: 'subscriptions',
-        icon: 'repeat',
         title: t('quick.subscriptions.title'),
         description: t('quick.subscriptions.description'),
         prompt: t('quick.subscriptions.prompt'),
       },
       {
         id: 'notes',
-        icon: 'file-text',
         title: t('quick.notes.title'),
         description: t('quick.notes.description'),
         prompt: t('quick.notes.prompt'),
       },
       {
         id: 'tags',
-        icon: 'tag',
         title: t('quick.tags.title'),
         description: t('quick.tags.description'),
         prompt: t('quick.tags.prompt'),
@@ -329,22 +324,27 @@ export default function AIAgentScreen() {
               <Feather name="arrow-left" size={18} color="#18181b" />
             </TouchableOpacity>
 
-            <View style={styles.headerCenter}>
-              <TextMalet style={styles.title}>{t('header.title')}</TextMalet>
-              <View style={styles.statusRow}>
-                <View
-                  style={[
-                    styles.statusDot,
-                    isServiceAvailable
-                      ? styles.statusDotOnline
-                      : styles.statusDotOffline,
-                  ]}
-                />
-                <TextMalet style={styles.statusText}>
-                  {isServiceAvailable
-                    ? t('header.online')
-                    : t('header.offline')}
-                </TextMalet>
+            <View style={styles.headerIdentity}>
+              <View style={styles.brandMark}>
+                <TextMalet style={styles.brandLetter}>M</TextMalet>
+              </View>
+              <View style={styles.headerText}>
+                <TextMalet style={styles.title}>{t('header.title')}</TextMalet>
+                <View style={styles.statusRow}>
+                  <View
+                    style={[
+                      styles.statusDot,
+                      isServiceAvailable
+                        ? styles.statusDotOnline
+                        : styles.statusDotOffline,
+                    ]}
+                  />
+                  <TextMalet style={styles.statusText}>
+                    {isServiceAvailable
+                      ? t('header.agentMeta')
+                      : t('header.offline')}
+                  </TextMalet>
+                </View>
               </View>
             </View>
 
@@ -364,6 +364,9 @@ export default function AIAgentScreen() {
             contentContainerStyle={styles.contextRow}
             style={styles.contextScroll}
           >
+            <TextMalet style={styles.contextHeading}>
+              {t('context.title')}
+            </TextMalet>
             {contextItems.map((item) => (
               <View key={item.key} style={styles.contextChip}>
                 <TextMalet style={styles.contextLabel}>{item.label}</TextMalet>
@@ -393,7 +396,7 @@ export default function AIAgentScreen() {
                 {t('welcome.quickTitle')}
               </TextMalet>
               <View style={styles.quickGrid}>
-                {quickActions.map((action) => (
+                {quickActions.map((action, index) => (
                   <TouchableOpacity
                     key={action.id}
                     style={styles.quickCard}
@@ -402,11 +405,14 @@ export default function AIAgentScreen() {
                     disabled={!canSendMessage}
                     accessibilityRole="button"
                   >
-                    <View style={styles.quickIcon}>
+                    <View style={styles.quickTop}>
+                      <TextMalet style={styles.quickIndex}>
+                        {String(index + 1).padStart(2, '0')}
+                      </TextMalet>
                       <Feather
-                        name={action.icon}
-                        size={15}
-                        color="#3f3f46"
+                        name="arrow-up-right"
+                        size={12}
+                        color="#a1a1aa"
                       />
                     </View>
                     <TextMalet style={styles.quickTitle}>
@@ -500,7 +506,7 @@ export default function AIAgentScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#fafafa',
   },
   safe: {
     flex: 1,
@@ -515,7 +521,8 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f1f2',
+    borderBottomColor: '#ececef',
+    backgroundColor: '#ffffff',
   },
   headerButton: {
     width: 36,
@@ -526,9 +533,32 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ececef',
   },
-  headerCenter: {
+  headerIdentity: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minWidth: 0,
+  },
+  brandMark: {
+    width: 27,
+    height: 27,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#111113',
+  },
+  brandLetter: {
+    color: '#ffffff',
+    fontFamily: 'monospace',
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 17,
+  },
+  headerText: {
+    alignItems: 'flex-start',
+    minWidth: 0,
   },
   title: {
     color: '#0f172a',
@@ -563,12 +593,23 @@ const styles = StyleSheet.create({
   contextScroll: {
     flexGrow: 0,
     borderBottomWidth: 1,
-    borderBottomColor: '#f4f4f5',
+    borderBottomColor: '#ececef',
+    backgroundColor: '#ffffff',
   },
   contextRow: {
+    alignItems: 'center',
     gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 10,
+  },
+  contextHeading: {
+    marginRight: 2,
+    color: '#a1a1aa',
+    fontFamily: 'monospace',
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
   },
   contextChip: {
     flexDirection: 'row',
@@ -639,21 +680,25 @@ const styles = StyleSheet.create({
   quickCard: {
     flexBasis: '48%',
     flexGrow: 1,
-    minHeight: 120,
+    minHeight: 116,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#ececef',
-    borderRadius: 14,
+    borderColor: '#e8e8eb',
+    borderRadius: 12,
     backgroundColor: '#ffffff',
   },
-  quickIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+  quickTop: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#f4f4f5',
-    marginBottom: 10,
+    justifyContent: 'space-between',
+    marginBottom: 17,
+  },
+  quickIndex: {
+    color: '#a1a1aa',
+    fontFamily: 'monospace',
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
   quickTitle: {
     color: '#18181b',
@@ -729,7 +774,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 6,
     borderTopWidth: 1,
-    borderTopColor: '#f4f4f5',
+    borderTopColor: '#ececef',
     backgroundColor: '#ffffff',
   },
   composer: {
