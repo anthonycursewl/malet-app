@@ -143,11 +143,11 @@ const DashboardNavbar = memo(function DashboardNavbar({
 
     const menuTranslateY = menuAnim.interpolate({
         inputRange: [0, 1],
-        outputRange: [22, 0],
+        outputRange: [38, 0],
     });
     const menuScale = menuAnim.interpolate({
         inputRange: [0, 1],
-        outputRange: [0.94, 1],
+        outputRange: [0.82, 1],
     });
 
     return (
@@ -467,6 +467,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.18,
         shadowRadius: 28,
         elevation: 16,
+        transformOrigin: 'bottom',
     },
     moreTitle: {
         marginBottom: 10,
