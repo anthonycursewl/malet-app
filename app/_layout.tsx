@@ -17,6 +17,8 @@ import { useAccountStore } from '../shared/stores/useAccountStore';
 import { useTagStore } from '../shared/stores/useTagStore';
 import { useWalletStore } from '../shared/stores/useWalletStore';
 import { useSharedAccountStore } from '../shared/stores/useSharedAccountStore';
+import { useSubscriptionsStore } from '../shared/stores/useSubscriptionsStore';
+import { syncSubscriptionNotifications } from '../shared/services/subscriptions/subscriptionNotifications';
 import { getStoredAuthToken } from '../shared/services/auth/tokenStorage';
 import { subscribeSessionExpired } from '../shared/session/authEvents';
 SplashScreen.preventAutoHideAsync();
@@ -57,6 +59,7 @@ export default function RootLayout() {
     const hydrateSession = useSessionStore((state) => state.hydrate);
     const checkForAppUpdate = useAppUpdateStore((state) => state.checkForUpdate);
     const languageHydrated = useLanguageStore((state) => state.hydrated);
+    const language = useLanguageStore((state) => state.language);
     const hydrateLanguage = useLanguageStore((state) => state.hydrate);
     const appState = useRef(AppState.currentState);
     const didHydrateRef = useRef(false);
@@ -118,6 +121,15 @@ export default function RootLayout() {
             void checkForAppUpdate();
         }
     }, [fontsLoaded, error, checkForAppUpdate]);
+
+    useEffect(() => {
+        if (!languageHydrated) return;
+        // Los recordatorios guardan el texto al programarse; al cambiar de
+        // idioma hay que reprogramarlos con las cadenas actuales.
+        void syncSubscriptionNotifications(
+            useSubscriptionsStore.getState().subscriptions
+        );
+    }, [language, languageHydrated]);
 
     useEffect(() => {
         const sub = AppState.addEventListener('change', (next) => {
