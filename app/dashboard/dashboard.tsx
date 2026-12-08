@@ -28,7 +28,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Animated, Easing, Image, ScrollView, StyleProp, StyleSheet, TextStyle, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, Line, Path, Pattern, Rect, Stop, LinearGradient as SvgLinearGradient, Text } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 // lucide icon 
 import { getCurrencyIcon } from "@/shared/services/currency/currencyService";
@@ -307,7 +307,6 @@ const PremiumPriceText = memo(({ text, style }: PremiumPriceTextProps) => {
 });
 PremiumPriceText.displayName = 'PremiumPriceText';
 
-const TICKET_W = 162;
 const TICKET_H = 78;
 
 /** Tarjeta blanca del carrusel de accesos del dashboard. */
@@ -364,101 +363,6 @@ const DashboardTicket = memo(({
         </View>
     </TouchableOpacity>
 ));
-
-const GoldenTicket = memo(({ onPress }: { onPress: () => void }) => {
-    const scallopSpacing = 12;
-    const scallopR = 5;
-    const numTopBottom = Math.floor(TICKET_W / scallopSpacing) - 1;
-    const numLeftRight = Math.floor(TICKET_H / scallopSpacing) - 1;
-    const tearOffX = TICKET_W - 36;
-
-    return (
-        <TouchableOpacity
-            onPress={onPress}
-            style={{
-                width: TICKET_W + 8,
-                height: TICKET_H + 8,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.25,
-                shadowRadius: 8,
-                elevation: 6,
-            }}
-        >
-            <View style={{ transform: [{ rotate: '-1.5deg' }], width: TICKET_W, height: TICKET_H }}>
-                <Svg width={TICKET_W} height={TICKET_H}>
-                    <Defs>
-                        <SvgLinearGradient id="brdTicketGold" x1="0" y1="0" x2="1" y2="1">
-                            <Stop offset="0" stopColor="#f3a65e" />
-                            <Stop offset="0.35" stopColor="#f5d76e" />
-                            <Stop offset="0.7" stopColor="#e8b830" />
-                            <Stop offset="1" stopColor="#ac79ce" />
-                        </SvgLinearGradient>
-                    </Defs>
-
-                    {/* Main golden body */}
-                    <Rect x={0} y={0} width={TICKET_W} height={TICKET_H} rx={6} fill="url(#brdTicketGold)" />
-
-                    {/* Scallops - top */}
-                    {Array.from({ length: numTopBottom }).map((_, i) => (
-                        <Circle key={`t${i}`} cx={scallopSpacing * (i + 1)} cy={0} r={scallopR} fill="#fff" />
-                    ))}
-
-                    {/* Scallops - bottom */}
-                    {Array.from({ length: numTopBottom }).map((_, i) => (
-                        <Circle key={`b${i}`} cx={scallopSpacing * (i + 1)} cy={TICKET_H} r={scallopR} fill="#fff" />
-                    ))}
-
-                    {/* Scallops - left */}
-                    {Array.from({ length: numLeftRight }).map((_, i) => (
-                        <Circle key={`l${i}`} cx={0} cy={scallopSpacing * (i + 1)} r={scallopR} fill="#fff" />
-                    ))}
-
-                    {/* Scallops - right */}
-                    {Array.from({ length: numLeftRight }).map((_, i) => (
-                        <Circle key={`r${i}`} cx={TICKET_W} cy={scallopSpacing * (i + 1)} r={scallopR} fill="#fff" />
-                    ))}
-
-                    {/* Inner border */}
-                    <Rect x={10} y={10} width={tearOffX - 14} height={TICKET_H - 20} rx={4} fill="none" stroke="#b8931a" strokeWidth={1.5} />
-
-                    {/* Tear-off dashed line */}
-                    <Line x1={tearOffX} y1={8} x2={tearOffX} y2={TICKET_H - 8} stroke="#eeb281" strokeWidth={1} strokeDasharray="4 3" />
-
-                    {/* Stars in tear-off */}
-                    {[0, 1, 2].map(i => (
-                        <Text
-                            key={`s${i}`}
-                            x={tearOffX + (TICKET_W - tearOffX) / 2}
-                            y={22 + i * 20}
-                            textAnchor="middle"
-                            fill="#b8931a"
-                            fontSize={13}
-                        >
-                            ★
-                        </Text>
-                    ))}
-                </Svg>
-
-                {/* Content overlay */}
-                <View style={{ position: 'absolute', top: 0, left: 0, width: TICKET_W, height: TICKET_H, flexDirection: 'row', alignItems: 'center', paddingLeft: 14 }}>
-                    <Image
-                        source={{ uri: 'https://bucket.breadriuss.com/brd/brd_lg_dark.webp' }}
-                        style={{ width: 22, height: 22 }}
-                    />
-                    <View style={{ marginLeft: 8, flexShrink: 1 }}>
-                        <TextMalet style={{ fontSize: 13, fontWeight: '700', color: '#3d2a00', letterSpacing: 0.3 }}>
-                            Breadriuss
-                        </TextMalet>
-                        <TextMalet style={{ fontSize: 10, fontWeight: '500', color: '#6b4c00', letterSpacing: 0.2 }}>
-                            Communities
-                        </TextMalet>
-                    </View>
-                </View>
-            </View>
-        </TouchableOpacity>
-    );
-});
 
 const BalanceSection = memo((({
     balance,
@@ -979,8 +883,6 @@ export default function Dashboard() {
                                 title={t('tickets.salesTitle')}
                                 subtitle={t('tickets.salesSubtitle')}
                             />
-
-                            <GoldenTicket onPress={() => router.push('/communities' as any)} />
 
                             <NotesEntryCard />
 
