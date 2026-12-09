@@ -313,13 +313,20 @@ export default function AIAgentScreen() {
     void mockAgent.sendScenario(id);
   };
 
+  const lastMessage = messages[messages.length - 1];
+
   useEffect(() => {
     if (messages.length === 0) return;
     const timer = setTimeout(() => {
       listRef.current?.scrollToEnd({ animated: true });
     }, 80);
     return () => clearTimeout(timer);
-  }, [isTyping, messages.length]);
+  }, [
+    isTyping,
+    messages.length,
+    lastMessage?.text,
+    lastMessage?.steps?.length,
+  ]);
 
   const renderMessage = useCallback(
     ({ item }: { item: (typeof messages)[number] }) => (
