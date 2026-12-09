@@ -1,6 +1,10 @@
-import type { AgentProposal, AgentStep } from '@/shared/services/ai/ai.types';
+import type {
+  AgentApproval,
+  AgentProposal,
+  AgentStep,
+} from '@/shared/services/ai/ai.types';
 
-export type { AgentStep };
+export type { AgentApproval, AgentStep };
 
 // Local UI Message type for display
 export interface Message {
@@ -12,6 +16,7 @@ export interface Message {
     steps?: AgentStep[];
     isRunning?: boolean;
     proposal?: AgentProposal;
+    approvals?: AgentApproval[];
 }
 
 export interface Suggestion {

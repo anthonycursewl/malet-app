@@ -108,6 +108,25 @@
     "apiKeyRequired": "Enter the API key.",
     "retry": "Retry"
   },
+  "approvals": {
+    "title": "Pending action",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "modelSelector": {
+    "title": "Model",
+    "providers": "Providers",
+    "manage": "Manage providers",
+    "empty": "Connect a provider to choose a model.",
+    "connect": "Connect provider",
+    "loadingModels": "Loading models…",
+    "noModels": "No models available. Use the configured model.",
+    "useConfigured": "Use {{model}}",
+    "default": "Default",
+    "demo": "Demo",
+    "openai": "OpenAI",
+    "anthropic": "Anthropic"
+  },
   "settings": {
     "title": "Agent settings",
     "model": "Model",

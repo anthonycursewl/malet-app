@@ -2,6 +2,7 @@ import { InputField } from '@/components/AddWallet/InputField';
 import Button from '@/components/Button/Button';
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
+import ProviderLogo from '@/components/malet-ai/ProviderLogo';
 import ModalOptions from '@/components/shared/ModalOptions';
 import {
   connectAiProvider,
@@ -31,19 +32,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
-type FeatherName = React.ComponentProps<typeof Feather>['name'];
-
-const PROVIDER_ICONS: Record<AiProviderKind, FeatherName> = {
-  openai: 'cpu',
-  gemini: 'star',
-  anthropic: 'aperture',
-  openrouter: 'shuffle',
-  opencode: 'terminal',
-  groq: 'zap',
-  ollama: 'hard-drive',
-  'openai-compatible': 'server',
-};
 
 interface ProviderForm {
   provider: AiProviderKind;
@@ -432,12 +420,9 @@ export default function AiProvidersScreen() {
                         accessibilityRole="button"
                       >
                         <View style={styles.cardIcon}>
-                          <Feather
-                            name={
-                              PROVIDER_ICONS[connection.provider] ?? 'cpu'
-                            }
-                            size={16}
-                            color="#18181b"
+                          <ProviderLogo
+                            kind={connection.provider}
+                            size={20}
                           />
                         </View>
                         <View style={styles.cardCopy}>
@@ -563,11 +548,7 @@ export default function AiProvidersScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected, disabled: Boolean(editing) }}
                 >
-                  <Feather
-                    name={PROVIDER_ICONS[item.kind] ?? 'cpu'}
-                    size={14}
-                    color={selected ? '#18181b' : '#71717a'}
-                  />
+                  <ProviderLogo kind={item.kind} size={20} />
                   <TextMalet
                     style={[
                       styles.providerOptionText,

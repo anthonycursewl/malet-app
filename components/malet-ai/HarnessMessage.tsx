@@ -6,6 +6,7 @@ import TextMalet from '@/components/TextMalet/TextMalet';
 import * as Clipboard from 'expo-clipboard';
 import { Feather } from '@expo/vector-icons';
 import React, { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Markdown from 'react-native-markdown-display';
 import type { Message } from './types';
@@ -111,11 +112,17 @@ export default function HarnessMessage({
   message,
   onRetry,
   onFeedback,
+  onApproval,
 }: {
   message: Message;
   onRetry?: (id: string) => void;
   onFeedback?: (id: string, type: 'like' | 'dislike') => void;
+  onApproval?: (
+    approvalId: string,
+    decision: 'approve' | 'reject'
+  ) => void;
 }) {
+  const { t } = useTranslation('ai');
   const markdownStyles = useMarkdownStyles();
   const [feedback, setFeedback] = useState<'like' | 'dislike' | null>(null);
   const [copied, setCopied] = useState(false);
@@ -361,6 +368,54 @@ export default function HarnessMessage({
               </TextMalet>
             </View>
           )}
+        </View>
+      ) : null}
+
+      {message.approvals && message.approvals.length > 0 ? (
+        <View style={styles.approvals}>
+          {message.approvals
+            .filter((approval) => approval.status === 'pending')
+            .map((approval) => (
+              <View key={approval.id} style={styles.approvalCard}>
+                <View style={styles.approvalHeader}>
+                  <Feather name="shield" size={13} color="#52525b" />
+                  <TextMalet style={styles.approvalTitle}>
+                    {t('approvals.title')}
+                  </TextMalet>
+                </View>
+                <TextMalet style={styles.approvalTool}>
+                  {approval.toolName}
+                </TextMalet>
+                <TextMalet style={styles.approvalDetail} numberOfLines={3}>
+                  {JSON.stringify(approval.arguments)}
+                </TextMalet>
+                <View style={styles.proposalActions}>
+                  <TouchableOpacity
+                    style={styles.proposalCancel}
+                    onPress={() => onApproval?.(approval.id, 'reject')}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('approvals.reject')}
+                  >
+                    <TextMalet style={styles.proposalCancelText}>
+                      {t('approvals.reject')}
+                    </TextMalet>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.proposalConfirm}
+                    onPress={() => onApproval?.(approval.id, 'approve')}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('approvals.approve')}
+                  >
+                    <Feather name="check" size={12} color="#ffffff" />
+                    <TextMalet style={styles.proposalConfirmText}>
+                      {t('approvals.approve')}
+                    </TextMalet>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
         </View>
       ) : null}
 
@@ -626,6 +681,42 @@ const styles = StyleSheet.create({
     borderColor: '#e4e4e7',
     borderRadius: 14,
     backgroundColor: '#fafafa',
+  },
+  approvals: {
+    marginTop: 12,
+    gap: 8,
+  },
+  approvalCard: {
+    padding: 13,
+    borderWidth: 1,
+    borderColor: '#fde68a',
+    borderRadius: 14,
+    backgroundColor: '#fffbeb',
+  },
+  approvalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  approvalTitle: {
+    color: '#92400e',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  approvalTool: {
+    marginTop: 6,
+    color: '#18181b',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  approvalDetail: {
+    marginTop: 3,
+    color: '#71717a',
+    fontFamily: 'monospace',
+    fontSize: 9.5,
+    lineHeight: 14,
   },
   proposalTitle: {
     color: '#18181b',

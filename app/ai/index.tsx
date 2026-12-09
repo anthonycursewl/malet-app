@@ -1,13 +1,17 @@
-import { appAlert } from '@/shared/services/alerts/appAlert';
 import HarnessMessage from '@/components/malet-ai/HarnessMessage';
+import ModelDropdown, {
+  type ModelSelection,
+} from '@/components/malet-ai/ModelDropdown';
 import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
-import { useAIChat } from '@/shared/hooks/useAIChat';
+import { useAgentRun } from '@/shared/hooks/useAgentRun';
 import { useMockAgent, type MockScenarioId } from '@/shared/hooks/useMockAgent';
 import {
-  getAvailableModels,
-  sendFeedback,
-} from '@/shared/services/ai/ai.service';
+  getAiProviderModels,
+  getAiProviders,
+  type AiModelInfo,
+  type AiProviderConnection,
+} from '@/shared/services/ai/ai-providers.service';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useNotesStore } from '@/shared/stores/useNotesStore';
@@ -41,24 +45,23 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-function formatModelName(value: string): string {
-  return value
-    .replace(/^gemini-/i, 'Gemini ')
-    .replace(/-/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
 export default function AIAgentScreen() {
   const { t, i18n } = useTranslation('ai');
   const [inputText, setInputText] = React.useState('');
-  const [model, setModel] = React.useState('gemini-2.5-flash');
-  const [modelOpen, setModelOpen] = React.useState(false);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [keyboardVisible, setKeyboardVisible] = React.useState(false);
   const [mockMode, setMockMode] = React.useState(true);
-  const [availableModels, setAvailableModels] = React.useState<string[]>([
-    'gemini-2.5-flash',
-  ]);
+  const [modelDropdownOpen, setModelDropdownOpen] = React.useState(false);
+  const [providers, setProviders] = React.useState<AiProviderConnection[]>([]);
+  const [providerModels, setProviderModels] = React.useState<
+    Record<string, AiModelInfo[]>
+  >({});
+  const [loadingProviderId, setLoadingProviderId] = React.useState<
+    string | null
+  >(null);
+  const [selection, setSelection] = React.useState<ModelSelection | null>(
+    null
+  );
   const listRef = useRef<FlatList>(null);
   const addToast = useToastStore((state) => state.add);
 
@@ -82,55 +85,6 @@ export default function AIAgentScreen() {
   const activeSubscriptions = useMemo(
     () => subscriptions.filter((item) => item.status === 'active'),
     [subscriptions]
-  );
-
-  const contextPrompt = useMemo(() => {
-    const balance = selectedAccount
-      ? `${selectedAccount.balance.toFixed(2)} ${selectedAccount.currency}`
-      : 'sin cuenta activa';
-    const upcomingLines = upcoming
-      .slice(0, 5)
-      .map(
-        (item) =>
-          `${item.name}: ${item.amount} ${item.currency}, ${item.next_charge_date}`
-      )
-      .join('; ');
-
-    return [
-      'Eres Malet Agent, el agente operativo dentro de la app Malet.',
-      'Ayudas al usuario con finanzas personales, suscripciones, notas y etiquetas.',
-      `Responde en ${i18n.language === 'en' ? 'inglés' : 'español'}, de forma directa, sin relleno.`,
-      'No inventes datos. Si falta información, dilo y pide el dato exacto.',
-      'Cuando propongas una acción, da pasos concretos y verificables.',
-      'Contexto actual del usuario:',
-      `- Nombre: ${user?.name ?? 'Usuario'}.`,
-      `- Cuenta activa: ${selectedAccount?.name ?? 'ninguna'}, saldo ${balance}.`,
-      `- Cuentas cargadas: ${accounts.length}.`,
-      `- Suscripciones activas: ${activeSubscriptions.length}.`,
-      `- Próximos cobros: ${upcoming.length}${upcomingLines ? ` (${upcomingLines})` : ''}.`,
-      `- Notas cargadas: ${notes.length}.`,
-      `- Etiquetas cargadas: ${tags.length}.`,
-      'Las secciones disponibles son Finanzas, Suscripciones, Notas, Etiquetas, Malet Sales y Garzón.',
-    ].join('\n');
-  }, [
-    accounts.length,
-    activeSubscriptions.length,
-    i18n.language,
-    notes.length,
-    selectedAccount,
-    tags.length,
-    upcoming,
-    user?.name,
-  ]);
-
-  const chatConfig = useMemo(
-    () => ({
-      systemPrompt: contextPrompt,
-      model,
-      maxTokens: 4096,
-      temperature: 0.5,
-    }),
-    [contextPrompt, model]
   );
 
   const mockContext = useMemo(
@@ -174,32 +128,15 @@ export default function AIAgentScreen() {
     ]
   );
 
-  const aiChat = useAIChat({
-    config: chatConfig,
-    onError: (error) => {
-      if (error.code === 'UNAUTHORIZED' || error.code === 'AI_AUTH_FAILED') {
-        appAlert.alert(
-          t('errors.sessionExpiredTitle'),
-          t('errors.sessionExpiredMessage'),
-          [{ text: 'OK', onPress: () => router.back() }]
-        );
-      }
-    },
-    onAuthError: () => router.back(),
-  });
-
+  const agentRun = useAgentRun();
   const mockAgent = useMockAgent(mockContext);
-  const chat = mockMode ? mockAgent : aiChat;
+  const chat = mockMode ? mockAgent : agentRun;
 
   const {
     messages: chatMessages,
     isLoading: isTyping,
     error: aiError,
-    rateLimitCountdown,
-    isRateLimited,
     canSendMessage,
-    sendMessage: sendAIMessage,
-    retryMessage,
     clearMessages,
   } = chat;
 
@@ -220,7 +157,10 @@ export default function AIAgentScreen() {
   useEffect(() => {
     const show = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      () => setKeyboardVisible(true)
+      () => {
+        setKeyboardVisible(true);
+        setModelDropdownOpen(false);
+      }
     );
     const hide = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
@@ -233,26 +173,70 @@ export default function AIAgentScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    getAvailableModels()
-      .then((response) => {
-        if (cancelled || !response?.models?.length) return;
-        setAvailableModels(response.models);
-        setModel((current) =>
-          response.models.includes(current)
-            ? current
-            : response.default || response.models[0]
-        );
-      })
-      .catch(() => {
-        // Fallback silencioso al modelo por defecto.
+  const loadProviders = useCallback(async () => {
+    try {
+      const data = await getAiProviders();
+      setProviders(data.connections);
+      setSelection((current) => {
+        if (current) {
+          const still = data.connections.find(
+            (provider) => provider.id === current.providerConfigId
+          );
+          if (still) {
+            return { ...current, providerLabel: still.label };
+          }
+        }
+        const fallback =
+          data.connections.find((provider) => provider.isDefault) ??
+          data.connections[0];
+        return fallback
+          ? {
+              providerConfigId: fallback.id,
+              providerLabel: fallback.label,
+              model: fallback.model,
+            }
+          : null;
       });
+    } catch {
+      // El dropdown mostrará el estado vacío.
+    }
+  }, []);
 
-    return () => {
-      cancelled = true;
-    };
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadProviders();
+  }, [loadProviders]);
+
+  const handleExpandProvider = useCallback(
+    async (providerId: string) => {
+      if (providerModels[providerId]) return;
+      setLoadingProviderId(providerId);
+      try {
+        const response = await getAiProviderModels(providerId);
+        setProviderModels((current) => ({
+          ...current,
+          [providerId]: response.data,
+        }));
+      } catch {
+        setProviderModels((current) => ({
+          ...current,
+          [providerId]: [],
+        }));
+      } finally {
+        setLoadingProviderId(null);
+      }
+    },
+    [providerModels]
+  );
+
+  const handleSelectModel = useCallback((next: ModelSelection) => {
+    setSelection(next);
+    setModelDropdownOpen(false);
+  }, []);
+
+  const handleOpenProviders = useCallback(() => {
+    setModelDropdownOpen(false);
+    router.push('/ai/providers');
   }, []);
 
   const messages = useMemo(
@@ -266,6 +250,7 @@ export default function AIAgentScreen() {
         steps: message.steps,
         isRunning: message.isRunning,
         proposal: message.proposal,
+        approvals: message.approvals,
       })),
     [chatMessages]
   );
@@ -275,9 +260,29 @@ export default function AIAgentScreen() {
       const prompt = text.trim();
       if (!prompt || !canSendMessage) return;
       setInputText('');
-      await sendAIMessage(prompt);
+      setModelDropdownOpen(false);
+
+      if (mockMode) {
+        await mockAgent.sendMessage(prompt);
+        return;
+      }
+
+      await agentRun.sendMessage(prompt, {
+        providerConfigId: selection?.providerConfigId,
+        model: selection?.model,
+        locale: i18n.language.startsWith('en') ? 'en' : 'es',
+        maxTokens: 4096,
+        temperature: 0.5,
+      });
     },
-    [canSendMessage, sendAIMessage]
+    [
+      agentRun,
+      canSendMessage,
+      i18n.language,
+      mockAgent,
+      mockMode,
+      selection,
+    ]
   );
 
   const handleSend = useCallback(() => {
@@ -285,41 +290,21 @@ export default function AIAgentScreen() {
   }, [inputText, sendPrompt]);
 
   const handleFeedback = useCallback(
-    async (messageId: string, type: 'like' | 'dislike') => {
-      if (mockMode) {
-        addToast({
-          type: 'success',
-          message:
-            type === 'like'
-              ? t('feedback.thanksLike')
-              : t('feedback.thanksReport'),
-          duration: 2200,
-        });
-        return;
-      }
-
-      try {
-        await sendFeedback(messageId, type);
-        addToast({
-          type: 'success',
-          message:
-            type === 'like' ? t('feedback.thanksLike') : t('feedback.thanksReport'),
-          duration: 2200,
-        });
-      } catch {
-        addToast({
-          type: 'error',
-          message: t('feedback.error'),
-          duration: 2200,
-        });
-      }
+    async (_messageId: string, type: 'like' | 'dislike') => {
+      addToast({
+        type: 'success',
+        message:
+          type === 'like' ? t('feedback.thanksLike') : t('feedback.thanksReport'),
+        duration: 2200,
+      });
     },
-    [addToast, mockMode, t]
+    [addToast, t]
   );
 
   const handleNewChat = useCallback(() => {
     clearMessages();
     setInputText('');
+    setModelDropdownOpen(false);
   }, [clearMessages]);
 
   const handleRunScenario = (id: MockScenarioId) => {
@@ -340,11 +325,12 @@ export default function AIAgentScreen() {
     ({ item }: { item: (typeof messages)[number] }) => (
       <HarnessMessage
         message={item}
-        onRetry={retryMessage}
+        onRetry={mockMode ? mockAgent.retryMessage : undefined}
         onFeedback={handleFeedback}
+        onApproval={agentRun.decideApproval}
       />
     ),
-    [handleFeedback, retryMessage]
+    [agentRun.decideApproval, handleFeedback, mockAgent.retryMessage, mockMode]
   );
 
   const renderFooter = useCallback(() => {
@@ -430,15 +416,9 @@ export default function AIAgentScreen() {
             />
           )}
 
-          {isRateLimited && rateLimitCountdown !== null ? (
-            <View style={styles.rateLimit}>
-              <TextMalet style={styles.rateLimitText}>
-                {t('rateLimit.messagePrefix')} {rateLimitCountdown}s
-              </TextMalet>
-            </View>
-          ) : aiError ? (
+          {aiError ? (
             <View style={styles.errorStrip}>
-              <TextMalet style={styles.errorText}>{aiError.message}</TextMalet>
+              <TextMalet style={styles.errorText}>{aiError}</TextMalet>
             </View>
           ) : null}
 
@@ -453,29 +433,35 @@ export default function AIAgentScreen() {
                 style={styles.input}
                 value={inputText}
                 onChangeText={setInputText}
-                placeholder={
-                  isRateLimited
-                    ? t('input.wait', { seconds: rateLimitCountdown })
-                    : t('input.placeholder')
-                }
+                placeholder={t('input.placeholder')}
                 placeholderTextColor="#a1a1aa"
-                editable={!isRateLimited}
                 multiline
                 maxLength={2000}
               />
               <View style={styles.composerFooter}>
                 <TouchableOpacity
                   style={styles.modelChip}
-                  onPress={() => setModelOpen(true)}
+                  onPress={() => {
+                    setModelDropdownOpen((open) => !open);
+                    void loadProviders();
+                  }}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={t('model.title')}
+                  accessibilityLabel={t('modelSelector.title')}
                 >
                   <View style={styles.modelDot} />
-                  <TextMalet style={styles.modelText}>
-                    {formatModelName(model)}
+                  <TextMalet style={styles.modelText} numberOfLines={1}>
+                    {mockMode
+                      ? t('modelSelector.demo')
+                      : selection
+                        ? `${selection.providerLabel} · ${selection.model}`
+                        : t('modelSelector.title')}
                   </TextMalet>
-                  <Feather name="chevron-down" size={10} color="#52525b" />
+                  <Feather
+                    name={modelDropdownOpen ? 'chevron-up' : 'chevron-down'}
+                    size={10}
+                    color="#52525b"
+                  />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
@@ -502,50 +488,17 @@ export default function AIAgentScreen() {
           </View>
         </KeyboardAvoidingView>
 
-        <ModalOptions
-          visible={modelOpen}
-          onClose={() => setModelOpen(false)}
-          heightRatio={0.42}
-        >
-          <View style={styles.modelSheet}>
-            <TextMalet style={styles.modelSheetTitle}>
-              {t('model.title')}
-            </TextMalet>
-            {availableModels.map((item) => {
-              const selected = item === model;
-              return (
-                <TouchableOpacity
-                  key={item}
-                  style={[
-                    styles.modelOption,
-                    selected && styles.modelOptionActive,
-                  ]}
-                  onPress={() => {
-                    setModel(item);
-                    setModelOpen(false);
-                  }}
-                  activeOpacity={0.75}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                >
-                  <TextMalet
-                    style={[
-                      styles.modelOptionText,
-                      selected && styles.modelOptionTextActive,
-                    ]}
-                  >
-                    {formatModelName(item)}
-                  </TextMalet>
-                  {selected ? (
-                    <View style={styles.modelCheck}>
-                      <Feather name="check" size={12} color="#ffffff" />
-                    </View>
-                  ) : null}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ModalOptions>
+        <ModelDropdown
+          visible={modelDropdownOpen}
+          providers={providers}
+          selected={selection}
+          models={providerModels}
+          loadingProviderId={loadingProviderId}
+          onClose={() => setModelDropdownOpen(false)}
+          onSelect={handleSelectModel}
+          onExpand={(providerId) => void handleExpandProvider(providerId)}
+          onManage={handleOpenProviders}
+        />
 
         <ModalOptions
           visible={settingsOpen}
@@ -626,43 +579,6 @@ export default function AIAgentScreen() {
                 </View>
               </>
             ) : null}
-
-            <TextMalet style={styles.settingsSection}>
-              {t('settings.model')}
-            </TextMalet>
-            {availableModels.map((item) => {
-              const selected = item === model;
-              return (
-                <TouchableOpacity
-                  key={`settings-${item}`}
-                  style={[
-                    styles.modelOption,
-                    selected && styles.modelOptionActive,
-                  ]}
-                  onPress={() => {
-                    setModel(item);
-                    setSettingsOpen(false);
-                  }}
-                  activeOpacity={0.75}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                >
-                  <TextMalet
-                    style={[
-                      styles.modelOptionText,
-                      selected && styles.modelOptionTextActive,
-                    ]}
-                  >
-                    {formatModelName(item)}
-                  </TextMalet>
-                  {selected ? (
-                    <View style={styles.modelCheck}>
-                      <Feather name="check" size={12} color="#ffffff" />
-                    </View>
-                  ) : null}
-                </TouchableOpacity>
-              );
-            })}
 
             <TouchableOpacity
               style={styles.settingsAction}
@@ -856,20 +772,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     letterSpacing: 0.3,
   },
-  rateLimit: {
-    marginHorizontal: 16,
-    marginBottom: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#fde68a',
-    borderRadius: 8,
-    backgroundColor: '#fffbeb',
-  },
-  rateLimitText: {
-    color: '#92400e',
-    fontSize: 11,
-  },
   errorStrip: {
     marginHorizontal: 16,
     marginBottom: 6,
@@ -969,6 +871,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#18181b',
   },
   modelText: {
+    flexShrink: 1,
     color: '#18181b',
     fontFamily: 'monospace',
     fontSize: 9,
@@ -1071,38 +974,6 @@ const styles = StyleSheet.create({
   },
   settingsActionSpacer: {
     flex: 1,
-  },
-  modelOption: {
-    minHeight: 48,
-    paddingHorizontal: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#e4e4e7',
-    borderRadius: 12,
-    backgroundColor: '#ffffff',
-  },
-  modelOptionActive: {
-    borderColor: '#18181b',
-    backgroundColor: '#fafafa',
-  },
-  modelOptionText: {
-    color: '#52525b',
-    fontSize: 13.5,
-    fontWeight: '500',
-  },
-  modelOptionTextActive: {
-    color: '#18181b',
-    fontWeight: '600',
-  },
-  modelCheck: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#18181b',
   },
   sendButton: {
     width: 32,

@@ -32,6 +32,15 @@ export interface AgentStep {
   result?: AgentStepResult;
 }
 
+/** Uso de tokens normalizado entre proveedores. */
+export interface AiUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  cachedInputTokens?: number;
+  cacheCreationInputTokens?: number;
+}
+
 /** Propuesta de acción que el agente deja al usuario para confirmar o descartar. */
 export interface AgentProposal {
   id: string;
@@ -41,6 +50,15 @@ export interface AgentProposal {
   cancelLabel: string;
   appliedLabel: string;
   dismissedLabel: string;
+}
+
+/** Aprobación pendiente de una tool de escritura. */
+export interface AgentApproval {
+  id: string;
+  toolCallId: string;
+  toolName: string;
+  arguments: Record<string, unknown>;
+  status: 'pending' | 'approved' | 'rejected';
 }
 
 // Mensaje individual en la conversación
@@ -53,6 +71,7 @@ export interface ChatMessage {
     steps?: AgentStep[];
     isRunning?: boolean;
     proposal?: AgentProposal;
+    approvals?: AgentApproval[];
 }
 
 // Request al API
