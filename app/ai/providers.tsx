@@ -156,19 +156,21 @@ export default function AiProvidersScreen() {
   }, [catalog]);
 
   const loadModels = useCallback(
-    async (id: string) => {
+    async (id: string, silent = false) => {
       setModelsLoading(true);
       try {
         const response = await getAiProviderModels(id);
         setModels(response.data);
       } catch (error) {
-        addToast({
-          type: 'error',
-          message:
-            error instanceof Error
-              ? error.message
-              : t('providers.errorModels'),
-        });
+        if (!silent) {
+          addToast({
+            type: 'error',
+            message:
+              error instanceof Error
+                ? error.message
+                : t('providers.errorModels'),
+          });
+        }
       } finally {
         setModelsLoading(false);
       }
@@ -182,7 +184,7 @@ export default function AiProvidersScreen() {
       setForm(formFromConnection(connection));
       setModels([]);
       setSheetOpen(true);
-      void loadModels(connection.id);
+      void loadModels(connection.id, true);
     },
     [loadModels]
   );
