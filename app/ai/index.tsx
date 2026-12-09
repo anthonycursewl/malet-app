@@ -376,7 +376,10 @@ export default function AIAgentScreen() {
 
             <TouchableOpacity
               style={styles.avatarButton}
-              onPress={() => setSettingsOpen(true)}
+              onPress={() => {
+                setModelDropdownOpen(false);
+                setSettingsOpen(true);
+              }}
               accessibilityRole="button"
               accessibilityLabel={t('settings.title')}
             >
