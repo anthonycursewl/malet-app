@@ -16,6 +16,7 @@ export interface AiRunStartPayload {
   }[];
   providerConfigId?: string;
   model?: string;
+  conversationId?: string;
   maxTokens?: number;
   temperature?: number;
   locale?: 'es' | 'en';

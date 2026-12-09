@@ -107,6 +107,7 @@ function updateAssistant(
 export interface AgentRunOptions {
   providerConfigId?: string;
   model?: string;
+  conversationId?: string;
   locale?: 'es' | 'en';
   maxTokens?: number;
   temperature?: number;
@@ -335,6 +336,7 @@ export function useAgentRun() {
         messages: [...history, { role: 'user', content: prompt }],
         providerConfigId: options.providerConfigId,
         model: options.model,
+        conversationId: options.conversationId,
         locale: options.locale,
         maxTokens: options.maxTokens ?? 4096,
         temperature: options.temperature ?? 0.5,
