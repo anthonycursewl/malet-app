@@ -2,6 +2,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { MALET_API_URL } from '@/shared/config/malet.config';
 import { secureFetch } from '@/shared/http/secureFetch';
 import { getStoredAuthToken } from '@/shared/services/auth/tokenStorage';
+import { notifySessionExpired } from '@/shared/session/authEvents';
 import type {
   AgentApproval,
   AgentStep,
@@ -194,6 +195,7 @@ export async function streamRun(
     signal,
   });
 
+  if (response.status === 401) notifySessionExpired();
   if (!response.ok) throw await errorFromResponse(response);
   await consumeSse(response, onEvent);
 }
@@ -220,6 +222,7 @@ export async function resumeRunStream(
     }
   );
 
+  if (response.status === 401) notifySessionExpired();
   if (!response.ok) throw await errorFromResponse(response);
   await consumeSse(response, onEvent);
 }
