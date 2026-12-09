@@ -469,7 +469,7 @@ export function useAgentRun() {
     error,
     approvals,
     runId,
-    canSendMessage: !isLoading,
+    canSendMessage: !isLoading && approvals.length === 0,
     sendMessage,
     decideApproval,
     cancel,
