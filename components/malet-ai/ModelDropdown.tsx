@@ -231,7 +231,7 @@ export default function ModelDropdown({
                         ? t('modelSelector.anthropic')
                         : t('modelSelector.openai')}
                       {' · '}
-                      {provider.model}
+                      {isCurrent && selected ? selected.model : provider.model}
                     </TextMalet>
                   </View>
                   <Feather name="chevron-right" size={14} color="#a1a1aa" />
