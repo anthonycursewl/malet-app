@@ -11,6 +11,17 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import Markdown from 'react-native-markdown-display';
 import type { Message } from './types';
 
+const TOOL_LABELS: Record<string, string> = {
+  get_accounts: 'Cuentas',
+  get_subscriptions: 'Suscripciones',
+  get_upcoming_charges: 'Próximos cobros',
+  search_notes: 'Notas',
+};
+
+function toolLabel(name: string): string {
+  return TOOL_LABELS[name] ?? name;
+}
+
 function useMarkdownStyles() {
   return useMemo(
     () => ({
@@ -384,7 +395,7 @@ export default function HarnessMessage({
                   </TextMalet>
                 </View>
                 <TextMalet style={styles.approvalTool}>
-                  {approval.toolName}
+                  {toolLabel(approval.toolName)}
                 </TextMalet>
                 <TextMalet style={styles.approvalDetail} numberOfLines={3}>
                   {JSON.stringify(approval.arguments)}
