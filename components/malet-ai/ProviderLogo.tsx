@@ -1,7 +1,7 @@
 import type { AiProviderKind } from '@/shared/services/ai/ai-providers.service';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import React from 'react';
+import React, { useState } from 'react';
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
 
@@ -45,8 +45,9 @@ export default function ProviderLogo({
   kind: AiProviderKind;
   size?: number;
 }) {
+  const [failed, setFailed] = useState(false);
   const url = PROVIDER_LOGO_URLS[kind];
-  if (url) {
+  if (url && !failed) {
     return (
       <Image
         source={{ uri: url }}
@@ -54,6 +55,7 @@ export default function ProviderLogo({
         contentFit="contain"
         cachePolicy="memory-disk"
         accessibilityLabel={`${kind} logo`}
+        onError={() => setFailed(true)}
       />
     );
   }
