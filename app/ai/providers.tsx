@@ -76,7 +76,7 @@ function emptyForm(item: AiProviderCatalogItem): ProviderForm {
     label: '',
     apiKey: '',
     model: item.defaultModels?.[format] ?? item.defaultModel,
-    baseUrl: item.baseUrls[format] ?? item.defaultBaseUrl,
+    baseUrl: item.baseUrls?.[format] ?? item.defaultBaseUrl,
     isDefault: false,
   };
 }
@@ -197,7 +197,7 @@ export default function AiProvidersScreen() {
       provider: item.kind,
       format,
       model: item.defaultModels?.[format] ?? item.defaultModel,
-      baseUrl: item.baseUrls[format] ?? item.defaultBaseUrl,
+      baseUrl: item.baseUrls?.[format] ?? item.defaultBaseUrl,
     }));
   }, []);
 
@@ -209,7 +209,7 @@ export default function AiProvidersScreen() {
         ...prev,
         format,
         model: item.defaultModels?.[format] ?? prev.model,
-        baseUrl: item.baseUrls[format] ?? prev.baseUrl,
+        baseUrl: item.baseUrls?.[format] ?? prev.baseUrl,
       }));
     },
     [selectedCatalog]
@@ -604,7 +604,7 @@ export default function AiProvidersScreen() {
             {t('providers.format')}
           </TextMalet>
           <View style={styles.chipRow}>
-            {selectedCatalog.formats.map((format) => {
+            {(selectedCatalog.formats ?? ['openai']).map((format) => {
               const selected = form.format === format;
               return (
                 <TouchableOpacity
