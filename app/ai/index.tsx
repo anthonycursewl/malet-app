@@ -659,6 +659,20 @@ export default function AIAgentScreen() {
                 {t('settings.newChat')}
               </TextMalet>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.settingsAction}
+              onPress={() => {
+                setSettingsOpen(false);
+                router.push('/ai/spike');
+              }}
+              activeOpacity={0.7}
+            >
+              <Feather name="zap" size={14} color="#52525b" />
+              <TextMalet style={styles.settingsActionText}>
+                Spike assistant-ui
+              </TextMalet>
+            </TouchableOpacity>
           </ScrollView>
         </ModalOptions>
         </View>

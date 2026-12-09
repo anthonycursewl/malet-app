@@ -13,6 +13,7 @@
     "test:run": "node __tests__/validation.test.js"
   },
   "dependencies": {
+    "@assistant-ui/react-native": "^0.1.52",
     "@expo/vector-icons": "^15.0.3",
     "@hookform/resolvers": "^5.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
