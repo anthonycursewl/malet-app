@@ -579,6 +579,24 @@ export default function AIAgentScreen() {
               />
             </View>
 
+            <TouchableOpacity
+              style={styles.settingsAction}
+              onPress={() => {
+                setSettingsOpen(false);
+                router.push('/ai/providers');
+              }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('providers.title')}
+            >
+              <Feather name="cpu" size={14} color="#52525b" />
+              <TextMalet style={styles.settingsActionText}>
+                {t('providers.title')}
+              </TextMalet>
+              <View style={styles.settingsActionSpacer} />
+              <Feather name="chevron-right" size={14} color="#a1a1aa" />
+            </TouchableOpacity>
+
             {mockMode ? (
               <>
                 <TextMalet style={styles.settingsSection}>
@@ -1050,6 +1068,9 @@ const styles = StyleSheet.create({
     color: '#18181b',
     fontSize: 13,
     fontWeight: '500',
+  },
+  settingsActionSpacer: {
+    flex: 1,
   },
   modelOption: {
     minHeight: 48,
