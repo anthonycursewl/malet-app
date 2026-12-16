@@ -463,6 +463,29 @@ export function useAgentRun() {
     setIsLoading(false);
   }, []);
 
+  const restoreChat = useCallback(
+    (
+      nextMessages: ChatMessage[],
+      context: {
+        runId?: string | null;
+        assistantId?: string | null;
+        approvals?: AgentApproval[];
+      } = {}
+    ) => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      const nextRunId = context.runId ?? null;
+      runIdRef.current = nextRunId;
+      activeAssistantRef.current = context.assistantId ?? null;
+      setRunId(nextRunId);
+      setMessages(nextMessages);
+      setApprovals(context.approvals ?? []);
+      setError(null);
+      setIsLoading(false);
+    },
+    []
+  );
+
   return {
     messages,
     isLoading,
@@ -474,5 +497,6 @@ export function useAgentRun() {
     decideApproval,
     cancel,
     clearMessages,
+    restoreChat,
   };
 }

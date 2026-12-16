@@ -77,30 +77,33 @@ export interface AiRunApproval {
   executedAt: string | null;
 }
 
+export interface AiRunState {
+  id: string;
+  status:
+    | 'running'
+    | 'awaiting_approval'
+    | 'completed'
+    | 'failed'
+    | 'cancelled';
+  provider: string;
+  format: string;
+  model: string;
+  providerConfigId: string | null;
+  conversationId?: string | null;
+  locale: 'es' | 'en' | null;
+  usage: AiUsage;
+  toolCalls: number;
+  finishReason: string | null;
+  error: { code: string; message: string } | null;
+  steps: AgentStep[];
+  createdAt: string;
+  updatedAt: string;
+  completedAt: string | null;
+}
+
 export interface AiRunDetail {
   runId: string;
-  state: {
-    id: string;
-    status:
-      | 'running'
-      | 'awaiting_approval'
-      | 'completed'
-      | 'failed'
-      | 'cancelled';
-    provider: string;
-    format: string;
-    model: string;
-    providerConfigId: string | null;
-    locale: 'es' | 'en' | null;
-    usage: AiUsage;
-    toolCalls: number;
-    finishReason: string | null;
-    error: { code: string; message: string } | null;
-    steps: AgentStep[];
-    createdAt: string;
-    updatedAt: string;
-    completedAt: string | null;
-  };
+  state: AiRunState;
   messages: AiRunMessage[];
   pendingApprovals: AiRunApproval[];
 }

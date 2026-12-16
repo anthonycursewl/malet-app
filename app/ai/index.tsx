@@ -1,3 +1,4 @@
+import ConversationHistorySheet from '@/components/malet-ai/ConversationHistorySheet';
 import HarnessMessage from '@/components/malet-ai/HarnessMessage';
 import ModelDropdown, {
   type ModelSelection,
@@ -6,12 +7,20 @@ import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import { useAgentRun } from '@/shared/hooks/useAgentRun';
 import { useMockAgent, type MockScenarioId } from '@/shared/hooks/useMockAgent';
+import { mapConversationToChat } from '@/shared/services/ai/ai-conversation.mapper';
+import {
+  createAiConversation,
+  getAiConversation,
+  type AiConversation,
+} from '@/shared/services/ai/ai-conversations.service';
 import {
   getAiProviderModels,
   getAiProviders,
   type AiModelInfo,
   type AiProviderConnection,
 } from '@/shared/services/ai/ai-providers.service';
+import { getRun, toAgentApprovals } from '@/shared/services/ai/ai-runs.service';
+import type { AgentApproval } from '@/shared/services/ai/ai.types';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useNotesStore } from '@/shared/stores/useNotesStore';
@@ -52,6 +61,11 @@ export default function AIAgentScreen() {
   const [keyboardVisible, setKeyboardVisible] = React.useState(false);
   const [mockMode, setMockMode] = React.useState(true);
   const [modelDropdownOpen, setModelDropdownOpen] = React.useState(false);
+  const [historyOpen, setHistoryOpen] = React.useState(false);
+  const [activeConversationId, setActiveConversationId] = React.useState<
+    string | null
+  >(null);
+  const [isPreparingChat, setIsPreparingChat] = React.useState(false);
   const [providers, setProviders] = React.useState<AiProviderConnection[]>([]);
   const [providerModels, setProviderModels] = React.useState<
     Record<string, AiModelInfo[]>
@@ -63,6 +77,7 @@ export default function AIAgentScreen() {
     null
   );
   const listRef = useRef<FlatList>(null);
+  const startingChatRef = useRef(false);
   const addToast = useToastStore((state) => state.add);
 
   const user = useAuthStore((state) => state.user);
@@ -137,8 +152,8 @@ export default function AIAgentScreen() {
     isLoading: isTyping,
     error: aiError,
     canSendMessage,
-    clearMessages,
   } = chat;
+  const canSubmit = canSendMessage && !isPreparingChat;
 
   useEffect(() => {
     void getAllAccounts({ refresh: false });
@@ -258,30 +273,67 @@ export default function AIAgentScreen() {
   const sendPrompt = useCallback(
     async (text: string) => {
       const prompt = text.trim();
-      if (!prompt || !canSendMessage) return;
-      setInputText('');
+      if (
+        !prompt ||
+        !canSendMessage ||
+        isPreparingChat ||
+        startingChatRef.current
+      ) {
+        return;
+      }
       setModelDropdownOpen(false);
 
       if (mockMode) {
+        setInputText('');
         await mockAgent.sendMessage(prompt);
         return;
       }
 
-      await agentRun.sendMessage(prompt, {
-        providerConfigId: selection?.providerConfigId,
-        model: selection?.model,
-        locale: i18n.language.startsWith('en') ? 'en' : 'es',
-        maxTokens: 4096,
-        temperature: 0.5,
-      });
+      startingChatRef.current = true;
+      setIsPreparingChat(true);
+      setInputText('');
+      try {
+        let conversationId = activeConversationId;
+        if (!conversationId) {
+          const created = await createAiConversation({
+            providerConfigId: selection?.providerConfigId,
+            model: selection?.model,
+          });
+          conversationId = created.id;
+          setActiveConversationId(created.id);
+        }
+
+        await agentRun.sendMessage(prompt, {
+          conversationId,
+          providerConfigId: selection?.providerConfigId,
+          model: selection?.model,
+          locale: i18n.language.startsWith('en') ? 'en' : 'es',
+          maxTokens: 4096,
+          temperature: 0.5,
+        });
+      } catch (error) {
+        setInputText((current) => (current.length === 0 ? prompt : current));
+        addToast({
+          type: 'error',
+          message:
+            error instanceof Error ? error.message : t('history.errorCreate'),
+        });
+      } finally {
+        startingChatRef.current = false;
+        setIsPreparingChat(false);
+      }
     },
     [
+      activeConversationId,
+      addToast,
       agentRun,
       canSendMessage,
       i18n.language,
+      isPreparingChat,
       mockAgent,
       mockMode,
       selection,
+      t,
     ]
   );
 
@@ -301,11 +353,93 @@ export default function AIAgentScreen() {
     [addToast, t]
   );
 
+  const handleOpenHistory = useCallback(() => {
+    setModelDropdownOpen(false);
+    setSettingsOpen(false);
+    setHistoryOpen(true);
+  }, []);
+
   const handleNewChat = useCallback(() => {
-    clearMessages();
+    agentRun.clearMessages();
+    mockAgent.clearMessages();
+    setActiveConversationId(null);
     setInputText('');
     setModelDropdownOpen(false);
-  }, [clearMessages]);
+  }, [agentRun, mockAgent]);
+
+  const handleOpenConversation = useCallback(
+    async (conversation: AiConversation) => {
+      if (startingChatRef.current) return;
+      if (agentRun.isLoading) {
+        await agentRun.cancel();
+      }
+
+      try {
+        const detail = await getAiConversation(conversation.id);
+        const pendingByRun: Record<string, AgentApproval[]> = {};
+        const awaitingRuns = detail.runs.filter(
+          (entry) => entry.run.status === 'awaiting_approval'
+        );
+
+        await Promise.all(
+          awaitingRuns.map(async (entry) => {
+            try {
+              const run = await getRun(entry.run.id);
+              pendingByRun[entry.run.id] = toAgentApprovals(
+                run.pendingApprovals
+              );
+            } catch {
+              // La conversación se restaura igualmente sin la aprobación.
+            }
+          })
+        );
+
+        const restored = mapConversationToChat(detail, pendingByRun);
+        agentRun.restoreChat(restored.messages, {
+          runId: restored.activeRunId,
+          assistantId: restored.activeAssistantId,
+          approvals: restored.approvals,
+        });
+        setActiveConversationId(detail.conversation.id);
+        setMockMode(false);
+        setInputText('');
+        setModelDropdownOpen(false);
+        setSettingsOpen(false);
+        setHistoryOpen(false);
+
+        const providerConfigId = detail.conversation.providerConfigId;
+        const providerModel =
+          detail.conversation.model ??
+          providers.find((item) => item.id === providerConfigId)?.model;
+        if (providerConfigId && providerModel) {
+          const provider = providers.find(
+            (item) => item.id === providerConfigId
+          );
+          setSelection({
+            providerConfigId,
+            providerLabel: provider?.label ?? providerConfigId,
+            model: providerModel,
+          });
+        }
+      } catch (error) {
+        addToast({
+          type: 'error',
+          message:
+            error instanceof Error ? error.message : t('history.errorOpen'),
+        });
+      }
+    },
+    [addToast, agentRun, providers, t]
+  );
+
+  const handleConversationDeleted = useCallback(
+    (conversationId: string) => {
+      if (conversationId !== activeConversationId) return;
+      setActiveConversationId(null);
+      agentRun.clearMessages();
+    },
+    [activeConversationId, agentRun]
+  );
 
   const handleRunScenario = (id: MockScenarioId) => {
     setSettingsOpen(false);
@@ -361,37 +495,50 @@ export default function AIAgentScreen() {
           keyboardVerticalOffset={16}
         >
           <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-              accessibilityRole="button"
-              accessibilityLabel={t('header.back')}
-            >
-              <Feather name="arrow-left" size={20} color="#18181b" />
-            </TouchableOpacity>
+            <View style={styles.headerSide}>
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={() => router.back()}
+                accessibilityRole="button"
+                accessibilityLabel={t('header.back')}
+              >
+                <Feather name="arrow-left" size={20} color="#18181b" />
+              </TouchableOpacity>
+            </View>
 
             <View style={styles.headerLogo}>
               <IconAt width={25} height={25} fill="#111113" />
             </View>
 
-            <TouchableOpacity
-              style={styles.avatarButton}
-              onPress={() => {
-                setModelDropdownOpen(false);
-                setSettingsOpen(true);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.title')}
-            >
-              <Image
-                source={
-                  user?.avatar_url
-                    ? { uri: user.avatar_url }
-                    : require('@/assets/images/placeholders/placeholder_avatar.png')
-                }
-                style={styles.avatar}
-              />
-            </TouchableOpacity>
+            <View style={[styles.headerSide, styles.headerActions]}>
+              <TouchableOpacity
+                style={styles.historyButton}
+                onPress={handleOpenHistory}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('history.open')}
+              >
+                <Feather name="clock" size={17} color="#52525b" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.avatarButton}
+                onPress={() => {
+                  setModelDropdownOpen(false);
+                  setSettingsOpen(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t('settings.title')}
+              >
+                <Image
+                  source={
+                    user?.avatar_url
+                      ? { uri: user.avatar_url }
+                      : require('@/assets/images/placeholders/placeholder_avatar.png')
+                  }
+                  style={styles.avatar}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
 
           {messages.length === 0 ? (
@@ -476,11 +623,11 @@ export default function AIAgentScreen() {
                 <TouchableOpacity
                   style={[
                     styles.sendButton,
-                    (!inputText.trim() || !canSendMessage) &&
+                    (!inputText.trim() || !canSubmit) &&
                       styles.sendButtonDisabled,
                   ]}
                   onPress={handleSend}
-                  disabled={!inputText.trim() || !canSendMessage}
+                  disabled={!inputText.trim() || !canSubmit}
                   activeOpacity={0.75}
                   accessibilityRole="button"
                   accessibilityLabel={t('input.send')}
@@ -489,7 +636,7 @@ export default function AIAgentScreen() {
                     name="arrow-up"
                     size={16}
                     color={
-                      inputText.trim() && canSendMessage ? '#ffffff' : '#a1a1aa'
+                      inputText.trim() && canSubmit ? '#ffffff' : '#a1a1aa'
                     }
                   />
                 </TouchableOpacity>
@@ -508,6 +655,14 @@ export default function AIAgentScreen() {
           onSelect={handleSelectModel}
           onExpand={(providerId) => void handleExpandProvider(providerId)}
           onManage={handleOpenProviders}
+        />
+
+        <ConversationHistorySheet
+          visible={historyOpen}
+          activeConversationId={activeConversationId}
+          onClose={() => setHistoryOpen(false)}
+          onSelect={handleOpenConversation}
+          onDeleted={handleConversationDeleted}
         />
 
         <ModalOptions
@@ -592,6 +747,19 @@ export default function AIAgentScreen() {
 
             <TouchableOpacity
               style={styles.settingsAction}
+              onPress={handleOpenHistory}
+              activeOpacity={0.7}
+            >
+              <Feather name="clock" size={14} color="#52525b" />
+              <TextMalet style={styles.settingsActionText}>
+                {t('history.title')}
+              </TextMalet>
+              <View style={styles.settingsActionSpacer} />
+              <Feather name="chevron-right" size={14} color="#a1a1aa" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.settingsAction}
               onPress={() => {
                 setSettingsOpen(false);
                 handleNewChat();
@@ -660,11 +828,29 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ececef',
     backgroundColor: '#ffffff',
   },
+  headerSide: {
+    width: 76,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 8,
+  },
   backButton: {
     width: 34,
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  historyButton: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 17,
   },
   headerLogo: {
     flex: 1,

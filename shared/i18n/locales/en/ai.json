@@ -57,6 +57,23 @@
   "model": {
     "title": "Model"
   },
+  "history": {
+    "title": "Chat history",
+    "open": "Open chat history",
+    "empty": "You have no saved conversations yet.",
+    "emptyHint": "Send a real message and the chat will show up here.",
+    "loading": "Loading chats…",
+    "retry": "Retry",
+    "errorLoad": "Could not load chats.",
+    "errorOpen": "Could not open the conversation.",
+    "errorCreate": "Could not start the conversation.",
+    "delete": "Delete chat",
+    "deleteTitle": "Delete conversation",
+    "deleteMessage": "This conversation will be removed from your history.",
+    "deleted": "Conversation deleted",
+    "errorDelete": "Could not delete the conversation.",
+    "untitled": "Conversation"
+  },
   "providers": {
     "title": "AI providers",
     "subtitle": "Connect your own API keys and choose the agent model.",

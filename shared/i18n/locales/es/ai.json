@@ -57,6 +57,23 @@
   "model": {
     "title": "Modelo"
   },
+  "history": {
+    "title": "Historial de chats",
+    "open": "Abrir historial de chats",
+    "empty": "Todavía no tienes conversaciones guardadas.",
+    "emptyHint": "Cuando envíes un mensaje real, el chat aparecerá aquí.",
+    "loading": "Cargando chats…",
+    "retry": "Reintentar",
+    "errorLoad": "No se pudieron cargar los chats.",
+    "errorOpen": "No se pudo abrir la conversación.",
+    "errorCreate": "No se pudo iniciar la conversación.",
+    "delete": "Eliminar chat",
+    "deleteTitle": "Eliminar conversación",
+    "deleteMessage": "Se eliminará esta conversación del historial.",
+    "deleted": "Conversación eliminada",
+    "errorDelete": "No se pudo eliminar la conversación.",
+    "untitled": "Conversación"
+  },
   "providers": {
     "title": "Proveedores de IA",
     "subtitle": "Conecta tus propias API keys y elige el modelo del agente.",
