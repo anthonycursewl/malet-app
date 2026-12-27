@@ -91,6 +91,10 @@ const plugins = basePlugins.map((plugin) => {
     return plugin;
 });
 
+// El template de Expo SDK 57 usa Gradle 9.3.1, afectado por
+// GHSA-586q-8676-p43g. Forzamos la versión parcheada en todas las variantes.
+plugins.push('./plugins/withAndroidGradleVersion');
+
 if (isSideload) {
     // El updater se encarga de descargar e instalar APKs. Solo en sideload.
     plugins.push('./plugins/withAndroidUpdater');
