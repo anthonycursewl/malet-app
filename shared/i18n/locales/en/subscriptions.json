@@ -29,6 +29,23 @@
     "retry": "Retry",
     "open": "Open subscription {{name}}"
   },
+  "summary": {
+    "aria": "Subscription summary",
+    "monthly": "Monthly spend",
+    "yearly": "Yearly spend",
+    "active": "Active",
+    "total": "Total",
+    "error": "We couldn't load the spending summary."
+  },
+  "calendar": {
+    "title": "Billing calendar",
+    "kicker": "Calendar",
+    "prev": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "empty": "Active subscriptions will show their logos on their billing days.",
+    "dayChargesAria": "{{date}}: charges for {{names}}"
+  },
   "cycle": {
     "weekly": "Weekly",
     "monthly": "Monthly",

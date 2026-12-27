@@ -30,6 +30,30 @@ export interface AgentStep {
   status: AgentStepStatus;
   durationMs?: number;
   result?: AgentStepResult;
+  /** Entrada real con la que se ejecutó la tool (detalle expandible). */
+  input?: unknown;
+  /** Salida real de la tool (detalle expandible). */
+  output?: unknown;
+}
+
+/** Paso de una corrida tal como lo persiste/envía el backend. */
+export interface AiRunServerStep {
+  type?: string;
+  name?: string;
+  status?: string;
+  durationMs?: number;
+  input?: unknown;
+  output?: unknown;
+  error?: string;
+}
+
+/** Uso de tokens normalizado entre proveedores. */
+export interface AiUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  cachedInputTokens?: number;
+  cacheCreationInputTokens?: number;
 }
 
 /** Propuesta de acción que el agente deja al usuario para confirmar o descartar. */
@@ -43,6 +67,15 @@ export interface AgentProposal {
   dismissedLabel: string;
 }
 
+/** Aprobación pendiente de una tool de escritura. */
+export interface AgentApproval {
+  id: string;
+  toolCallId: string;
+  toolName: string;
+  arguments: Record<string, unknown>;
+  status: 'pending' | 'approved' | 'rejected';
+}
+
 // Mensaje individual en la conversación
 export interface ChatMessage {
     id: string;
@@ -50,9 +83,12 @@ export interface ChatMessage {
     content: string;
     timestamp: Date;
     status?: 'sending' | 'sent' | 'error';
+    /** Corrida del backend que produjo este mensaje (para feedback/historial). */
+    runId?: string;
     steps?: AgentStep[];
     isRunning?: boolean;
     proposal?: AgentProposal;
+    approvals?: AgentApproval[];
 }
 
 // Request al API

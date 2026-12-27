@@ -111,12 +111,17 @@ export async function getAvailableModels(): Promise<ModelsResponse> {
  */
 export async function sendFeedback(
     messageId: string,
-    type: 'like' | 'dislike'
+    type: 'like' | 'dislike',
+    runId?: string
 ): Promise<void> {
     const { response, error, httpError } = await secureFetch<{ success: boolean }>({
         url: `${MALET_API_URL}/ai/feedback`,
         method: 'POST',
-        body: { message_id: messageId, type },
+        body: {
+            message_id: messageId,
+            type,
+            ...(runId ? { run_id: runId } : {}),
+        },
     });
 
     if (error || !response) {
@@ -132,7 +137,7 @@ export async function sendFeedback(
  * Envía un mensaje al AI y recibe la respuesta
  */
 export async function sendChatMessage(
-    messages: Array<{ role: MessageRole; content: string }>,
+    messages: { role: MessageRole; content: string }[],
     options?: {
         model?: string;
         maxTokens?: number;

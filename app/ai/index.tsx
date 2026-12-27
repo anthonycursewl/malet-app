@@ -1,13 +1,33 @@
-import { appAlert } from '@/shared/services/alerts/appAlert';
+import {
+  SkeletonBlock,
+  SkeletonShimmer,
+} from '@/components/cuaderno/Skeletons';
+import { ThinkingDots } from '@/components/malet-ai/AgentLoading';
+import ConversationHistorySheet from '@/components/malet-ai/ConversationHistorySheet';
 import HarnessMessage from '@/components/malet-ai/HarnessMessage';
+import ModelDropdown, {
+  type ModelSelection,
+} from '@/components/malet-ai/ModelDropdown';
 import ModalOptions from '@/components/shared/ModalOptions';
 import TextMalet from '@/components/TextMalet/TextMalet';
-import { useAIChat } from '@/shared/hooks/useAIChat';
+import { useAgentRun } from '@/shared/hooks/useAgentRun';
 import { useMockAgent, type MockScenarioId } from '@/shared/hooks/useMockAgent';
+import { mapConversationToChat } from '@/shared/services/ai/ai-conversation.mapper';
 import {
-  getAvailableModels,
-  sendFeedback,
-} from '@/shared/services/ai/ai.service';
+  createAiConversation,
+  getAiConversation,
+  updateAiConversation,
+  type AiConversation,
+} from '@/shared/services/ai/ai-conversations.service';
+import {
+  getAiProviderModels,
+  getAiProviders,
+  type AiModelInfo,
+  type AiProviderConnection,
+} from '@/shared/services/ai/ai-providers.service';
+import { getRun, toAgentApprovals } from '@/shared/services/ai/ai-runs.service';
+import { sendFeedback } from '@/shared/services/ai/ai.service';
+import type { AgentApproval } from '@/shared/services/ai/ai.types';
 import { useAccountStore } from '@/shared/stores/useAccountStore';
 import { useAuthStore } from '@/shared/stores/useAuthStore';
 import { useNotesStore } from '@/shared/stores/useNotesStore';
@@ -16,7 +36,8 @@ import { useTagStore } from '@/shared/stores/useTagStore';
 import { useToastStore } from '@/shared/stores/useToastStore';
 import IconAt from '@/svgs/dashboard/IconAt';
 import { Feather } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useFocusEffect } from 'expo-router';
 import React, {
   useCallback,
   useEffect,
@@ -30,6 +51,8 @@ import {
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Platform,
   ScrollView,
   StatusBar,
@@ -41,25 +64,31 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-function formatModelName(value: string): string {
-  return value
-    .replace(/^gemini-/i, 'Gemini ')
-    .replace(/-/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
 export default function AIAgentScreen() {
   const { t, i18n } = useTranslation('ai');
   const [inputText, setInputText] = React.useState('');
-  const [model, setModel] = React.useState('gemini-2.5-flash');
-  const [modelOpen, setModelOpen] = React.useState(false);
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [keyboardVisible, setKeyboardVisible] = React.useState(false);
-  const [mockMode, setMockMode] = React.useState(true);
-  const [availableModels, setAvailableModels] = React.useState<string[]>([
-    'gemini-2.5-flash',
-  ]);
+  const [mockMode, setMockMode] = React.useState(false);
+  const [modelDropdownOpen, setModelDropdownOpen] = React.useState(false);
+  const [historyOpen, setHistoryOpen] = React.useState(false);
+  const [activeConversationId, setActiveConversationId] = React.useState<
+    string | null
+  >(null);
+  const [isPreparingChat, setIsPreparingChat] = React.useState(false);
+  const [providers, setProviders] = React.useState<AiProviderConnection[]>([]);
+  const [providerModels, setProviderModels] = React.useState<
+    Record<string, AiModelInfo[]>
+  >({});
+  const [loadingProviderId, setLoadingProviderId] = React.useState<
+    string | null
+  >(null);
+  const [selection, setSelection] = React.useState<ModelSelection | null>(
+    null
+  );
   const listRef = useRef<FlatList>(null);
+  const startingChatRef = useRef(false);
+  const nearBottomRef = useRef(true);
   const addToast = useToastStore((state) => state.add);
 
   const user = useAuthStore((state) => state.user);
@@ -82,55 +111,6 @@ export default function AIAgentScreen() {
   const activeSubscriptions = useMemo(
     () => subscriptions.filter((item) => item.status === 'active'),
     [subscriptions]
-  );
-
-  const contextPrompt = useMemo(() => {
-    const balance = selectedAccount
-      ? `${selectedAccount.balance.toFixed(2)} ${selectedAccount.currency}`
-      : 'sin cuenta activa';
-    const upcomingLines = upcoming
-      .slice(0, 5)
-      .map(
-        (item) =>
-          `${item.name}: ${item.amount} ${item.currency}, ${item.next_charge_date}`
-      )
-      .join('; ');
-
-    return [
-      'Eres Malet Agent, el agente operativo dentro de la app Malet.',
-      'Ayudas al usuario con finanzas personales, suscripciones, notas y etiquetas.',
-      `Responde en ${i18n.language === 'en' ? 'inglés' : 'español'}, de forma directa, sin relleno.`,
-      'No inventes datos. Si falta información, dilo y pide el dato exacto.',
-      'Cuando propongas una acción, da pasos concretos y verificables.',
-      'Contexto actual del usuario:',
-      `- Nombre: ${user?.name ?? 'Usuario'}.`,
-      `- Cuenta activa: ${selectedAccount?.name ?? 'ninguna'}, saldo ${balance}.`,
-      `- Cuentas cargadas: ${accounts.length}.`,
-      `- Suscripciones activas: ${activeSubscriptions.length}.`,
-      `- Próximos cobros: ${upcoming.length}${upcomingLines ? ` (${upcomingLines})` : ''}.`,
-      `- Notas cargadas: ${notes.length}.`,
-      `- Etiquetas cargadas: ${tags.length}.`,
-      'Las secciones disponibles son Finanzas, Suscripciones, Notas, Etiquetas, Malet Sales y Garzón.',
-    ].join('\n');
-  }, [
-    accounts.length,
-    activeSubscriptions.length,
-    i18n.language,
-    notes.length,
-    selectedAccount,
-    tags.length,
-    upcoming,
-    user?.name,
-  ]);
-
-  const chatConfig = useMemo(
-    () => ({
-      systemPrompt: contextPrompt,
-      model,
-      maxTokens: 4096,
-      temperature: 0.5,
-    }),
-    [contextPrompt, model]
   );
 
   const mockContext = useMemo(
@@ -174,34 +154,36 @@ export default function AIAgentScreen() {
     ]
   );
 
-  const aiChat = useAIChat({
-    config: chatConfig,
-    onError: (error) => {
-      if (error.code === 'UNAUTHORIZED' || error.code === 'AI_AUTH_FAILED') {
-        appAlert.alert(
-          t('errors.sessionExpiredTitle'),
-          t('errors.sessionExpiredMessage'),
-          [{ text: 'OK', onPress: () => router.back() }]
-        );
-      }
-    },
-    onAuthError: () => router.back(),
-  });
-
+  const agentRun = useAgentRun();
   const mockAgent = useMockAgent(mockContext);
-  const chat = mockMode ? mockAgent : aiChat;
+  const demoEnabled = __DEV__ && mockMode;
+  const chat = demoEnabled ? mockAgent : agentRun;
 
   const {
     messages: chatMessages,
     isLoading: isTyping,
     error: aiError,
-    rateLimitCountdown,
-    isRateLimited,
     canSendMessage,
-    sendMessage: sendAIMessage,
-    retryMessage,
-    clearMessages,
   } = chat;
+  const canSubmit = canSendMessage && !isPreparingChat;
+  const hasPendingApprovals = !demoEnabled && agentRun.approvals.length > 0;
+  const composerPlaceholder = isTyping
+    ? t('input.placeholderGenerating')
+    : hasPendingApprovals
+      ? t('input.placeholderApproval')
+      : t('input.placeholder');
+
+  // Referencias estables para que los mensajes memoizados no se re-rendericen
+  // en cada delta de streaming.
+  const chatMessagesRef = useRef(chatMessages);
+  const agentRunRef = useRef(agentRun);
+  const mockAgentRef = useRef(mockAgent);
+
+  useEffect(() => {
+    chatMessagesRef.current = chatMessages;
+    agentRunRef.current = agentRun;
+    mockAgentRef.current = mockAgent;
+  });
 
   useEffect(() => {
     void getAllAccounts({ refresh: false });
@@ -220,7 +202,10 @@ export default function AIAgentScreen() {
   useEffect(() => {
     const show = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
-      () => setKeyboardVisible(true)
+      () => {
+        setKeyboardVisible(true);
+        setModelDropdownOpen(false);
+      }
     );
     const hide = Keyboard.addListener(
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
@@ -233,51 +218,152 @@ export default function AIAgentScreen() {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    getAvailableModels()
-      .then((response) => {
-        if (cancelled || !response?.models?.length) return;
-        setAvailableModels(response.models);
-        setModel((current) =>
-          response.models.includes(current)
-            ? current
-            : response.default || response.models[0]
-        );
-      })
-      .catch(() => {
-        // Fallback silencioso al modelo por defecto.
+  const loadProviders = useCallback(async () => {
+    try {
+      const data = await getAiProviders();
+      setProviders(data.connections);
+      setSelection((current) => {
+        if (current) {
+          const still = data.connections.find(
+            (provider) => provider.id === current.providerConfigId
+          );
+          if (still) {
+            return { ...current, providerLabel: still.label };
+          }
+        }
+        const fallback =
+          data.connections.find((provider) => provider.isDefault) ??
+          data.connections[0];
+        return fallback
+          ? {
+              providerConfigId: fallback.id,
+              providerLabel: fallback.label,
+              model: fallback.model,
+            }
+          : null;
       });
-
-    return () => {
-      cancelled = true;
-    };
+    } catch {
+      // El dropdown mostrará el estado vacío.
+    }
   }, []);
 
-  const messages = useMemo(
-    () =>
-      chatMessages.map((message) => ({
-        id: message.id,
-        text: message.content,
-        isUser: message.role === 'user',
-        timestamp: message.timestamp,
-        status: message.status,
-        steps: message.steps,
-        isRunning: message.isRunning,
-        proposal: message.proposal,
-      })),
-    [chatMessages]
+  useFocusEffect(
+    useCallback(() => {
+      void loadProviders();
+    }, [loadProviders])
   );
+
+  const handleExpandProvider = useCallback(
+    async (providerId: string) => {
+      if (providerModels[providerId]) return;
+      setLoadingProviderId(providerId);
+      try {
+        const response = await getAiProviderModels(providerId);
+        setProviderModels((current) => ({
+          ...current,
+          [providerId]: response.data,
+        }));
+      } catch {
+        setProviderModels((current) => ({
+          ...current,
+          [providerId]: [],
+        }));
+      } finally {
+        setLoadingProviderId(null);
+      }
+    },
+    [providerModels]
+  );
+
+  const handleSelectModel = useCallback(
+    (next: ModelSelection) => {
+      setSelection(next);
+      setModelDropdownOpen(false);
+      if (activeConversationId && !demoEnabled) {
+        void updateAiConversation(activeConversationId, {
+          providerConfigId: next.providerConfigId,
+          model: next.model,
+        }).catch(() => {
+          // El próximo run enviará igualmente el proveedor/modelo elegidos.
+        });
+      }
+    },
+    [activeConversationId, demoEnabled]
+  );
+
+  const handleOpenProviders = useCallback(() => {
+    setModelDropdownOpen(false);
+    router.push('/ai/providers');
+  }, []);
 
   const sendPrompt = useCallback(
     async (text: string) => {
       const prompt = text.trim();
-      if (!prompt || !canSendMessage) return;
+      if (
+        !prompt ||
+        !canSendMessage ||
+        isPreparingChat ||
+        startingChatRef.current
+      ) {
+        return;
+      }
+      setModelDropdownOpen(false);
+
+      nearBottomRef.current = true;
+      setModelDropdownOpen(false);
+
+      if (demoEnabled) {
+        setInputText('');
+        await mockAgent.sendMessage(prompt);
+        return;
+      }
+
+      startingChatRef.current = true;
+      setIsPreparingChat(true);
       setInputText('');
-      await sendAIMessage(prompt);
+      try {
+        let conversationId = activeConversationId;
+        if (!conversationId) {
+          const created = await createAiConversation({
+            providerConfigId: selection?.providerConfigId,
+            model: selection?.model,
+          });
+          conversationId = created.id;
+          setActiveConversationId(created.id);
+        }
+
+        await agentRun.sendMessage(prompt, {
+          conversationId,
+          providerConfigId: selection?.providerConfigId,
+          model: selection?.model,
+          locale: i18n.language.startsWith('en') ? 'en' : 'es',
+          maxTokens: 4096,
+          temperature: 0.5,
+        });
+      } catch (error) {
+        setInputText((current) => (current.length === 0 ? prompt : current));
+        addToast({
+          type: 'error',
+          message:
+            error instanceof Error ? error.message : t('history.errorCreate'),
+        });
+      } finally {
+        startingChatRef.current = false;
+        setIsPreparingChat(false);
+      }
     },
-    [canSendMessage, sendAIMessage]
+    [
+      activeConversationId,
+      addToast,
+      agentRun,
+      canSendMessage,
+      demoEnabled,
+      i18n.language,
+      isPreparingChat,
+      mockAgent,
+      selection,
+      t,
+    ]
   );
 
   const handleSend = useCallback(() => {
@@ -286,7 +372,7 @@ export default function AIAgentScreen() {
 
   const handleFeedback = useCallback(
     async (messageId: string, type: 'like' | 'dislike') => {
-      if (mockMode) {
+      if (demoEnabled) {
         addToast({
           type: 'success',
           message:
@@ -298,12 +384,18 @@ export default function AIAgentScreen() {
         return;
       }
 
+      const target = chatMessagesRef.current.find(
+        (message) => message.id === messageId
+      );
+      const stableId = target?.runId ?? messageId;
       try {
-        await sendFeedback(messageId, type);
+        await sendFeedback(stableId, type, target?.runId);
         addToast({
           type: 'success',
           message:
-            type === 'like' ? t('feedback.thanksLike') : t('feedback.thanksReport'),
+            type === 'like'
+              ? t('feedback.thanksLike')
+              : t('feedback.thanksReport'),
           duration: 2200,
         });
       } catch {
@@ -314,13 +406,126 @@ export default function AIAgentScreen() {
         });
       }
     },
-    [addToast, mockMode, t]
+    [addToast, demoEnabled, t]
   );
 
+  const handleRetry = useCallback(
+    (messageId: string) => {
+      const runner = demoEnabled
+        ? mockAgentRef.current
+        : agentRunRef.current;
+      void runner.retryMessage(messageId);
+    },
+    [demoEnabled]
+  );
+
+  const handleApproval = useCallback(
+    (approvalId: string, decision: 'approve' | 'reject') =>
+      agentRunRef.current.decideApproval(approvalId, decision),
+    []
+  );
+
+  const handleStop = useCallback(() => {
+    if (demoEnabled) {
+      mockAgentRef.current.clearMessages();
+      return;
+    }
+    void agentRunRef.current.cancel();
+  }, [demoEnabled]);
+
+  const handleOpenHistory = useCallback(() => {
+    setModelDropdownOpen(false);
+    setSettingsOpen(false);
+    setHistoryOpen(true);
+  }, []);
+
   const handleNewChat = useCallback(() => {
-    clearMessages();
+    agentRun.clearMessages();
+    mockAgent.clearMessages();
+    setActiveConversationId(null);
     setInputText('');
-  }, [clearMessages]);
+    setModelDropdownOpen(false);
+  }, [agentRun, mockAgent]);
+
+  const handleOpenConversation = useCallback(
+    async (conversation: AiConversation) => {
+      if (startingChatRef.current) return;
+      if (agentRun.isLoading) {
+        await agentRun.cancel();
+      }
+
+      try {
+        const detail = await getAiConversation(conversation.id);
+        const pendingByRun: Record<string, AgentApproval[]> = {};
+        const awaitingRuns = detail.runs.filter(
+          (entry) => entry.run.status === 'awaiting_approval'
+        );
+
+        await Promise.all(
+          awaitingRuns.map(async (entry) => {
+            try {
+              const run = await getRun(entry.run.id);
+              pendingByRun[entry.run.id] = toAgentApprovals(
+                run.pendingApprovals
+              );
+            } catch {
+              // La conversación se restaura igualmente sin la aprobación.
+            }
+          })
+        );
+
+        const locale = i18n.language.startsWith('en') ? 'en' : 'es';
+        const restored = mapConversationToChat(
+          detail,
+          pendingByRun,
+          locale
+        );
+        agentRun.restoreChat(restored.messages, {
+          runId: restored.activeRunId,
+          assistantId: restored.activeAssistantId,
+          approvals: restored.approvals,
+          locale,
+        });
+        setActiveConversationId(detail.conversation.id);
+        setMockMode(false);
+        setInputText('');
+        setModelDropdownOpen(false);
+        setSettingsOpen(false);
+        setHistoryOpen(false);
+
+        const providerConfigId = detail.conversation.providerConfigId;
+        const providerModel =
+          detail.conversation.model ??
+          providers.find((item) => item.id === providerConfigId)?.model;
+        if (providerConfigId && providerModel) {
+          const provider = providers.find(
+            (item) => item.id === providerConfigId
+          );
+          setSelection({
+            providerConfigId,
+            providerLabel: provider?.label ?? providerConfigId,
+            model: providerModel,
+          });
+        }
+      } catch (error) {
+        addToast({
+          type: 'error',
+          message:
+            error instanceof Error ? error.message : t('history.errorOpen'),
+        });
+      }
+    },
+    [addToast, agentRun, i18n.language, providers, t]
+  );
+
+  const handleConversationDeleted = useCallback(
+    (conversationId: string) => {
+      if (conversationId !== activeConversationId) return;
+      setActiveConversationId(null);
+      agentRun.clearMessages();
+    },
+    [activeConversationId, agentRun]
+  );
 
   const handleRunScenario = (id: MockScenarioId) => {
     setSettingsOpen(false);
@@ -328,38 +533,65 @@ export default function AIAgentScreen() {
     void mockAgent.sendScenario(id);
   };
 
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { layoutMeasurement, contentOffset, contentSize } =
+        event.nativeEvent;
+      nearBottomRef.current =
+        contentSize.height - (contentOffset.y + layoutMeasurement.height) < 96;
+    },
+    []
+  );
+
+  const handleContentSizeChange = useCallback(() => {
+    if (!nearBottomRef.current) return;
+    listRef.current?.scrollToEnd({ animated: false });
+  }, []);
+
   useEffect(() => {
-    if (messages.length === 0) return;
+    if (chatMessages.length === 0) return;
+    nearBottomRef.current = true;
     const timer = setTimeout(() => {
       listRef.current?.scrollToEnd({ animated: true });
-    }, 80);
+    }, 60);
     return () => clearTimeout(timer);
-  }, [isTyping, messages.length]);
+  }, [chatMessages.length]);
 
   const renderMessage = useCallback(
-    ({ item }: { item: (typeof messages)[number] }) => (
+    ({ item }: { item: (typeof chatMessages)[number] }) => (
       <HarnessMessage
         message={item}
-        onRetry={retryMessage}
+        onRetry={handleRetry}
         onFeedback={handleFeedback}
+        onApproval={handleApproval}
       />
     ),
-    [handleFeedback, retryMessage]
+    [handleApproval, handleFeedback, handleRetry]
   );
 
   const renderFooter = useCallback(() => {
-    if (!isTyping || mockMode) return null;
+    if (!isPreparingChat) return null;
     return (
-      <View style={styles.thinking}>
-        <ActivityIndicator size="small" color="#18181b" />
-        <TextMalet style={styles.thinkingText}>{t('thinking')}</TextMalet>
+      <View style={styles.preparing}>
+        <ThinkingDots label={t('preparing')} />
+        <SkeletonShimmer style={styles.preparingShimmer}>
+          <SkeletonBlock h={8} w="88%" r={4} />
+          <SkeletonBlock h={8} w="72%" r={4} />
+          <SkeletonBlock h={8} w="54%" r={4} />
+        </SkeletonShimmer>
       </View>
     );
-  }, [isTyping, mockMode, t]);
+  }, [isPreparingChat, t]);
 
   return (
-    <View style={styles.root}>
-      <StatusBar backgroundColor="#efeff1" barStyle="dark-content" />
+    <LinearGradient
+      colors={['#f7f4ff', '#ffffff', '#ffffff']}
+      locations={[0, 0.22, 1]}
+      start={{ x: 0.5, y: 0 }}
+      end={{ x: 0.5, y: 1 }}
+      style={styles.root}
+    >
+      <StatusBar backgroundColor="#f7f4ff" barStyle="dark-content" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.shell}>
         <KeyboardAvoidingView
@@ -368,37 +600,60 @@ export default function AIAgentScreen() {
           keyboardVerticalOffset={16}
         >
           <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => router.back()}
-              accessibilityRole="button"
-              accessibilityLabel={t('header.back')}
-            >
-              <Feather name="arrow-left" size={20} color="#18181b" />
-            </TouchableOpacity>
-
-            <View style={styles.headerLogo}>
-              <IconAt width={25} height={25} fill="#111113" />
+            <View style={styles.headerSide}>
+              <TouchableOpacity
+                style={styles.backButton}
+                onPress={() => router.back()}
+                accessibilityRole="button"
+                accessibilityLabel={t('header.back')}
+              >
+                <Feather name="arrow-left" size={20} color="#18181b" />
+              </TouchableOpacity>
             </View>
 
-            <TouchableOpacity
-              style={styles.avatarButton}
-              onPress={() => setSettingsOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.title')}
-            >
-              <Image
-                source={
-                  user?.avatar_url
-                    ? { uri: user.avatar_url }
-                    : require('@/assets/images/placeholders/placeholder_avatar.png')
-                }
-                style={styles.avatar}
-              />
-            </TouchableOpacity>
+            <View style={styles.headerLogo}>
+              <LinearGradient
+                colors={['#ede9fe', '#f5f3ff']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.logoBadge}
+              >
+                <IconAt width={21} height={21} fill="#18181b" />
+              </LinearGradient>
+            </View>
+
+            <View style={[styles.headerSide, styles.headerActions]}>
+              <TouchableOpacity
+                style={styles.historyButton}
+                onPress={handleOpenHistory}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('history.open')}
+              >
+                <Feather name="clock" size={17} color="#52525b" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.avatarButton}
+                onPress={() => {
+                  setModelDropdownOpen(false);
+                  setSettingsOpen(true);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={t('settings.title')}
+              >
+                <Image
+                  source={
+                    user?.avatar_url
+                      ? { uri: user.avatar_url }
+                      : require('@/assets/images/placeholders/placeholder_avatar.png')
+                  }
+                  style={styles.avatar}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
 
-          {messages.length === 0 ? (
+          {chatMessages.length === 0 ? (
             <ScrollView
               style={styles.flex}
               contentContainerStyle={styles.welcome}
@@ -408,37 +663,82 @@ export default function AIAgentScreen() {
               <TextMalet style={styles.heroTitle}>
                 {t('welcome.title')}
               </TextMalet>
+              <TextMalet style={styles.heroText}>
+                {t('welcome.subtitle')}
+              </TextMalet>
 
-              <View style={styles.capabilityNote}>
-                <Feather name="database" size={12} color="#a1a1aa" />
-                <TextMalet style={styles.capabilityText}>
-                  {t('welcome.contextNote')}
-                </TextMalet>
+              <TextMalet style={styles.sectionLabel}>
+                {t('welcome.quickTitle')}
+              </TextMalet>
+              <View style={styles.quickGrid}>
+                {(
+                  [
+                    ['finance', 'credit-card'],
+                    ['subscriptions', 'repeat'],
+                    ['notes', 'file-text'],
+                    ['tags', 'tag'],
+                  ] as const
+                ).map(([key, icon]) => (
+                  <TouchableOpacity
+                    key={key}
+                    style={styles.quickCard}
+                    onPress={() => void sendPrompt(t(`quick.${key}.prompt`))}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(`quick.${key}.title`)}
+                  >
+                    <View style={styles.quickTop}>
+                      <Feather name={icon} size={13} color="#8b5cf6" />
+                      <Feather name="arrow-up-right" size={12} color="#a1a1aa" />
+                    </View>
+                    <TextMalet style={styles.quickTitle}>
+                      {t(`quick.${key}.title`)}
+                    </TextMalet>
+                    <TextMalet style={styles.quickText} numberOfLines={2}>
+                      {t(`quick.${key}.description`)}
+                    </TextMalet>
+                  </TouchableOpacity>
+                ))}
               </View>
+
+              {isPreparingChat ? (
+                <View style={styles.preparing}>
+                  <ThinkingDots label={t('preparing')} />
+                  <SkeletonShimmer style={styles.preparingShimmer}>
+                    <SkeletonBlock h={8} w="88%" r={4} />
+                    <SkeletonBlock h={8} w="72%" r={4} />
+                    <SkeletonBlock h={8} w="54%" r={4} />
+                  </SkeletonShimmer>
+                </View>
+              ) : (
+                <View style={styles.capabilityNote}>
+                  <Feather name="database" size={12} color="#a1a1aa" />
+                  <TextMalet style={styles.capabilityText}>
+                    {t('welcome.contextNote')}
+                  </TextMalet>
+                </View>
+              )}
             </ScrollView>
           ) : (
             <FlatList
               ref={listRef}
               style={styles.flex}
-              data={messages}
+              data={chatMessages}
               renderItem={renderMessage}
               keyExtractor={(item) => item.id}
               contentContainerStyle={styles.messages}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
+              onScroll={handleScroll}
+              scrollEventThrottle={16}
+              onContentSizeChange={handleContentSizeChange}
               ListFooterComponent={renderFooter}
             />
           )}
 
-          {isRateLimited && rateLimitCountdown !== null ? (
-            <View style={styles.rateLimit}>
-              <TextMalet style={styles.rateLimitText}>
-                {t('rateLimit.messagePrefix')} {rateLimitCountdown}s
-              </TextMalet>
-            </View>
-          ) : aiError ? (
+          {aiError ? (
             <View style={styles.errorStrip}>
-              <TextMalet style={styles.errorText}>{aiError.message}</TextMalet>
+              <TextMalet style={styles.errorText}>{aiError}</TextMalet>
             </View>
           ) : null}
 
@@ -453,99 +753,96 @@ export default function AIAgentScreen() {
                 style={styles.input}
                 value={inputText}
                 onChangeText={setInputText}
-                placeholder={
-                  isRateLimited
-                    ? t('input.wait', { seconds: rateLimitCountdown })
-                    : t('input.placeholder')
-                }
+                placeholder={composerPlaceholder}
                 placeholderTextColor="#a1a1aa"
-                editable={!isRateLimited}
                 multiline
                 maxLength={2000}
               />
               <View style={styles.composerFooter}>
                 <TouchableOpacity
                   style={styles.modelChip}
-                  onPress={() => setModelOpen(true)}
+                  onPress={() => {
+                    setModelDropdownOpen((open) => !open);
+                    void loadProviders();
+                  }}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={t('model.title')}
+                  accessibilityLabel={t('modelSelector.title')}
                 >
                   <View style={styles.modelDot} />
-                  <TextMalet style={styles.modelText}>
-                    {formatModelName(model)}
+                  <TextMalet style={styles.modelText} numberOfLines={1}>
+                    {demoEnabled
+                      ? t('modelSelector.demo')
+                      : selection
+                        ? `${selection.providerLabel} · ${selection.model}`
+                        : t('modelSelector.title')}
                   </TextMalet>
-                  <Feather name="chevron-down" size={10} color="#52525b" />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.sendButton,
-                    (!inputText.trim() || !canSendMessage) &&
-                      styles.sendButtonDisabled,
-                  ]}
-                  onPress={handleSend}
-                  disabled={!inputText.trim() || !canSendMessage}
-                  activeOpacity={0.75}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('input.send')}
-                >
                   <Feather
-                    name="arrow-up"
-                    size={16}
-                    color={
-                      inputText.trim() && canSendMessage ? '#ffffff' : '#a1a1aa'
-                    }
+                    name={modelDropdownOpen ? 'chevron-up' : 'chevron-down'}
+                    size={10}
+                    color="#52525b"
                   />
                 </TouchableOpacity>
+                {isTyping ? (
+                  <TouchableOpacity
+                    style={styles.stopButton}
+                    onPress={handleStop}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('input.stop')}
+                  >
+                    <View style={styles.stopIcon} />
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={[
+                      styles.sendButton,
+                      (!inputText.trim() || !canSubmit) &&
+                        styles.sendButtonDisabled,
+                    ]}
+                    onPress={handleSend}
+                    disabled={!inputText.trim() || !canSubmit}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('input.send')}
+                  >
+                    {isPreparingChat ? (
+                      <ActivityIndicator size="small" color="#a1a1aa" />
+                    ) : (
+                      <Feather
+                        name="arrow-up"
+                        size={16}
+                        color={
+                          inputText.trim() && canSubmit ? '#ffffff' : '#a1a1aa'
+                        }
+                      />
+                    )}
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           </View>
         </KeyboardAvoidingView>
 
-        <ModalOptions
-          visible={modelOpen}
-          onClose={() => setModelOpen(false)}
-          heightRatio={0.42}
-        >
-          <View style={styles.modelSheet}>
-            <TextMalet style={styles.modelSheetTitle}>
-              {t('model.title')}
-            </TextMalet>
-            {availableModels.map((item) => {
-              const selected = item === model;
-              return (
-                <TouchableOpacity
-                  key={item}
-                  style={[
-                    styles.modelOption,
-                    selected && styles.modelOptionActive,
-                  ]}
-                  onPress={() => {
-                    setModel(item);
-                    setModelOpen(false);
-                  }}
-                  activeOpacity={0.75}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                >
-                  <TextMalet
-                    style={[
-                      styles.modelOptionText,
-                      selected && styles.modelOptionTextActive,
-                    ]}
-                  >
-                    {formatModelName(item)}
-                  </TextMalet>
-                  {selected ? (
-                    <View style={styles.modelCheck}>
-                      <Feather name="check" size={12} color="#ffffff" />
-                    </View>
-                  ) : null}
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ModalOptions>
+        <ModelDropdown
+          visible={modelDropdownOpen}
+          providers={providers}
+          selected={selection}
+          models={providerModels}
+          loadingProviderId={loadingProviderId}
+          onClose={() => setModelDropdownOpen(false)}
+          onSelect={handleSelectModel}
+          onExpand={(providerId) => void handleExpandProvider(providerId)}
+          onManage={handleOpenProviders}
+        />
+
+        <ConversationHistorySheet
+          visible={historyOpen}
+          activeConversationId={activeConversationId}
+          onClose={() => setHistoryOpen(false)}
+          onSelect={handleOpenConversation}
+          onDeleted={handleConversationDeleted}
+        />
 
         <ModalOptions
           visible={settingsOpen}
@@ -561,25 +858,45 @@ export default function AIAgentScreen() {
               {t('settings.title')}
             </TextMalet>
 
-            <View style={styles.settingsToggleRow}>
-              <View style={styles.settingsToggleCopy}>
-                <TextMalet style={styles.settingsToggleTitle}>
-                  {t('settings.demo')}
-                </TextMalet>
-                <TextMalet style={styles.settingsToggleHint}>
-                  {t('settings.demoHint')}
-                </TextMalet>
+            {__DEV__ ? (
+              <View style={styles.settingsToggleRow}>
+                <View style={styles.settingsToggleCopy}>
+                  <TextMalet style={styles.settingsToggleTitle}>
+                    {t('settings.demo')}
+                  </TextMalet>
+                  <TextMalet style={styles.settingsToggleHint}>
+                    {t('settings.demoHint')}
+                  </TextMalet>
+                </View>
+                <Switch
+                  value={mockMode}
+                  onValueChange={setMockMode}
+                  trackColor={{ false: '#e4e4e7', true: '#18181b' }}
+                  thumbColor="#ffffff"
+                  ios_backgroundColor="#e4e4e7"
+                />
               </View>
-              <Switch
-                value={mockMode}
-                onValueChange={setMockMode}
-                trackColor={{ false: '#e4e4e7', true: '#18181b' }}
-                thumbColor="#ffffff"
-                ios_backgroundColor="#e4e4e7"
-              />
-            </View>
+            ) : null}
 
-            {mockMode ? (
+            <TouchableOpacity
+              style={styles.settingsAction}
+              onPress={() => {
+                setSettingsOpen(false);
+                router.push('/ai/providers');
+              }}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('providers.title')}
+            >
+              <Feather name="cpu" size={14} color="#52525b" />
+              <TextMalet style={styles.settingsActionText}>
+                {t('providers.title')}
+              </TextMalet>
+              <View style={styles.settingsActionSpacer} />
+              <Feather name="chevron-right" size={14} color="#a1a1aa" />
+            </TouchableOpacity>
+
+            {demoEnabled ? (
               <>
                 <TextMalet style={styles.settingsSection}>
                   {t('settings.scenarios')}
@@ -609,42 +926,18 @@ export default function AIAgentScreen() {
               </>
             ) : null}
 
-            <TextMalet style={styles.settingsSection}>
-              {t('settings.model')}
-            </TextMalet>
-            {availableModels.map((item) => {
-              const selected = item === model;
-              return (
-                <TouchableOpacity
-                  key={`settings-${item}`}
-                  style={[
-                    styles.modelOption,
-                    selected && styles.modelOptionActive,
-                  ]}
-                  onPress={() => {
-                    setModel(item);
-                    setSettingsOpen(false);
-                  }}
-                  activeOpacity={0.75}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                >
-                  <TextMalet
-                    style={[
-                      styles.modelOptionText,
-                      selected && styles.modelOptionTextActive,
-                    ]}
-                  >
-                    {formatModelName(item)}
-                  </TextMalet>
-                  {selected ? (
-                    <View style={styles.modelCheck}>
-                      <Feather name="check" size={12} color="#ffffff" />
-                    </View>
-                  ) : null}
-                </TouchableOpacity>
-              );
-            })}
+            <TouchableOpacity
+              style={styles.settingsAction}
+              onPress={handleOpenHistory}
+              activeOpacity={0.7}
+            >
+              <Feather name="clock" size={14} color="#52525b" />
+              <TextMalet style={styles.settingsActionText}>
+                {t('history.title')}
+              </TextMalet>
+              <View style={styles.settingsActionSpacer} />
+              <Feather name="chevron-right" size={14} color="#a1a1aa" />
+            </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.settingsAction}
@@ -659,35 +952,27 @@ export default function AIAgentScreen() {
                 {t('settings.newChat')}
               </TextMalet>
             </TouchableOpacity>
+
           </ScrollView>
         </ModalOptions>
         </View>
       </SafeAreaView>
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#efeff1',
+    backgroundColor: '#ffffff',
   },
   safe: {
     flex: 1,
-    padding: 7,
   },
   shell: {
     flex: 1,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#e4e4e7',
-    borderRadius: 26,
-    backgroundColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.14,
-    shadowRadius: 34,
-    elevation: 12,
+    backgroundColor: 'transparent',
   },
   flex: {
     flex: 1,
@@ -696,11 +981,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ececef',
-    backgroundColor: '#ffffff',
+    paddingTop: 10,
+    paddingBottom: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#eeeaf8',
+    backgroundColor: 'transparent',
+  },
+  headerSide: {
+    width: 76,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 8,
   },
   backButton: {
     width: 34,
@@ -708,10 +1004,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  historyButton: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 17,
+  },
   headerLogo: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  logoBadge: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 11,
   },
   avatarButton: {
     width: 34,
@@ -812,31 +1122,29 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
   },
-  thinking: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  preparing: {
+    paddingTop: 2,
+    paddingBottom: 8,
+  },
+  preparingShimmer: {
     gap: 8,
-    paddingVertical: 12,
+    paddingLeft: 22,
+    paddingRight: 28,
+    paddingTop: 6,
   },
-  thinkingText: {
-    color: '#a1a1aa',
-    fontFamily: 'monospace',
-    fontSize: 10,
-    letterSpacing: 0.3,
+  stopButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#18181b',
   },
-  rateLimit: {
-    marginHorizontal: 16,
-    marginBottom: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#fde68a',
-    borderRadius: 8,
-    backgroundColor: '#fffbeb',
-  },
-  rateLimitText: {
-    color: '#92400e',
-    fontSize: 11,
+  stopIcon: {
+    width: 9,
+    height: 9,
+    borderRadius: 2,
+    backgroundColor: '#ffffff',
   },
   errorStrip: {
     marginHorizontal: 16,
@@ -891,18 +1199,18 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   composer: {
-    paddingHorizontal: 13,
+    paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 8,
     borderWidth: 1,
-    borderColor: '#dedee2',
-    borderRadius: 18,
+    borderColor: '#ece9f6',
+    borderRadius: 20,
     backgroundColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 4,
+    shadowColor: '#4c1d95',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 1,
   },
   input: {
     minHeight: 43,
@@ -937,6 +1245,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#18181b',
   },
   modelText: {
+    flexShrink: 1,
     color: '#18181b',
     fontFamily: 'monospace',
     fontSize: 9,
@@ -1037,37 +1346,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '500',
   },
-  modelOption: {
-    minHeight: 48,
-    paddingHorizontal: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#e4e4e7',
-    borderRadius: 12,
-    backgroundColor: '#ffffff',
-  },
-  modelOptionActive: {
-    borderColor: '#18181b',
-    backgroundColor: '#fafafa',
-  },
-  modelOptionText: {
-    color: '#52525b',
-    fontSize: 13.5,
-    fontWeight: '500',
-  },
-  modelOptionTextActive: {
-    color: '#18181b',
-    fontWeight: '600',
-  },
-  modelCheck: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#18181b',
+  settingsActionSpacer: {
+    flex: 1,
   },
   sendButton: {
     width: 32,

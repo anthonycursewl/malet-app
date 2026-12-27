@@ -29,6 +29,23 @@
     "retry": "Reintentar",
     "open": "Abrir suscripción {{name}}"
   },
+  "summary": {
+    "aria": "Resumen de suscripciones",
+    "monthly": "Gasto mensual",
+    "yearly": "Gasto anual",
+    "active": "Activas",
+    "total": "Total",
+    "error": "No pudimos cargar el resumen de gastos."
+  },
+  "calendar": {
+    "title": "Calendario de cobros",
+    "kicker": "Calendario",
+    "prev": "Mes anterior",
+    "next": "Mes siguiente",
+    "today": "Hoy",
+    "empty": "Cuando tengas suscripciones activas verás sus logos en los días de cobro.",
+    "dayChargesAria": "{{date}}: cobros de {{names}}"
+  },
   "cycle": {
     "weekly": "Semanal",
     "monthly": "Mensual",

@@ -92,6 +92,27 @@ export interface UpcomingSubscription extends Subscription {
   days_until: number;
 }
 
+/** Total normalizado de las suscripciones activas de una moneda. */
+export interface SubscriptionCurrencyTotal {
+  currency: string;
+  amount: number;
+  count: number;
+}
+
+export interface SubscriptionSummaryCounts {
+  all: number;
+  active: number;
+  paused: number;
+  cancelled: number;
+}
+
+/** Respuesta precomputada de `GET /subscriptions/summary`. */
+export interface SubscriptionSummary {
+  counts: SubscriptionSummaryCounts;
+  monthly: SubscriptionCurrencyTotal[];
+  yearly: SubscriptionCurrencyTotal[];
+}
+
 /** Payload de creación. En edición se envía el mismo objeto completo. */
 export interface SubscriptionInput {
   name: string;

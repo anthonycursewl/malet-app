@@ -429,7 +429,11 @@ export const styles = StyleSheet.create({
         borderColor: '#E5E7EB',
     },
     thinkingShimmer: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         width: 100,
     },
     thinkingTextContainer: {
@@ -443,7 +447,11 @@ export const styles = StyleSheet.create({
         fontWeight: '500',
     },
     thinkingTextShimmer: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         width: 160,
     },
     typingCursor: {
@@ -495,19 +503,16 @@ export const styles = StyleSheet.create({
     sendButtonTextDisabled: {
         color: '#9CA3AF',
     },
-    disclaimer: {
-        fontSize: 10,
-        color: '#9CA3AF',
-        textAlign: 'center',
-        paddingHorizontal: 16,
-        paddingBottom: 8,
-    },
     shimmerBase: {
         backgroundColor: '#E5E7EB',
         overflow: 'hidden',
     },
     shimmerOverlay: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
     },
     skeletonContainer: {
         flex: 1,
