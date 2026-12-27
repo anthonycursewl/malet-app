@@ -2,9 +2,9 @@
 
 > Gestión de finanzas personales móvil
 
-[![Expo](https://img.shields.io/badge/Expo-54.0.33-blue)](https://expo.dev)
-[![React Native](https://img.shields.io/badge/React%20Native-0.81.5-blue)](https://reactnative.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-blue)](https://www.typescriptlang.org)
+[![Expo](https://img.shields.io/badge/Expo-57.0.34-blue)](https://expo.dev)
+[![React Native](https://img.shields.io/badge/React%20Native-0.86.3-blue)](https://reactnative.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-blue)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ## Características
@@ -21,9 +21,9 @@
 
 ## Tech Stack
 
-- **Framework**: Expo SDK 54
-- **UI**: React Native 0.81
-- **Lenguaje**: TypeScript 5.9
+- **Framework**: Expo SDK 57
+- **UI**: React Native 0.86
+- **Lenguaje**: TypeScript 6.0
 - **Estado**: Zustand 5.x
 - **Navegación**: Expo Router 6.x
 - **Estilos**: React Native StyleSheet + Linear Gradient
@@ -166,7 +166,24 @@ El backend debe exponer los siguientes endpoints:
 
 ### AI
 - `GET /ai/health` - Verificar estado
-- `POST /ai/chat` - Chat con IA
+- `POST /ai/chat` - Chat con IA (compatibilidad)
+- `POST /ai/runs` - Crear corrida del agente (SSE con `stream=true` o `Accept: text/event-stream`)
+- `GET /ai/runs/:id` - Estado, mensajes y aprobaciones pendientes
+- `GET /ai/runs/:id/events` - Replay + tail SSE de eventos
+- `POST /ai/runs/:id/approvals/:approvalId` - Aprobar o rechazar una tool
+- `POST /ai/runs/:id/cancel` - Cancelar corrida
+- `POST /ai/feedback` - Guardar like/dislike de una respuesta (`message_id`, `type`, `run_id` opcional)
+- `GET /ai/conversations` - Listar conversaciones
+- `POST /ai/conversations` - Crear conversación
+- `GET /ai/conversations/:id` - Detalle con corridas y mensajes
+- `PATCH /ai/conversations/:id` - Título, archivo, proveedor/modelo
+- `DELETE /ai/conversations/:id` - Eliminar conversación
+- `GET /ai/providers` - Catálogo y conexiones BYOK
+- `POST /ai/providers` - Conectar proveedor
+- `PATCH /ai/providers/:id` - Editar conexión
+- `DELETE /ai/providers/:id` - Eliminar conexión
+- `POST /ai/providers/:id/test` - Probar conexión
+- `GET /ai/providers/:id/models` - Listar modelos de la conexión
 
 ## Contributing
 
