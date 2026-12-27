@@ -175,3 +175,4 @@ usar `--local`, pero requiere Android SDK y JDK 17+.
 | `versionCode` repetido | Subir el remoto con `eas build:version:set` o dejar que `autoIncrement` lo haga. |
 | Falla Google Sign-In en release | SHA-1 de la upload key no registrado en Google Cloud. |
 | Falla la subida a Play | Falta aceptar Play App Signing, el AAB es de otra variante o el `versionCode` ya existe. |
+| Advertencia de seguridad de Gradle (`GHSA-586q-8676-p43g`) | El template de Expo SDK 57 trae Gradle 9.3.1; `plugins/withAndroidGradleVersion.js` sobreescribe el wrapper generado a Gradle 8.14.9 en cada prebuild (no 9.9.4: su Kotlin 2.4.21 es incompatible con los plugins compilados con Kotlin 2.1.20). Verificar con `npx expo prebuild -p android --no-install` que `android/gradle/wrapper/gradle-wrapper.properties` apunte a `gradle-8.14.9-bin.zip`. |
