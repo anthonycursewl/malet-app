@@ -11,6 +11,7 @@ const PROVIDER_ICONS: Record<AiProviderKind, FeatherName> = {
   anthropic: 'aperture',
   openrouter: 'shuffle',
   opencode: 'terminal',
+  'opencode-go': 'terminal',
   groq: 'zap',
   ollama: 'hard-drive',
   'openai-compatible': 'server',
@@ -30,6 +31,8 @@ const PROVIDER_LOGO_URLS: Partial<Record<AiProviderKind, string>> = {
   openrouter:
     'https://api.iconify.design/simple-icons/openrouter.svg?color=%2318181b&width=24&height=24',
   opencode:
+    'https://api.iconify.design/simple-icons/opencode.svg?color=%2318181b&width=24&height=24',
+  'opencode-go':
     'https://api.iconify.design/simple-icons/opencode.svg?color=%2318181b&width=24&height=24',
   groq: 'https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/groq.svg',
   ollama:

@@ -1,6 +1,5 @@
 import { InputField } from '@/components/AddWallet/InputField';
 import Button from '@/components/Button/Button';
-import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import ProviderLogo from '@/components/malet-ai/ProviderLogo';
 import ModalOptions from '@/components/shared/ModalOptions';
@@ -20,9 +19,11 @@ import {
 import { appAlert } from '@/shared/services/alerts/appAlert';
 import { useToastStore } from '@/shared/stores/useToastStore';
 import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   Linking,
@@ -46,7 +47,7 @@ interface ProviderForm {
 const FALLBACK_CATALOG: AiProviderCatalogItem = {
   kind: 'openai',
   label: 'OpenAI',
-  description: 'Modelos GPT con tool calling.',
+  description: 'Modelos GPT de OpenAI.',
   formats: ['openai'],
   defaultFormat: 'openai',
   baseUrls: { openai: 'https://api.openai.com/v1' },
@@ -328,8 +329,14 @@ export default function AiProvidersScreen() {
   }, [selectedCatalog.docsUrl]);
 
   return (
-    <LayoutAuthenticated>
-      <View style={styles.container}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <LinearGradient
+        colors={['#f7f4ff', '#ffffff', '#ffffff']}
+        locations={[0, 0.22, 1]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.container}
+      >
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.headerButton}
@@ -502,7 +509,7 @@ export default function AiProvidersScreen() {
             ) : null}
           </ScrollView>
         )}
-      </View>
+      </LinearGradient>
 
       <ModalOptions
         visible={sheetOpen}
@@ -752,13 +759,19 @@ export default function AiProvidersScreen() {
           ) : null}
         </ScrollView>
       </ModalOptions>
-    </LayoutAuthenticated>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+  },
   container: {
     flex: 1,
+    paddingHorizontal: 14,
+    paddingTop: 2,
     backgroundColor: '#ffffff',
   },
   header: {

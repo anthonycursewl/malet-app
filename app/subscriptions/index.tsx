@@ -1,7 +1,9 @@
 import LayoutAuthenticated from '@/components/Layout/LayoutAuthenticated';
 import { SkeletonBlock, SkeletonShimmer } from '@/components/cuaderno/Skeletons';
+import SubscriptionCalendar from '@/components/subscriptions/SubscriptionCalendar';
 import SubscriptionIcon from '@/components/subscriptions/SubscriptionIcon';
 import SubscriptionStatusBadge from '@/components/subscriptions/SubscriptionStatusBadge';
+import SubscriptionSummaryCard from '@/components/subscriptions/SubscriptionSummaryCard';
 import TextMalet from '@/components/TextMalet/TextMalet';
 import {
   Subscription,
@@ -156,13 +158,15 @@ function SubscriptionsInitialSkeleton() {
       showsVerticalScrollIndicator={false}
     >
       <SkeletonShimmer style={styles.skeletonStack}>
+        <SkeletonBlock h={118} r={18} />
+        <SkeletonBlock h={292} r={18} />
         <SkeletonBlock h={108} r={18} />
         <View style={styles.skeletonChips}>
           {[34, 52, 58, 68].map((width) => (
             <SkeletonBlock key={width} w={width} h={28} r={999} />
           ))}
         </View>
-        {[0, 1, 2, 3].map((index) => (
+        {[0, 1, 2].map((index) => (
           <SkeletonBlock key={index} h={96} r={16} />
         ))}
       </SkeletonShimmer>
@@ -173,13 +177,16 @@ function SubscriptionsInitialSkeleton() {
 export default function SubscriptionsScreen() {
   const { t } = useTranslation('subscriptions');
   const subscriptions = useSubscriptionsStore((state) => state.subscriptions);
+  const summary = useSubscriptionsStore((state) => state.summary);
   const upcoming = useSubscriptionsStore((state) => state.upcoming);
-  const loading = useSubscriptionsStore((state) => state.loading);
+  const summaryLoading = useSubscriptionsStore((state) => state.summaryLoading);
   const loaded = useSubscriptionsStore((state) => state.loaded);
   const error = useSubscriptionsStore((state) => state.error);
+  const summaryError = useSubscriptionsStore((state) => state.summaryError);
   const loadSubscriptions = useSubscriptionsStore(
     (state) => state.loadSubscriptions
   );
+  const loadSummary = useSubscriptionsStore((state) => state.loadSummary);
   const loadUpcoming = useSubscriptionsStore((state) => state.loadUpcoming);
   const refresh = useSubscriptionsStore((state) => state.refresh);
   const upcomingDays = useSubscriptionsStore((state) => state.upcomingDays);
@@ -188,10 +195,11 @@ export default function SubscriptionsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    // Ambas acciones deduplican peticiones dentro del store.
+    // Las tres acciones deduplican peticiones dentro del store.
     void loadSubscriptions();
+    void loadSummary();
     void loadUpcoming();
-  }, [loadSubscriptions, loadUpcoming]);
+  }, [loadSubscriptions, loadSummary, loadUpcoming]);
 
   const counts = useMemo(() => {
     const base: Record<SubscriptionStatusFilter, number> = {
@@ -293,6 +301,18 @@ export default function SubscriptionsScreen() {
               </View>
             ) : (
               <>
+                <SubscriptionSummaryCard
+                  summary={summary}
+                  loading={summaryLoading}
+                  error={Boolean(summaryError)}
+                  onRetry={() => void loadSummary({ refresh: true })}
+                />
+
+                <SubscriptionCalendar
+                  subscriptions={subscriptions}
+                  loading={!loaded}
+                />
+
                 {upcoming.length > 0 && (
                   <View style={styles.upcomingCard}>
                     <View style={styles.upcomingHeader}>
@@ -471,7 +491,7 @@ const styles = StyleSheet.create({
   },
   upcomingCard: {
     marginTop: 8,
-    marginBottom: 14,
+    marginBottom: 2,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: '#e4e4e7',
@@ -528,6 +548,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 7,
+    marginTop: 12,
     marginBottom: 12,
   },
   chip: {

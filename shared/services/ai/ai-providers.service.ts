@@ -9,6 +9,7 @@ export type AiProviderKind =
   | 'anthropic'
   | 'openrouter'
   | 'opencode'
+  | 'opencode-go'
   | 'groq'
   | 'ollama'
   | 'openai-compatible';

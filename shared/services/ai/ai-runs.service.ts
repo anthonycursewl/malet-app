@@ -3,9 +3,10 @@ import { MALET_API_URL } from '@/shared/config/malet.config';
 import { secureFetch } from '@/shared/http/secureFetch';
 import { getStoredAuthToken } from '@/shared/services/auth/tokenStorage';
 import { notifySessionExpired } from '@/shared/session/authEvents';
+import { drainSseBuffer, parseSseFrame } from './ai-sse';
 import type {
   AgentApproval,
-  AgentStep,
+  AiRunServerStep,
   AiUsage,
 } from '@/shared/services/ai/ai.types';
 
@@ -39,7 +40,7 @@ export interface AiRunEvent {
   finishReason?: string;
   content?: string;
   usage?: AiUsage;
-  steps?: AgentStep[];
+  steps?: AiRunServerStep[];
   code?: string;
   message?: string;
   reason?: string;
@@ -95,7 +96,7 @@ export interface AiRunState {
   toolCalls: number;
   finishReason: string | null;
   error: { code: string; message: string } | null;
-  steps: AgentStep[];
+  steps: AiRunServerStep[];
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
@@ -136,21 +137,6 @@ async function errorFromResponse(response: any): Promise<Error> {
   return new Error(message);
 }
 
-function parseSseFrame(frame: string): AiRunEvent | null {
-  const data = frame
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith('data:'))
-    .map((line) => line.slice(5).trim())
-    .join('\n');
-
-  if (!data) return null;
-  try {
-    return JSON.parse(data) as AiRunEvent;
-  } catch {
-    return null;
-  }
-}
-
 async function consumeSse(
   response: any,
   onEvent: (event: AiRunEvent) => void
@@ -168,18 +154,20 @@ async function consumeSse(
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
 
-    let boundary = buffer.indexOf('\n\n');
-    while (boundary >= 0) {
-      const frame = buffer.slice(0, boundary);
-      buffer = buffer.slice(boundary + 2);
-      const event = parseSseFrame(frame);
-      if (event) onEvent(event);
-      boundary = buffer.indexOf('\n\n');
-    }
+    const { events, rest } = drainSseBuffer<AiRunEvent>(buffer);
+    buffer = rest;
+    for (const event of events) onEvent(event);
   }
 
-  const tail = parseSseFrame(buffer);
-  if (tail) onEvent(tail);
+  buffer += decoder.decode();
+  const { events: tail } = drainSseBuffer<AiRunEvent>(buffer);
+  for (const event of tail) {
+    onEvent(event);
+  }
+  if (tail.length === 0) {
+    const event = parseSseFrame<AiRunEvent>(buffer);
+    if (event) onEvent(event);
+  }
 }
 
 export async function streamRun(

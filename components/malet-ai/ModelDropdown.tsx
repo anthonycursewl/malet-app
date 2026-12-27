@@ -5,7 +5,7 @@ import type {
   AiProviderConnection,
 } from '@/shared/services/ai/ai-providers.service';
 import { Feather } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -281,15 +281,15 @@ const styles = StyleSheet.create({
     bottom: 78,
     maxHeight: 430,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#e4e4e7',
-    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#ece9f6',
+    borderRadius: 16,
     backgroundColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.16,
-    shadowRadius: 28,
-    elevation: 12,
+    shadowColor: '#4c1d95',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 6,
   },
   header: {
     flexDirection: 'row',

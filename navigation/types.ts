@@ -10,10 +10,3 @@ export type RootStackParamList = {
   // Home: undefined;
   // Profile: { userId: string };
 };
-
-// Esto ayuda con la autocompletación para navigation.navigate
-declare global {
-  namespace ReactNavigation {
-    interface RootParamList extends RootStackParamList {}
-  }
-}

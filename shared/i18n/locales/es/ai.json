@@ -128,7 +128,26 @@
   "approvals": {
     "title": "Acción pendiente",
     "approve": "Aprobar",
-    "reject": "Rechazar"
+    "reject": "Rechazar",
+    "approving": "Aprobando…",
+    "rejecting": "Rechazando…",
+    "approved": "Aprobado",
+    "rejected": "Rechazado",
+    "arguments": "Argumentos",
+    "error": "No se pudo enviar la decisión."
+  },
+  "steps": {
+    "detail": "Ver detalle",
+    "hideDetail": "Ocultar detalle",
+    "input": "Entrada",
+    "output": "Salida"
+  },
+  "actions": {
+    "retry": "Reintentar",
+    "copy": "Copiar respuesta",
+    "copied": "Copiado",
+    "helpful": "Respuesta útil",
+    "notHelpful": "Respuesta poco útil"
   },
   "modelSelector": {
     "title": "Modelo",
@@ -154,13 +173,17 @@
   },
   "input": {
     "placeholder": "Pregunta, planifica o pide una acción…",
+    "placeholderGenerating": "Generando respuesta…",
+    "placeholderApproval": "Responde a la acción pendiente…",
     "wait": "Espera {{seconds}}s…",
     "send": "Enviar mensaje",
+    "stop": "Detener respuesta",
     "model": "Gemini 2.5 Flash"
   },
-  "disclaimer": "Malet AI puede equivocarse. Verifica los datos importantes.",
   "rateLimit": {
     "messagePrefix": "Puedes volver a escribir en"
   },
-  "thinking": "Trabajando…"
+  "thinking": "Pensando…",
+  "preparing": "Iniciando conversación…",
+  "generating": "Generando respuesta…"
 }

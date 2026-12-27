@@ -4,6 +4,7 @@ import {
   SubscriptionIconFile,
   SubscriptionInput,
   SubscriptionStatusFilter,
+  SubscriptionSummary,
   SubscriptionUpdateInput,
   UpcomingSubscription,
 } from '../../entities/Subscription';
@@ -27,6 +28,10 @@ export interface UpcomingSubscriptionsResponse {
   data: UpcomingSubscription[];
 }
 
+export type SubscriptionSummaryResponse =
+  | SubscriptionSummary
+  | { data: SubscriptionSummary };
+
 export interface SubscriptionIconUploadResponse {
   url: string;
 }
@@ -46,6 +51,12 @@ export const subscriptionsService = {
   getSubscriptions: (status: SubscriptionStatusFilter = 'all') =>
     secureFetch<SubscriptionsListResponse>({
       url: `${SUBSCRIPTIONS}?status=${encodeURIComponent(status)}`,
+      method: 'GET',
+    }),
+
+  getSummary: () =>
+    secureFetch<SubscriptionSummaryResponse>({
+      url: `${SUBSCRIPTIONS}/summary`,
       method: 'GET',
     }),
 
@@ -126,5 +137,15 @@ export function unwrapSubscription(
   if (!response) return null;
   if ('data' in response && response.data) return response.data;
   if ('id' in response) return response;
+  return null;
+}
+
+/** Acepta el resumen directo o envuelto en `{ data }`. */
+export function unwrapSubscriptionSummary(
+  response: SubscriptionSummaryResponse | null | undefined
+): SubscriptionSummary | null {
+  if (!response) return null;
+  if ('data' in response && response.data) return response.data;
+  if ('counts' in response && response.counts) return response;
   return null;
 }

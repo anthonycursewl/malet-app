@@ -1,50 +1,21 @@
 import type {
   AgentApproval,
-  AgentStep,
   ChatMessage,
-} from '@/shared/services/ai/ai.types';
-import type { AiConversationDetail } from '@/shared/services/ai/ai-conversations.service';
-import type { AiRunMessage } from '@/shared/services/ai/ai-runs.service';
-
-const TOOL_LABELS: Record<string, string> = {
-  get_accounts: 'Cuentas',
-  get_subscriptions: 'Suscripciones',
-  get_upcoming_charges: 'Próximos cobros',
-  search_notes: 'Notas',
-};
-
-function toolLabel(name: string): string {
-  return TOOL_LABELS[name] ?? name;
-}
+} from './ai.types';
+import type { AiConversationDetail } from './ai-conversations.service';
+import type { AiRunMessage, AiRunState } from './ai-runs.service';
+import {
+  aiCopy,
+  normalizeServerSteps,
+  toolLabel,
+  type AiLocale,
+} from './ai-steps';
 
 export interface RestoredConversationChat {
   messages: ChatMessage[];
   activeRunId: string | null;
   activeAssistantId: string | null;
   approvals: AgentApproval[];
-}
-
-function toChatSteps(steps: unknown, runId: string): AgentStep[] {
-  if (!Array.isArray(steps)) return [];
-
-  return steps.map((step, index) => {
-    const value = (step ?? {}) as {
-      type?: string;
-      name?: string;
-      status?: string;
-      durationMs?: number;
-      error?: string;
-    };
-    const failed = value.status === 'error';
-    return {
-      id: `${runId}_step_${index}`,
-      kind: 'tool',
-      label: toolLabel(value.name ?? 'Tool'),
-      detail: failed ? value.error ?? 'La tool falló' : 'Listo',
-      status: failed ? 'error' : 'done',
-      durationMs: value.durationMs,
-    };
-  });
 }
 
 function lastUserMessage(messages: AiRunMessage[]): AiRunMessage | null {
@@ -81,6 +52,13 @@ function timestampOf(value: string | null | undefined): Date {
   return parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date();
 }
 
+function fallbackContentForRun(run: AiRunState, locale: AiLocale): string {
+  const copy = aiCopy(locale);
+  if (run.status === 'failed') return run.error?.message ?? copy.failed;
+  if (run.status === 'cancelled') return copy.cancelled;
+  return '';
+}
+
 /**
  * Convierte el detalle persistido de una conversación en mensajes de UI.
  *
@@ -91,7 +69,8 @@ function timestampOf(value: string | null | undefined): Date {
  */
 export function mapConversationToChat(
   detail: AiConversationDetail,
-  pendingApprovalsByRun: Record<string, AgentApproval[]> = {}
+  pendingApprovalsByRun: Record<string, AgentApproval[]> = {},
+  locale: AiLocale = 'es'
 ): RestoredConversationChat {
   const messages: ChatMessage[] = [];
   let activeRunId: string | null = null;
@@ -102,8 +81,13 @@ export function mapConversationToChat(
     const { run } = entry;
     const userMessage = lastUserMessage(entry.messages);
     const assistantMessage = lastAssistantContent(entry.messages);
+    const pending = pendingApprovalsByRun[run.id] ?? [];
+    const shouldRenderAssistant =
+      Boolean(assistantMessage) ||
+      pending.length > 0 ||
+      run.status !== 'completed';
 
-    if (!userMessage && !assistantMessage) continue;
+    if (!userMessage && !shouldRenderAssistant) continue;
 
     if (userMessage) {
       messages.push({
@@ -115,18 +99,34 @@ export function mapConversationToChat(
       });
     }
 
-    if (assistantMessage || run.status === 'awaiting_approval') {
+    if (shouldRenderAssistant) {
       const assistantId = `${run.id}_assistant`;
-      const pending = pendingApprovalsByRun[run.id] ?? [];
+      const steps = normalizeServerSteps(run.steps, run.id, locale);
+
+      for (const approval of pending) {
+        const stepId =
+          approval.toolCallId || `${assistantId}_approval_${approval.id}`;
+        if (steps.some((step) => step.id === stepId)) continue;
+        steps.push({
+          id: stepId,
+          kind: 'action',
+          label: toolLabel(approval.toolName, locale),
+          detail: aiCopy(locale).approvalRequired,
+          status: 'pending',
+        });
+      }
+
       messages.push({
         id: assistantId,
         role: 'assistant',
-        content: assistantMessage?.content ?? '',
+        content:
+          assistantMessage?.content ?? fallbackContentForRun(run, locale),
         timestamp: timestampOf(
           assistantMessage?.createdAt ?? run.completedAt ?? run.updatedAt
         ),
         status: 'sent',
-        steps: toChatSteps(run.steps, run.id),
+        runId: run.id,
+        steps,
         isRunning: false,
         ...(pending.length > 0 ? { approvals: pending } : {}),
       });

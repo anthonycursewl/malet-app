@@ -37,8 +37,13 @@ export class HttpError extends Error {
         this.timestamp = new Date().toISOString();
 
         // Mantener el stack trace correcto en V8
-        if (Error.captureStackTrace) {
-            Error.captureStackTrace(this, HttpError);
+        const captureStackTrace = (
+            Error as unknown as {
+                captureStackTrace?: (target: object, constructorOpt?: unknown) => void;
+            }
+        ).captureStackTrace;
+        if (captureStackTrace) {
+            captureStackTrace(this, HttpError);
         }
     }
 

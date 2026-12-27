@@ -6,11 +6,13 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
-import type {
-  AgentApproval,
-  AgentStepResult,
-  ChatMessage,
-} from '@/shared/services/ai/ai.types';
+import {
+  aiCopy,
+  normalizeServerSteps,
+  toStepResult,
+  toolLabel,
+  type AiLocale,
+} from '@/shared/services/ai/ai-steps';
 import {
   cancelRun,
   resumeRunStream,
@@ -18,78 +20,36 @@ import {
   type AiRunEvent,
   type AiRunStartPayload,
 } from '@/shared/services/ai/ai-runs.service';
+import type {
+  AgentApproval,
+  AgentStep,
+  ChatMessage,
+} from '@/shared/services/ai/ai.types';
 
 const generateId = () =>
   `run_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
-const TOOL_LABELS: Record<string, string> = {
-  get_accounts: 'Cuentas',
-  get_subscriptions: 'Suscripciones',
-  get_upcoming_charges: 'Próximos cobros',
-  search_notes: 'Notas',
-};
-
-function toolLabel(name: string): string {
-  return TOOL_LABELS[name] ?? name;
+interface HistoryMessage {
+  role: 'user' | 'assistant';
+  content: string;
 }
 
-function summarizeValue(value: unknown): string {
-  if (value === null || value === undefined) return '—';
-  if (typeof value === 'number' || typeof value === 'boolean') {
-    return String(value);
-  }
-  if (typeof value === 'string') {
-    return value.length > 60 ? `${value.slice(0, 57)}…` : value;
-  }
-  if (Array.isArray(value)) return `${value.length} elementos`;
-  if (typeof value === 'object') return 'Ver detalle';
-  return String(value);
+function settleThinkingSteps(steps: AgentStep[] = []): AgentStep[] {
+  return steps.map((step) =>
+    step.kind === 'thinking' && step.status === 'running'
+      ? { ...step, status: 'done' }
+      : step
+  );
 }
 
-function toStepResult(output: unknown): AgentStepResult | undefined {
-  if (output === null || output === undefined) return undefined;
-
-  if (Array.isArray(output)) {
-    if (output.length === 0) return undefined;
-    if (output.every((item) => typeof item === 'string')) {
-      return { chips: output.slice(0, 6) as string[] };
+function settleEndedSteps(steps: AgentStep[] = []): AgentStep[] {
+  return steps.map((step) => {
+    if (step.status !== 'running') return step;
+    if (step.kind === 'thinking') {
+      return { ...step, status: 'done' };
     }
-    return {
-      rows: output.slice(0, 4).map((item, index) => ({
-        label:
-          typeof item === 'object' && item !== null
-            ? String(
-                (item as Record<string, unknown>).name ??
-                  (item as Record<string, unknown>).title ??
-                  `Resultado ${index + 1}`
-              )
-            : `Resultado ${index + 1}`,
-        value: summarizeValue(
-          typeof item === 'object' && item !== null
-            ? (item as Record<string, unknown>).value ??
-                (item as Record<string, unknown>).amount ??
-                item
-            : item
-        ),
-      })),
-    };
-  }
-
-  if (typeof output === 'object') {
-    const entries = Object.entries(output as Record<string, unknown>).slice(
-      0,
-      4
-    );
-    if (entries.length === 0) return undefined;
-    return {
-      rows: entries.map(([label, value]) => ({
-        label,
-        value: summarizeValue(value),
-      })),
-    };
-  }
-
-  return { note: String(output) };
+    return { ...step, status: 'error' };
+  });
 }
 
 function updateAssistant(
@@ -108,9 +68,16 @@ export interface AgentRunOptions {
   providerConfigId?: string;
   model?: string;
   conversationId?: string;
-  locale?: 'es' | 'en';
+  locale?: AiLocale;
   maxTokens?: number;
   temperature?: number;
+}
+
+export interface RestoreChatContext {
+  runId?: string | null;
+  assistantId?: string | null;
+  approvals?: AgentApproval[];
+  locale?: AiLocale;
 }
 
 export function useAgentRun() {
@@ -124,6 +91,7 @@ export function useAgentRun() {
   const activeAssistantRef = useRef<string | null>(null);
   const runIdRef = useRef<string | null>(null);
   const optionsRef = useRef<AgentRunOptions>({});
+  const localeRef = useRef<AiLocale>('es');
 
   useEffect(
     () => () => {
@@ -134,9 +102,17 @@ export function useAgentRun() {
 
   const handleEvent = useCallback(
     (assistantId: string, event: AiRunEvent) => {
+      const locale = localeRef.current;
+      const copy = aiCopy(locale);
+
       if (event.runId) {
         runIdRef.current = event.runId;
         setRunId(event.runId);
+        updateAssistant(setMessages, assistantId, (message) =>
+          message.runId === event.runId
+            ? message
+            : { ...message, runId: event.runId }
+        );
       }
 
       switch (event.type) {
@@ -145,6 +121,9 @@ export function useAgentRun() {
             updateAssistant(setMessages, assistantId, (message) => ({
               ...message,
               content: `${message.content}${event.delta}`,
+              steps: message.steps
+                ? settleThinkingSteps(message.steps)
+                : message.steps,
             }));
           }
           break;
@@ -165,7 +144,7 @@ export function useAgentRun() {
                 steps.push({
                   id: `${assistantId}_reasoning`,
                   kind: 'thinking',
-                  label: 'Razonando',
+                  label: copy.reasoning,
                   detail: event.delta,
                   status: 'running',
                 });
@@ -175,46 +154,59 @@ export function useAgentRun() {
           }
           break;
 
-        case 'tool.started':
-          if (event.toolCallId) {
-            updateAssistant(setMessages, assistantId, (message) => ({
-              ...message,
-              steps: [
-                ...(message.steps ?? []),
-                {
-                  id: event.toolCallId!,
-                  kind: 'tool',
-                  label: toolLabel(event.name ?? 'Tool'),
-                  detail: 'Ejecutando…',
-                  status: 'running',
-                },
-              ],
-            }));
-          }
+        case 'tool.started': {
+          const stepId = event.toolCallId ?? generateId();
+          updateAssistant(setMessages, assistantId, (message) => {
+            let steps = settleThinkingSteps(message.steps ?? []);
+            const step: AgentStep = {
+              id: stepId,
+              kind: 'tool',
+              label: toolLabel(event.name ?? 'Tool', locale),
+              detail: copy.running,
+              status: 'running',
+            };
+            if (event.input !== undefined) step.input = event.input;
+            const index = steps.findIndex((item) => item.id === stepId);
+            if (index >= 0) {
+              steps = steps.map((item, itemIndex) =>
+                itemIndex === index ? { ...item, ...step } : item
+              );
+            } else {
+              steps = [...steps, step];
+            }
+            return { ...message, steps };
+          });
           break;
+        }
 
-        case 'tool.completed':
-          if (event.toolCallId) {
-            updateAssistant(setMessages, assistantId, (message) => ({
-              ...message,
-              steps: (message.steps ?? []).map((step) =>
-                step.id === event.toolCallId
-                  ? {
-                      ...step,
-                      status:
-                        event.status === 'error' ? 'error' : 'done',
-                      durationMs: event.durationMs,
-                      detail:
-                        event.status === 'error'
-                          ? event.error ?? 'La tool falló'
-                          : 'Listo',
-                      result: toStepResult(event.output),
-                    }
-                  : step
-              ),
-            }));
-          }
+        case 'tool.completed': {
+          const failed = event.status === 'error';
+          const stepId = event.toolCallId ?? generateId();
+          updateAssistant(setMessages, assistantId, (message) => {
+            const steps = [...(message.steps ?? [])];
+            const step: AgentStep = {
+              id: stepId,
+              kind: 'tool',
+              label: toolLabel(event.name ?? 'Tool', locale),
+              detail: failed
+                ? event.error ?? copy.toolFailed
+                : copy.done,
+              status: failed ? 'error' : 'done',
+              durationMs: event.durationMs,
+              result: failed ? undefined : toStepResult(event.output),
+            };
+            if (event.input !== undefined) step.input = event.input;
+            if (event.output !== undefined) step.output = event.output;
+            const index = steps.findIndex((item) => item.id === stepId);
+            if (index >= 0) {
+              steps[index] = { ...steps[index], ...step };
+            } else {
+              steps.push(step);
+            }
+            return { ...message, steps };
+          });
           break;
+        }
 
         case 'tool.approval_required':
           if (event.approvalId) {
@@ -225,53 +217,102 @@ export function useAgentRun() {
               arguments: event.arguments ?? {},
               status: 'pending',
             };
+            const stepId =
+              approval.toolCallId ||
+              `${assistantId}_approval_${approval.id}`;
+
             setApprovals((current) => [
               ...current.filter((item) => item.id !== approval.id),
               approval,
             ]);
-            updateAssistant(setMessages, assistantId, (message) => ({
-              ...message,
-              steps: [
-                ...(message.steps ?? []),
-                {
-                  id: `${assistantId}_approval_${approval.id}`,
-                  kind: 'action',
-                  label: toolLabel(approval.toolName),
-                  detail: 'Requiere tu confirmación',
-                  status: 'pending',
-                },
-              ],
-              approvals: [...(message.approvals ?? []), approval],
-            }));
+            updateAssistant(setMessages, assistantId, (message) => {
+              let steps = settleThinkingSteps(message.steps ?? []);
+              const step: AgentStep = {
+                id: stepId,
+                kind: 'action',
+                label: toolLabel(approval.toolName, locale),
+                detail: copy.approvalRequired,
+                status: 'pending',
+                input: approval.arguments,
+              };
+              const index = steps.findIndex((item) => item.id === stepId);
+              if (index >= 0) {
+                steps = steps.map((item, itemIndex) =>
+                  itemIndex === index ? { ...item, ...step } : item
+                );
+              } else {
+                steps = [...steps, step];
+              }
+              return {
+                ...message,
+                steps,
+                approvals: [
+                  ...(message.approvals ?? []).filter(
+                    (item) => item.id !== approval.id
+                  ),
+                  approval,
+                ],
+              };
+            });
           }
           break;
 
         case 'run.completed':
-          updateAssistant(setMessages, assistantId, (message) => ({
-            ...message,
-            content: event.content ?? message.content,
-            steps: event.steps ?? message.steps,
-            isRunning: false,
-          }));
+          updateAssistant(setMessages, assistantId, (message) => {
+            let steps = settleThinkingSteps(message.steps ?? []);
+            const hasToolOrAction = steps.some(
+              (step) => step.kind === 'tool' || step.kind === 'action'
+            );
+            if (!hasToolOrAction) {
+              const normalized = normalizeServerSteps(
+                event.steps,
+                event.runId ?? assistantId,
+                locale
+              );
+              if (normalized.length > 0) {
+                steps = [...steps, ...normalized];
+              }
+            }
+            return {
+              ...message,
+              content: message.content || event.content || '',
+              steps,
+              isRunning: false,
+            };
+          });
           setIsLoading(false);
           break;
 
         case 'run.error':
-          setError(event.message ?? 'El agente no pudo completar la tarea');
-          updateAssistant(setMessages, assistantId, (message) => ({
-            ...message,
-            content:
-              message.content ||
-              event.message ||
-              'El agente no pudo completar la tarea.',
-            isRunning: false,
-          }));
+          setError(event.message ?? copy.failed);
+          setMessages((current) => {
+            const index = current.findIndex(
+              (message) => message.id === assistantId
+            );
+            if (index < 0) return current;
+            return current.map((message, messageIndex) => {
+              if (messageIndex === index) {
+                return {
+                  ...message,
+                  content:
+                    message.content || event.message || copy.failed,
+                  steps: settleEndedSteps(message.steps),
+                  isRunning: false,
+                };
+              }
+              if (messageIndex === index - 1 && message.role === 'user') {
+                return { ...message, status: 'error' };
+              }
+              return message;
+            });
+          });
           setIsLoading(false);
           break;
 
         case 'run.cancelled':
           updateAssistant(setMessages, assistantId, (message) => ({
             ...message,
+            steps: settleEndedSteps(message.steps),
             isRunning: false,
           }));
           setIsLoading(false);
@@ -284,15 +325,15 @@ export function useAgentRun() {
     []
   );
 
-  const sendMessage = useCallback(
+  const streamPrompt = useCallback(
     async (
-      text: string,
-      options: AgentRunOptions = {}
+      prompt: string,
+      history: HistoryMessage[],
+      options: AgentRunOptions
     ): Promise<string | null> => {
-      const prompt = text.trim();
-      if (!prompt || isLoading) return null;
-
       optionsRef.current = options;
+      if (options.locale) localeRef.current = options.locale;
+
       const userMessage: ChatMessage = {
         id: generateId(),
         role: 'user',
@@ -310,14 +351,6 @@ export function useAgentRun() {
         steps: [],
         isRunning: true,
       };
-
-      const history = messages
-        .filter((message) => !message.isRunning && message.content)
-        .map((message) => ({
-          role: message.role === 'user' ? ('user' as const) : ('assistant' as const),
-          content: message.content,
-        }))
-        .slice(-20);
 
       setMessages((current) => [
         ...current,
@@ -353,13 +386,31 @@ export function useAgentRun() {
           const message =
             streamError instanceof Error
               ? streamError.message
-              : 'No se pudo conectar con el agente.';
+              : localeRef.current === 'en'
+                ? 'Could not reach the agent.'
+                : 'No se pudo conectar con el agente.';
           setError(message);
-          updateAssistant(setMessages, assistantId, (messageState) => ({
-            ...messageState,
-            content: messageState.content || message,
-            isRunning: false,
-          }));
+          setMessages((current) => {
+            const index = current.findIndex(
+              (item) => item.id === assistantId
+            );
+            if (index < 0) return current;
+            return current.map((item, itemIndex) => {
+              if (itemIndex === index) {
+                return {
+                  ...item,
+                  content: item.content || message,
+                  steps: settleEndedSteps(item.steps),
+                  isRunning: false,
+                };
+              }
+              if (itemIndex === index - 1 && item.role === 'user') {
+                return { ...item, status: 'error' };
+              }
+              return item;
+            });
+          });
+          setIsLoading(false);
         }
       } finally {
         if (abortRef.current === abort) {
@@ -369,12 +420,86 @@ export function useAgentRun() {
         updateAssistant(setMessages, assistantId, (message) => ({
           ...message,
           isRunning: false,
+          steps: settleEndedSteps(message.steps),
         }));
       }
 
       return assistantId;
     },
-    [handleEvent, isLoading, messages]
+    [handleEvent]
+  );
+
+  const sendMessage = useCallback(
+    async (
+      text: string,
+      options: AgentRunOptions = {}
+    ): Promise<string | null> => {
+      const prompt = text.trim();
+      if (!prompt || isLoading) return null;
+
+      const history: HistoryMessage[] = messages
+        .filter(
+          (message) =>
+            message.role !== 'system' &&
+            !message.isRunning &&
+            Boolean(message.content)
+        )
+        .map((message) => ({
+          role:
+            message.role === 'user'
+              ? ('user' as const)
+              : ('assistant' as const),
+          content: message.content,
+        }))
+        .slice(-20);
+
+      return streamPrompt(prompt, history, options);
+    },
+    [isLoading, messages, streamPrompt]
+  );
+
+  const retryMessage = useCallback(
+    async (messageId: string): Promise<string | null> => {
+      if (isLoading || approvals.length > 0) return null;
+
+      const index = messages.findIndex(
+        (message) => message.id === messageId && message.role === 'user'
+      );
+      if (index < 0) return null;
+
+      const target = messages[index];
+      const prompt = target.content.trim();
+      if (!prompt) return null;
+
+      const history: HistoryMessage[] = messages
+        .slice(0, index)
+        .filter(
+          (message) =>
+            message.role !== 'system' &&
+            !message.isRunning &&
+            Boolean(message.content)
+        )
+        .map((message) => ({
+          role:
+            message.role === 'user'
+              ? ('user' as const)
+              : ('assistant' as const),
+          content: message.content,
+        }))
+        .slice(-20);
+
+      setMessages((current) => {
+        const currentIndex = current.findIndex(
+          (message) => message.id === messageId
+        );
+        return currentIndex >= 0 ? current.slice(0, currentIndex) : current;
+      });
+      setApprovals([]);
+      setError(null);
+
+      return streamPrompt(prompt, history, optionsRef.current);
+    },
+    [approvals.length, isLoading, messages, streamPrompt]
   );
 
   const decideApproval = useCallback(
@@ -383,18 +508,24 @@ export function useAgentRun() {
       const assistantId = activeAssistantRef.current;
       if (!currentRunId || !assistantId || isLoading) return;
 
+      const locale = localeRef.current;
+      const copy = aiCopy(locale);
+      const target = approvals.find((item) => item.id === approvalId);
+      const stepId =
+        target?.toolCallId || `${assistantId}_approval_${approvalId}`;
+
       setApprovals((current) =>
         current.filter((approval) => approval.id !== approvalId)
       );
       updateAssistant(setMessages, assistantId, (message) => ({
         ...message,
         steps: (message.steps ?? []).map((step) =>
-          step.id === `${assistantId}_approval_${approvalId}`
+          step.id === stepId
             ? {
                 ...step,
                 status: decision === 'approve' ? 'done' : 'error',
                 detail:
-                  decision === 'approve' ? 'Aprobado' : 'Rechazado',
+                  decision === 'approve' ? copy.approved : copy.rejected,
               }
             : step
         ),
@@ -421,15 +552,22 @@ export function useAgentRun() {
           setError(
             streamError instanceof Error
               ? streamError.message
-              : 'No se pudo continuar la corrida.'
+              : localeRef.current === 'en'
+                ? 'Could not continue the run.'
+                : 'No se pudo continuar la corrida.'
           );
         }
       } finally {
         if (abortRef.current === abort) abortRef.current = null;
         setIsLoading(false);
+        updateAssistant(setMessages, assistantId, (message) => ({
+          ...message,
+          isRunning: false,
+          steps: settleEndedSteps(message.steps),
+        }));
       }
     },
-    [handleEvent, isLoading]
+    [approvals, handleEvent, isLoading]
   );
 
   const cancel = useCallback(async () => {
@@ -446,14 +584,27 @@ export function useAgentRun() {
     setIsLoading(false);
     setMessages((current) =>
       current.map((message) =>
-        message.isRunning ? { ...message, isRunning: false } : message
+        message.isRunning
+          ? {
+              ...message,
+              isRunning: false,
+              steps: settleEndedSteps(message.steps),
+            }
+          : message
       )
     );
   }, []);
 
   const clearMessages = useCallback(() => {
+    const hadActiveStream = abortRef.current !== null;
     abortRef.current?.abort();
     abortRef.current = null;
+    const currentRunId = runIdRef.current;
+    if (hadActiveStream && currentRunId) {
+      void cancelRun(currentRunId).catch(() => {
+        // best effort
+      });
+    }
     activeAssistantRef.current = null;
     runIdRef.current = null;
     setMessages([]);
@@ -466,14 +617,11 @@ export function useAgentRun() {
   const restoreChat = useCallback(
     (
       nextMessages: ChatMessage[],
-      context: {
-        runId?: string | null;
-        assistantId?: string | null;
-        approvals?: AgentApproval[];
-      } = {}
+      context: RestoreChatContext = {}
     ) => {
       abortRef.current?.abort();
       abortRef.current = null;
+      if (context.locale) localeRef.current = context.locale;
       const nextRunId = context.runId ?? null;
       runIdRef.current = nextRunId;
       activeAssistantRef.current = context.assistantId ?? null;
@@ -494,6 +642,7 @@ export function useAgentRun() {
     runId,
     canSendMessage: !isLoading && approvals.length === 0,
     sendMessage,
+    retryMessage,
     decideApproval,
     cancel,
     clearMessages,

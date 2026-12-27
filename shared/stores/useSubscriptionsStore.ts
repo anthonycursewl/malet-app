@@ -4,12 +4,14 @@ import {
   Subscription,
   SubscriptionIconFile,
   SubscriptionInput,
+  SubscriptionSummary,
   SubscriptionUpdateInput,
   UpcomingSubscription,
 } from '../entities/Subscription';
 import {
   subscriptionsService,
   unwrapSubscription,
+  unwrapSubscriptionSummary,
 } from '../services/subscriptions/subscriptions.service';
 import {
   cancelSubscriptionNotification,
@@ -21,23 +23,30 @@ const SUBSCRIPTIONS_FRESH_MS = 20_000;
 
 /** Peticiones en vuelo: dos pantallas no disparan el mismo fetch. */
 let listRequest: Promise<void> | null = null;
+let summaryRequest: Promise<void> | null = null;
 let upcomingRequest: Promise<void> | null = null;
 
 interface SubscriptionsStore {
   subscriptions: Subscription[];
+  summary: SubscriptionSummary | null;
   upcoming: UpcomingSubscription[];
   upcomingDays: number;
   loading: boolean;
+  summaryLoading: boolean;
   upcomingLoading: boolean;
   loaded: boolean;
+  summaryLoaded: boolean;
   upcomingLoaded: boolean;
   error: string | null;
+  summaryError: string | null;
   upcomingError: string | null;
   lastFetchedAt: number;
+  summaryLastFetchedAt: number;
   upcomingLastFetchedAt: number;
 
   /** Listado completo (status=all); el filtro de la UI es local. */
   loadSubscriptions: (opts?: { refresh?: boolean }) => Promise<void>;
+  loadSummary: (opts?: { refresh?: boolean }) => Promise<void>;
   loadUpcoming: (opts?: { days?: number; refresh?: boolean }) => Promise<void>;
   refresh: () => Promise<void>;
 
@@ -109,6 +118,9 @@ export const useSubscriptionsStore = create<SubscriptionsStore>((set, get) => {
       void cancelSubscriptionNotification(id);
     }
     void syncSubscriptionNotifications(get().subscriptions);
+    if (get().summaryLoaded) {
+      void get().loadSummary({ refresh: true });
+    }
     if (get().upcomingLoaded) {
       void get().loadUpcoming({ refresh: true });
     }
@@ -120,6 +132,9 @@ export const useSubscriptionsStore = create<SubscriptionsStore>((set, get) => {
    */
   const reloadAfterUnknownResponse = async (): Promise<void> => {
     await get().loadSubscriptions({ refresh: true });
+    if (get().summaryLoaded) {
+      await get().loadSummary({ refresh: true });
+    }
     if (get().upcomingLoaded) {
       await get().loadUpcoming({ refresh: true });
     }
@@ -127,15 +142,20 @@ export const useSubscriptionsStore = create<SubscriptionsStore>((set, get) => {
 
   return {
     subscriptions: [],
+    summary: null,
     upcoming: [],
     upcomingDays: 7,
     loading: false,
+    summaryLoading: false,
     upcomingLoading: false,
     loaded: false,
+    summaryLoaded: false,
     upcomingLoaded: false,
     error: null,
+    summaryError: null,
     upcomingError: null,
     lastFetchedAt: 0,
+    summaryLastFetchedAt: 0,
     upcomingLastFetchedAt: 0,
 
     loadSubscriptions: async (opts) => {
@@ -181,6 +201,52 @@ export const useSubscriptionsStore = create<SubscriptionsStore>((set, get) => {
       })();
 
       return listRequest;
+    },
+
+    loadSummary: async (opts) => {
+      const refresh = opts?.refresh ?? false;
+      const state = get();
+
+      if (summaryRequest) return summaryRequest;
+      if (
+        !refresh &&
+        state.summaryLoaded &&
+        Date.now() - state.summaryLastFetchedAt < SUBSCRIPTIONS_FRESH_MS
+      ) {
+        return;
+      }
+
+      set({ summaryLoading: true, summaryError: null });
+      summaryRequest = (async () => {
+        try {
+          const { error, response } =
+            await subscriptionsService.getSummary();
+          if (error) throw new Error(error);
+          const summary = unwrapSubscriptionSummary(response);
+          if (!summary) {
+            throw new Error('El servidor no devolvió el resumen');
+          }
+          set({
+            summary,
+            summaryLoaded: true,
+            summaryLoading: false,
+            summaryLastFetchedAt: Date.now(),
+            summaryError: null,
+          });
+        } catch (error) {
+          set({
+            summaryLoading: false,
+            summaryError: errorMessage(
+              'No se pudo cargar el resumen de suscripciones',
+              error
+            ),
+          });
+        } finally {
+          summaryRequest = null;
+        }
+      })();
+
+      return summaryRequest;
     },
 
     loadUpcoming: async (opts) => {
@@ -232,6 +298,7 @@ export const useSubscriptionsStore = create<SubscriptionsStore>((set, get) => {
     refresh: async () => {
       await Promise.all([
         get().loadSubscriptions({ refresh: true }),
+        get().loadSummary({ refresh: true }),
         get().loadUpcoming({ refresh: true }),
       ]);
     },
@@ -366,6 +433,7 @@ export const useSubscriptionsStore = create<SubscriptionsStore>((set, get) => {
       }
     },
 
-    clearError: () => set({ error: null, upcomingError: null }),
+    clearError: () =>
+      set({ error: null, summaryError: null, upcomingError: null }),
   };
 });
